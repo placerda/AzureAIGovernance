@@ -125,6 +125,15 @@ Monitor.
 - **Save:** Finish on the response notes and exact future evaluation case.
 - **Time:** 20 minutes.
 
+## Optional demo: Find a recurring issue with Foundry Insights
+
+If you have four additional minutes, use the
+[Foundry Insights instructor demo](insights-demo/README.md) to move from one
+complaint to a recurring pattern. Before class, seed a dedicated training
+agent with the fixed Outlook and VPN requests and review a generated insight.
+Use the included offline simulation if no matching insight is available. This
+demo is not part of the participant lab or the 20-minute instructor demo.
+
 ## Close the cycle
 
 The immediate workshop decision is to leave the agent running because it states

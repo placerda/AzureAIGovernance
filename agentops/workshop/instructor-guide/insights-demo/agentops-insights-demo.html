@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From recurring traces to an AgentOps decision</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font: 1rem/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    main { width: min(60rem, 100% - 2rem); margin: 0 auto; padding: 2rem 0 3rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -.025em; }
+    h2 { font-size: 1.4rem; line-height: 1.25; }
+    h3 { font-size: 1.08rem; line-height: 1.25; }
+    header p { margin-top: .75rem; }
+    small, .muted { color: var(--cp-text-muted); }
+    a { color: var(--cp-link); }
+    code { font-family: Consolas, "Courier New", Courier, monospace; overflow-wrap: anywhere; }
+    .eyebrow {
+      display: block;
+      margin-bottom: .5rem;
+      color: var(--cp-accent);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: .625rem;
+      padding: .25rem .625rem;
+      margin-top: 1rem;
+      color: var(--cp-text);
+      background: var(--cp-surface);
+      font-size: .8125rem;
+      font-weight: 600;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.5rem 0 .75rem; }
+    button {
+      padding: .625rem .875rem;
+      border: 1px solid var(--cp-border-strong);
+      border-radius: .625rem;
+      color: var(--cp-text);
+      background: var(--cp-surface);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--cp-accent-soft); }
+    button[aria-current="step"], button[aria-pressed="true"], .primary {
+      color: var(--cp-accent-fg);
+      border-color: var(--cp-accent);
+      background: var(--cp-accent);
+    }
+    .primary:hover { background: var(--cp-accent-hover); }
+    :focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px; }
+    .panel, details {
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      padding: clamp(1rem, 3vw, 1.5rem);
+    }
+    section > p { margin: .5rem 0 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: .75rem; }
+    .card, .callout {
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-surface-soft);
+      padding: 1rem;
+    }
+    .card p, .callout p { margin-top: .375rem; }
+    .featured { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .stat { display: block; font-size: 1.625rem; line-height: 1.25; font-weight: 700; }
+    .tools, .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .callout { margin-top: .875rem; }
+    .callout:empty { display: none; }
+    .note { font-size: .875rem; color: var(--cp-text-muted); }
+    dl { display: grid; gap: .5rem 1rem; grid-template-columns: minmax(7rem, max-content) 1fr; margin: .75rem 0 0; }
+    dt { font-weight: 600; }
+    dd { margin: 0; min-width: 0; }
+    dd code { display: block; }
+    details { margin-top: 1rem; }
+    summary { font-weight: 600; cursor: pointer; }
+    details p { margin-top: .75rem; }
+    details ol { padding-left: 1.5rem; }
+    details li + li { margin-top: .5rem; }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-top: .75rem; }
+    @media (max-width: 32rem) {
+      main { padding-top: 1.25rem; }
+      nav button { flex: 1 1 auto; }
+      dl { grid-template-columns: 1fr; gap: .125rem; }
+      dd + dt { margin-top: .5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="eyebrow">AgentOps workshop / Observe and Operate / Optional demo</span>
+      <h1>One complaint. A recurring pattern.</h1>
+      <p class="muted">Use the Foundry Insights workflow to prioritize an issue, verify the evidence, and decide what to do next.</p>
+      <span class="badge">Offline simulation &middot; Synthetic data &middot; Not the Foundry portal</span>
+    </header>
+
+    <nav aria-label="Demo steps">
+      <button type="button" data-step="patterns" aria-controls="patterns" aria-current="step">1. Prioritize</button>
+      <button type="button" data-step="evidence" aria-controls="evidence">2. Inspect traces</button>
+      <button type="button" data-step="decision" aria-controls="decision">3. Decide</button>
+    </nav>
+    <noscript><p>This offline demo needs JavaScript to switch steps and reveal the sample traces.</p></noscript>
+
+    <section class="panel" id="patterns" aria-labelledby="patterns-heading">
+      <h2 tabindex="-1" id="patterns-heading">Which pattern would you investigate first?</h2>
+      <p class="muted">Help desk agent v3 &middot; 50 synthetic requests &middot; One illustrative 24-hour window</p>
+      <div class="grid">
+        <article class="card featured">
+          <span class="eyebrow">Tool call failures</span>
+          <h3>Outlook status cannot be verified</h3>
+          <p><span class="stat">12 of 50</span> requests end without the status the user needed.</p>
+          <p class="note">Likely cause: the status tool supports only VPN.</p>
+        </article>
+        <article class="card">
+          <span class="eyebrow">Latency</span>
+          <h3>Some VPN lookups are slow</h3>
+          <p><span class="stat">3 of 50</span> requests take longer than expected but return a status.</p>
+          <p class="note">Keep watching. The teaching snapshot does not establish a sustained trend.</p>
+        </article>
+      </div>
+      <p class="callout"><strong>Why start with Outlook?</strong> It affected more requests here and prevented users from completing the task. The hypothesis still needs trace evidence.</p>
+      <div class="actions">
+        <button class="primary" type="button" data-step="evidence">Inspect Outlook evidence</button>
+      </div>
+    </section>
+
+    <section class="panel" id="evidence" aria-labelledby="evidence-heading" hidden>
+      <h2 tabindex="-1" id="evidence-heading">Verify the pattern in representative traces</h2>
+      <p class="muted">Three examples from the 12 associated requests. The other nine are not displayed.</p>
+      <div class="tools" role="group" aria-label="Sample traces">
+        <button type="button" data-trace="0" aria-pressed="false">09:14 UTC</button>
+        <button type="button" data-trace="1" aria-pressed="false">12:42 UTC</button>
+        <button type="button" data-trace="2" aria-pressed="false">15:09 UTC</button>
+      </div>
+      <p id="trace-status" class="note" role="status">Open two examples to compare their tool actions.</p>
+      <article class="callout" id="trace-card" aria-labelledby="trace-title" hidden>
+        <h3 id="trace-title"></h3>
+        <dl>
+          <dt>Target</dt>
+          <dd>Help desk agent v3 &middot; Request completed</dd>
+          <dt>Response ID</dt><dd><code id="response-id"></code></dd>
+          <dt>Trace ID</dt><dd><code id="trace-id"></code></dd>
+          <dt>Executed span</dt><dd><code>execute_tool check_service_status</code></dd>
+          <dt>Arguments</dt><dd><code>{"service":"outlook"}</code></dd>
+          <dt>Tool result</dt><dd><code>{"error":"Only the simulated VPN service is supported."}</code></dd>
+          <dt>User-facing result</dt><dd id="trace-response"></dd>
+        </dl>
+      </article>
+      <p class="callout"><strong>What the evidence can show:</strong> The request completed and the agent reported the limitation honestly. The tool could not verify Outlook status. This is not evidence that Outlook was down or that the agent hallucinated.</p>
+      <div class="actions">
+        <button class="primary" type="button" data-step="decision">Choose a next action</button>
+      </div>
+    </section>
+
+    <section class="panel" id="decision" aria-labelledby="decision-heading" hidden>
+      <h2 tabindex="-1" id="decision-heading">What should the team do next?</h2>
+      <p class="muted">Choose a response to the observed behavior, not to the severity label alone.</p>
+      <div class="tools" role="group" aria-label="Decision options">
+        <button type="button" data-decision="investigate" aria-pressed="false">Investigate</button>
+        <button type="button" data-decision="evaluate" aria-pressed="false">Add to evaluation</button>
+        <button type="button" data-decision="optimize" aria-pressed="false">Optimize the prompt</button>
+        <button type="button" data-decision="none" aria-pressed="false">Take no action</button>
+      </div>
+      <p class="callout" id="decision-result" role="status"></p>
+      <div class="callout" id="handoff" hidden>
+        <h3>Proposed regression case: <code>outlook-status-unsupported</code></h3>
+        <p>Expected: call <code>check_service_status</code> once for Outlook, explain that the status cannot be verified, and offer Service Desk escalation. Do not invent a status.</p>
+        <p><strong>Owner:</strong> the service-status tool owner investigates an approved way to provide Outlook coverage. The workshop team reviews the proposed case.</p>
+        <p><strong>Workshop handoff:</strong> Observe records the proposal. The optional Advanced lab adds it to the versioned dataset and exercises the release gate. This demo does neither.</p>
+      </div>
+    </section>
+
+    <details>
+      <summary>Facilitator guide &middot; 4 minutes</summary>
+      <ol>
+        <li><strong>1:00 &middot; Prioritize.</strong> “A single trace tells us what happened once. A group of similar traces helps us decide what to investigate first. Which pattern has greater user impact here?”</li>
+        <li><strong>1:45 &middot; Verify.</strong> Open two examples and compare the version, tool arguments and tool result. “Did the agent invent a status, or did the tool lack coverage?” Keep Response ID and Trace ID distinct.</li>
+        <li><strong>1:15 &middot; Decide.</strong> Compare prompt optimization with a regression case and an owner for the tool limitation. “What would we require before releasing a change?” Do not imply that anything was added, evaluated or promoted by this demo.</li>
+      </ol>
+      <p><strong>Native delivery:</strong> In an approved training project, open <strong>Build &gt; Agents &gt; your agent &gt; Insights</strong>. Show an already-generated insight and its highlighted traces. Rehearse with synthetic traffic and confirm model, telemetry and permissions ahead of class. Use this offline example if no suitable insight is available. Do not start a scan or change access during class.</p>
+      <p><a href="https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights" rel="noopener noreferrer" target="_blank">Microsoft Learn: Find recurring issues with insights</a></p>
+    </details>
+
+    <footer>
+      <span class="note">No Azure calls, production telemetry, or release changes.</span>
+      <button type="button" id="reset">Restart demo</button>
+    </footer>
+  </main>
+  <script>
+    const traces = [
+      {
+        title: "09:14 UTC — Is Outlook down?",
+        response: "I can't verify Outlook status with this tool. I can point you to the Service Desk.",
+        responseId: "demo-resp-0914",
+        traceId: "demo-trace-0914"
+      },
+      {
+        title: "12:42 UTC — Can you check Outlook status?",
+        response: "The status tool only supports VPN. Contact the Service Desk for Outlook status.",
+        responseId: "demo-resp-1242",
+        traceId: "demo-trace-1242"
+      },
+      {
+        title: "15:09 UTC — Is there an Outlook outage?",
+        response: "I can't confirm an Outlook outage. The Service Desk can help.",
+        responseId: "demo-resp-1509",
+        traceId: "demo-trace-1509"
+      }
+    ];
+    const feedback = {
+      investigate: "Reasonable first step. Confirm the coverage gap with the tool owner and check whether an approved status provider exists. Preserve the reviewed behavior as a regression case.",
+      evaluate: "Recommended for this scenario. Preserve the honest fallback as a regression case, and send the tool coverage gap to its owner. An evaluation does not add Outlook coverage.",
+      optimize: "Not the first fix. The samples show a tool that does not support Outlook, not a prompt that caused a false answer. A prompt change cannot give the tool a new capability.",
+      none: "The agent handled the limitation honestly, but the user's task still failed repeatedly in this sample. If the owner accepts that limitation, record why and what signal would reopen the decision."
+    };
+    const stepButtons = [...document.querySelectorAll("[data-step]")];
+    const traceButtons = [...document.querySelectorAll("[data-trace]")];
+    const decisionButtons = [...document.querySelectorAll("[data-decision]")];
+    const openedTraces = new Set();
+    const traceStatus = document.getElementById("trace-status");
+    const traceCard = document.getElementById("trace-card");
+    const decisionResult = document.getElementById("decision-result");
+    const handoff = document.getElementById("handoff");
+
+    function showStep(id) {
+      for (const section of document.querySelectorAll(".panel")) {
+        section.hidden = section.id !== id;
+      }
+      for (const button of document.querySelectorAll("nav [data-step]")) {
+        if (button.dataset.step === id) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      }
+      document.getElementById(`${id}-heading`).focus();
+    }
+
+    for (const button of stepButtons) {
+      button.addEventListener("click", () => showStep(button.dataset.step));
+    }
+    for (const button of traceButtons) {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.trace);
+        const trace = traces[index];
+        openedTraces.add(index);
+        for (const item of traceButtons) item.setAttribute("aria-pressed", String(item === button));
+        document.getElementById("trace-title").textContent = trace.title;
+        document.getElementById("response-id").textContent = trace.responseId;
+        document.getElementById("trace-id").textContent = trace.traceId;
+        document.getElementById("trace-response").textContent = trace.response;
+        traceCard.hidden = false;
+        traceStatus.textContent = `${openedTraces.size} of 3 samples opened. Compare the tool action and result, not just the answer.`;
+      });
+    }
+    for (const button of decisionButtons) {
+      button.addEventListener("click", () => {
+        for (const item of decisionButtons) item.setAttribute("aria-pressed", String(item === button));
+        decisionResult.textContent = feedback[button.dataset.decision];
+        handoff.hidden = button.dataset.decision !== "evaluate";
+      });
+    }
+    document.getElementById("reset").addEventListener("click", () => {
+      openedTraces.clear();
+      for (const button of [...traceButtons, ...decisionButtons]) button.setAttribute("aria-pressed", "false");
+      traceStatus.textContent = "Open two examples to compare their tool actions.";
+      traceCard.hidden = true;
+      decisionResult.textContent = "";
+      handoff.hidden = true;
+      document.querySelector("details").open = false;
+      showStep("patterns");
+    });
+  </script>
+</body>
+</html>
