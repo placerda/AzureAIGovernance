@@ -40,7 +40,7 @@ the invitation:
 | [Evaluate](#evaluate) | **Evaluate settings** | Evaluate two agent versions in the shared project |
 | [Ship](#ship) | **Ship settings** | Build a release pipeline and release your own agent |
 | [Observe and Operate](#observe-and-operate) | **Observe settings** | Investigate a complaint with traces, a query and an alert |
-| [Advanced](#advanced-optional) | Your Ship branch and the Outlook trace from Observe and Operate | Create a dataset from the trace, add a regression gate, then recover from a bad release |
+| [Advanced](#advanced-optional) | **Advanced settings**, your Ship branch and your Outlook trace | Prioritize the issue, build a regression gate and recover from a bad release |
 
 **Can't open a link?** Reply to the invitation's organizer before the session.
 They will arrange access.
@@ -285,6 +285,11 @@ version and proposed regression case. In the assigned Foundry project,
 open the agent used for that request and locate the same trace in
 **Traces**. If it is missing or inaccessible, send the project link and
 error to the instructor before the lab.
+
+Open the **Insights evidence** listed under **Advanced settings**. If it
+says `Offline simulation`, or if the links are denied, use the offline file
+linked from Action 2 of the [Advanced lab](../labs/04-advanced/lab.md#2-add-the-outlook-regression-and-runbook).
+You still need your live Outlook trace for the dataset exercise.
 
 <a id="readiness-gate"></a>
 

@@ -37,10 +37,11 @@ Operate uses runtime evidence to identify a problem and record a proposed
 test. Ship evaluates and requires approval of a candidate before promotion.
 
 The core ends with the proposed test. In the optional **Advanced AgentOps
-workshop lab**, participants turn the Outlook trace into a dataset row in
-Foundry, review it and add the case to the versioned Git dataset. They then
-test the release gate and verify recovery on the released agent. The
-workshop does not enable recurring quality evaluation or use Agent Optimizer.
+workshop lab**, participants use Foundry Insights evidence to prioritize the
+Outlook issue, then turn their own trace into a dataset row in Foundry. They
+add the reviewed case to the versioned Git dataset, test the release gate and
+verify recovery on the released agent. The workshop does not enable recurring
+quality evaluation or use Agent Optimizer.
 
 The **AgentOps workshop labs** page is the starting point for
 participants. It brings together links to pre-work and each module's lab.
@@ -185,7 +186,7 @@ who skipped Ship. Participants do not need to have attended earlier modules.
 
 The optional **Advanced AgentOps workshop lab** extends this cycle from
 incident to recovery and a test that catches the same defect. It sits outside
-the core workshop, at level 400: allow an additional 150 minutes hands-on or
+the core workshop, at level 400: allow an additional 160 minutes hands-on or
 one hour as a demo. Its preparation is in step 4 of the **Instructor technical
 setup**.
 

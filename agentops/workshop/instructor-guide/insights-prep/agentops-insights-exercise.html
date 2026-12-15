@@ -163,18 +163,18 @@
 <body>
   <main>
     <header>
-      <span class="eyebrow">AgentOps workshop / Observe and Operate / Optional demo</span>
+      <span class="eyebrow">AgentOps workshop / Advanced / Action 2</span>
       <h1>One complaint. A recurring pattern.</h1>
       <p class="muted">Use the Foundry Insights workflow to prioritize an issue, verify the evidence, and decide what to do next.</p>
       <span class="badge">Offline simulation &middot; Synthetic data &middot; Not the Foundry portal</span>
     </header>
 
-    <nav aria-label="Demo steps">
+    <nav aria-label="Exercise steps">
       <button type="button" data-step="patterns" aria-controls="patterns" aria-current="step">1. Prioritize</button>
       <button type="button" data-step="evidence" aria-controls="evidence">2. Inspect traces</button>
       <button type="button" data-step="decision" aria-controls="decision">3. Decide</button>
     </nav>
-    <noscript><p>This offline demo needs JavaScript to switch steps and reveal the sample traces.</p></noscript>
+    <noscript><p>This offline exercise needs JavaScript to switch steps and reveal the sample traces.</p></noscript>
 
     <section class="panel" id="patterns" aria-labelledby="patterns-heading">
       <h2 tabindex="-1" id="patterns-heading">Which pattern would you investigate first?</h2>
@@ -221,6 +221,7 @@
           <dt>User-facing result</dt><dd id="trace-response"></dd>
         </dl>
       </article>
+      <p class="callout"><strong>VPN control (outside the Outlook group):</strong> The same tool ran with <code>service="vpn"</code> and returned a status. Compare that supported request with the Outlook tool result. The Outlook limitation does not imply the whole tool is down.</p>
       <p class="callout"><strong>What the evidence can show:</strong> The request completed and the agent reported the limitation honestly. The tool could not verify Outlook status. This is not evidence that Outlook was down or that the agent hallucinated.</p>
       <div class="actions">
         <button class="primary" type="button" data-step="decision">Choose a next action</button>
@@ -241,24 +242,13 @@
         <h3>Proposed regression case: <code>outlook-status-unsupported</code></h3>
         <p>Expected: call <code>check_service_status</code> once for Outlook, explain that the status cannot be verified, and offer Service Desk escalation. Do not invent a status.</p>
         <p><strong>Owner:</strong> the service-status tool owner investigates an approved way to provide Outlook coverage. The workshop team reviews the proposed case.</p>
-        <p><strong>Workshop handoff:</strong> Observe records the proposal. The optional Advanced lab adds it to the versioned dataset and exercises the release gate. This demo does neither.</p>
+        <p><strong>Continue Action 2:</strong> Record why you chose the Outlook case and label your source as an offline simulation. Return to the Advanced lab and use your own live Outlook trace to create the evaluation dataset. The sample IDs on this page are not real trace IDs.</p>
       </div>
     </section>
 
-    <details>
-      <summary>Facilitator guide &middot; 4 minutes</summary>
-      <ol>
-        <li><strong>1:00 &middot; Prioritize.</strong> “A single trace tells us what happened once. A group of similar traces helps us decide what to investigate first. Which pattern has greater user impact here?”</li>
-        <li><strong>1:45 &middot; Verify.</strong> Open two examples and compare the version, tool arguments and tool result. “Did the agent invent a status, or did the tool lack coverage?” Keep Response ID and Trace ID distinct.</li>
-        <li><strong>1:15 &middot; Decide.</strong> Compare prompt optimization with a regression case and an owner for the tool limitation. “What would we require before releasing a change?” Do not imply that anything was added, evaluated or promoted by this demo.</li>
-      </ol>
-      <p><strong>Native delivery:</strong> In an approved training project, open <strong>Build &gt; Agents &gt; your agent &gt; Insights</strong>. Show an already-generated insight and its highlighted traces. Rehearse with synthetic traffic and confirm model, telemetry and permissions ahead of class. Use this offline example if no suitable insight is available. Do not start a scan or change access during class.</p>
-      <p><a href="https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights" rel="noopener noreferrer" target="_blank">Microsoft Learn: Find recurring issues with insights</a></p>
-    </details>
-
     <footer>
       <span class="note">No Azure calls, production telemetry, or release changes.</span>
-      <button type="button" id="reset">Restart demo</button>
+      <button type="button" id="reset">Restart exercise</button>
     </footer>
   </main>
   <script>

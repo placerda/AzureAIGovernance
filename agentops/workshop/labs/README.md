@@ -8,18 +8,19 @@ selected in your invitation.** Teaching the workshop? Start with the
 
 ## Follow the workshop sequence
 
-**Continuous improvement:** Evaluate establishes what good behavior looks
-like. Ship tests and releases an approved version. Observe and Operate uses
-runtime evidence to propose a test for the next release. In the core, you
-record that proposal. In Advanced, you add it to the evaluation dataset,
-exercise the release gate and verify recovery.
+**Continuous improvement:** Evaluate defines what good behavior looks like
+and records the evidence for Ship. Ship uses evaluation results to release an
+approved version. Observe and Operate investigates that version and records
+a proposed test. Advanced picks up those notes: you use Foundry Insights
+evidence to confirm the pattern, turn your trace into a regression case,
+exercise the release gate, and verify recovery.
 
 | Order | Open this lab | What you will work on |
 | --- | --- | --- |
 | 1 | [Evaluate](01-evaluate/lab.md) | 60 minutes: compare exact agent versions using responses, tool actions and evaluation results |
 | 2 | [Ship](02-ship/lab.md) | 90 minutes with GitHub Actions or 120 minutes with Azure Pipelines: evaluate, approve and promote one exact agent version |
 | 3 | [Observe and Operate](03-observe-operate/lab.md) | 75 minutes: investigate a complaint with traces, a scoped query and a fired alert, then decide the response |
-| Optional | [Advanced](04-advanced/lab.md) | 150 minutes: turn a Foundry trace into a regression case, enforce the release gate, and recover the selected production version |
+| Optional | [Advanced](04-advanced/lab.md) | 160 minutes: prioritize an issue with Foundry Insights evidence, turn a trace into a regression case, and prove containment and recovery |
 
 The folder numbers show the sequence for the full workshop. You can also
 attend a single module: complete the common pre-work and that module's section.

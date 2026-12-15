@@ -125,15 +125,6 @@ Monitor.
 - **Save:** Finish on the response notes and exact future evaluation case.
 - **Time:** 20 minutes.
 
-## Optional demo: Find a recurring issue with Foundry Insights
-
-If you have four additional minutes, use the
-[Foundry Insights instructor demo](insights-demo/README.md) to move from one
-complaint to a recurring pattern. Before class, seed a dedicated training
-agent with the fixed Outlook and VPN requests and review a generated insight.
-Use the included offline simulation if no matching insight is available. This
-demo is not part of the participant lab or the 20-minute instructor demo.
-
 ## Close the cycle
 
 The immediate workshop decision is to leave the agent running because it states
@@ -141,6 +132,11 @@ the limitation honestly. The tool owner must choose the product follow-on:
 support Outlook directly or integrate an approved status provider, add a clear
 escalation path, and define a production-quality signal. The team then evaluates
 the exact regression case before the next release.
+
+For the full sequence, hand off `response-notes.md` to the optional
+[Advanced AgentOps workshop lab](../labs/04-advanced/lab.md#2-add-the-outlook-regression-and-runbook).
+Participants use Foundry Insights evidence to prioritize the issue before
+turning their own Outlook trace into a test.
 
 Participants keep local evidence until the invitation's retention date and then
 delete it. The workshop organizer removes workshop alert rules and cloud

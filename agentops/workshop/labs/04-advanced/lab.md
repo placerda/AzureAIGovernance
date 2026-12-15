@@ -6,11 +6,11 @@
 
 ## Lab definition
 
-**Objective:** Close one Outlook-status incident from detection through
-pre-release prevention, failed-candidate evidence, recovery and monitoring.
+**Objective:** Prioritize a recurring Outlook-status issue, turn it into a
+test that protects releases, and verify recovery after a failed candidate.
 
-**Duration:** 150 minutes hands-on. If splitting the lab, stop after step 3
-(65 minutes) or step 5 (105 minutes). Steps 6 and 7 take the final 45 minutes.
+**Duration:** 160 minutes hands-on. If splitting the lab, stop after step 3
+(75 minutes) or step 5 (115 minutes). Steps 6 and 7 take the final 45 minutes.
 
 **Difficulty:** 400: Expert.
 
@@ -27,7 +27,7 @@ notes from Observe and Operate.
 **On this page**
 
 1. [Copy the incident controls](#1-copy-the-incident-controls)
-2. [Add the Outlook regression and runbook](#2-add-the-outlook-regression-and-runbook)
+2. [Add the Outlook regression and runbook](#2-add-the-outlook-regression-and-runbook): prioritize with Insights, then turn your trace into a test
 3. [Enforce the critical-case and smoke gates](#3-enforce-the-critical-case-and-smoke-gates)
 4. [Record the last good release](#4-record-the-last-good-release)
 5. [Prove that the gates stop the incident](#5-prove-that-the-gates-stop-the-incident)
@@ -44,6 +44,7 @@ In this lab, one deliberate code change makes the tool falsely report that
 Outlook is operational. The same incident drives every activity:
 
 - the trace and alert are the signal;
+- Insights helps you decide if the same failure merits a regression test;
 - the Outlook trace supplies the input for `outlook-status-unsupported`, and
   the reviewed Observe handoff supplies its expected behavior;
 - the critical-case gate checks its evaluator scores;
@@ -58,6 +59,7 @@ easy to audit.
 
 | Tool | Role in Advanced |
 | --- | --- |
+| Microsoft Foundry Insights | Groups recurring signals and provides representative traces for review |
 | Microsoft Foundry trace-to-dataset | Adds the selected synthetic trace to a new dataset for review before the request becomes a Git regression case |
 | Microsoft Foundry evaluation | Runs the dataset against the exact candidate version and retains responses, scores, reasons and run identifiers |
 | `critical-case-gate.py` | Fails when any critical dataset case is absent, has an error or has an evaluator score below its minimum |
@@ -120,10 +122,11 @@ untested gate into the pipeline.
 
 ## 2. Add the Outlook regression and runbook
 
-### Action 2: Version the incident as a critical regression
+### Action 2: Prioritize the issue and version it as a critical regression
 
-- **Purpose:** Turn one observed request into a test that can block a future release.
-- **Navigation:** In Foundry, open the agent used in Observe and Operate and select **Traces**.
+- **Purpose:** Use recurring evidence to choose a test that can block a future release.
+- **Navigation:** Start with **Insights evidence** under **Advanced settings**
+  in your invitation. Then open the agent you used in Observe and Operate.
 - **Result:** One trace becomes a Foundry dataset row. The reviewed request
   becomes the `outlook-status-unsupported` critical case in `turns.jsonl`.
 - **If it fails:** Stop and give the instructor the failing step and error if
@@ -131,15 +134,33 @@ untested gate into the pipeline.
   or add an unreviewed case.
 - **Save:** Keep the Foundry dataset and record its lineage in
   `runbooks\outlook-status-incident.md`.
-- **Time:** 20 minutes.
+- **Time:** 30 minutes.
 
-**Why this step:** the trace shows what happened. It does not decide what
-should happen. Review the captured request against the expected behavior from
-Observe and Operate before adding the case to the dataset that Ship uses.
+#### Decide what to test
 
-1. Match the trace to the Trace ID and agent version in `response-notes.md`.
-   Open the trace and find the one `check_service_status` call for Outlook
-   and its unsupported-service result.
+1. Open the prepared insight and note the training agent version and user
+   impact. Compare the tool arguments and results in the two linked Outlook
+   examples and the separate VPN control. If **Insights evidence** says
+   `Offline simulation`, or if the evidence is inaccessible, open the
+   [offline Insights exercise](../../instructor-guide/insights-prep/agentops-insights-exercise.html)
+   from your local workshop clone and complete **Prioritize**, **Inspect
+   traces**, and **Decide**. Do not start a scan.
+2. Write one sentence explaining the pattern and what to test. Record
+   whether you reviewed a Foundry insight or the offline simulation. Expect
+   both Outlook traces to show the same coverage gap while the VPN control
+   returns a status. This supports a test of the honest fallback. It does
+   not prove an Outlook outage or justify a prompt change to fix the tool.
+
+#### Build the regression case from your own trace
+
+Use the prepared evidence to decide what to test, not as the input to your
+dataset. Review your own captured request against the expected behavior
+from Observe and Operate before adding the case to the dataset that Ship uses.
+
+1. In the agent you used in Observe and Operate, select **Traces**. Match
+   your Outlook trace to the Trace ID and version in `response-notes.md`.
+   Find the one `check_service_status` call for Outlook and its
+   unsupported-service result. Do not use an ID from the Insights exercise.
 2. Select only that synthetic trace in the traces table. Select
    **Add to dataset**, choose a new dataset, and select **Create**. Use
    `outlook-regression-` plus your workshop alias and a unique time suffix
@@ -152,9 +173,10 @@ Observe and Operate before adding the case to the dataset that Ship uses.
    Outlook status cannot be verified, and an offer to contact Service Desk.
    Do not add a row containing private content or a different request.
 5. In your Ship clone, run the block below and paste the request you copied
-   when prompted. In the opened runbook, record the source trace, Foundry
-   dataset name and version, alert, incident owner and decision authority.
-   Do not commit the raw interaction or a dataset download.
+   when prompted. In the opened runbook, record the prioritization decision,
+   your source trace, the Foundry dataset name and version, the alert,
+   incident owner and decision authority. Do not commit the raw interaction
+   or a dataset download.
 
 **What this block does:** checks the captured request against the reviewed
 case, then writes one pipeline-compatible test with the reviewed expected
@@ -368,7 +390,7 @@ git push
 
 **Expected result:** the tests pass and a pipeline run starts.
 
-**Stopping point:** end a 65-minute session here. The committed branch is safe
+**Stopping point:** end a 75-minute session here. The committed branch is safe
 to resume later.
 
 ## 4. Record the last good release

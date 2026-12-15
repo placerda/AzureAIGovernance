@@ -9,6 +9,7 @@ fails.
 ## Signal and evidence
 
 - [ ] Alert or trace URL:
+- [ ] Prioritization evidence (Foundry insight or offline simulation), observed pattern and reason to add the test:
 - [ ] Source Outlook Trace ID:
 - [ ] Foundry dataset name and version reviewed for `outlook-status-unsupported`:
 - [ ] Affected agent and version:

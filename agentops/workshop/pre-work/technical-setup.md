@@ -478,8 +478,9 @@ create and test an alert. There is nothing to package.
 
 ### Advanced (optional)
 
-Advanced uses the existing Foundry project and each participant's Ship branch.
-Participants create their own dataset from one synthetic Outlook trace.
+Advanced uses the existing class project and each participant's Ship branch.
+Participants review a prepared insight first, then create their own dataset
+from their synthetic Outlook trace.
 
 1. Follow the [trace-to-dataset prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset#prerequisites)
    and [trace-based workflow permissions](https://learn.microsoft.com/azure/foundry/observability/how-to/evaluation-permissions#add-permissions-for-trace-based-workflows).
@@ -491,12 +492,18 @@ Participants create their own dataset from one synthetic Outlook trace.
    Data Reader** for protected tables. Ask the administrator to resolve missing
    scoped access before class. Use only workshop-generated traces and keep
    private-content redaction enabled where offered.
-2. Run [the Advanced lab](../labs/04-advanced/lab.md) as the test participant on
-   your `rehearsal` branch after Ship and Observe. Allow 150 minutes. In Action 2,
-   the account must be able to add its exact Outlook trace to a new dataset
-   and read one matching row. If it cannot, resolve the access or regional
-   limitation before offering the hands-on lab.
-3. Retain the last-good, failed and recovery runs and their incident evidence.
+2. Follow [Prepare Foundry Insights evidence for Advanced](../instructor-guide/insights-prep/README.md)
+   before class. Test the prepared evidence with the participant account.
+   If it cannot open the insight and its evidence under existing permissions,
+   select `Offline simulation` in **Advanced settings**. Participants do
+   not start scans or change monitor settings.
+3. Run [the Advanced lab](../labs/04-advanced/lab.md) as the test participant on
+   your `rehearsal` branch after Ship and Observe. Allow 160 minutes. In Action 2,
+   the account must complete the Insights decision using the assigned evidence,
+   add its exact Outlook trace to a new dataset, and read one matching row. If the
+   dataset step fails, resolve the access or regional limitation before
+   offering the hands-on lab.
+4. Retain the last-good, failed and recovery runs and their incident evidence.
    Track the training dataset names and versions for cleanup after the workshop
    retention date.
 
@@ -556,6 +563,9 @@ Observe settings
 - Agent version if you skip Ship: <baseline version number>
 - Application Insights resource: <resource name>
 
+Advanced settings
+- Insights evidence: <prepared insight link, training agent and version, trace links for two Outlook examples and the VPN control, or "Offline simulation">
+
 Keep your work until: <retention date>
 Please do not share these links outside the class. If a link or sign-in does
 not work, reply to this invitation before the session.
@@ -581,6 +591,10 @@ not work, reply to this invitation before the session.
   [the Ship lab](../labs/02-ship/lab.md) on GitHub.
 - **Application Insights resource:** the resource connected in
   [environment setup step 3](foundry-environment.md#3-connect-monitoring).
+- **Insights evidence:** the rehearsal output from
+  [Advanced preparation](#advanced-optional). If you share Trace IDs instead
+  of direct trace links, include the training agent's **Traces** page link.
+  Include **Observe settings** when you invite participants to Advanced.
 - **Keep your work until:** the date agreed with the workshop organizer.
 
 The workshop organizer is the support contact.

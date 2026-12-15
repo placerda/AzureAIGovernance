@@ -1,12 +1,10 @@
-# Foundry Insights instructor demo
+# Prepare Foundry Insights evidence for Advanced
 
-[Back to Teaching Observe and Operate](../observe-operate.md)
+[Back to Advanced instructor setup](../../pre-work/technical-setup.md#advanced-optional)
 
-**Learning outcome:** use a generated insight to prioritize a recurring failure,
-verify representative tool actions, and decide what to do next.
-
-**Format:** optional four-minute demonstration after the workshop's single-trace
-walkthrough. Do setup and scanning before class, not on screen.
+Prepare one evidence set for Action 2 of the **Advanced AgentOps workshop
+lab**. Participants use it to identify a recurring problem before they turn
+their own Outlook trace into a regression case. Seed and scan before class.
 
 ## 1. Prepare an isolated training target
 
@@ -18,15 +16,16 @@ walkthrough. Do setup and scanning before class, not on screen.
 - Follow [Foundry Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites).
   Check region, connected Application Insights, approved judge deployment,
   permissions for the correct identity, and capture of the training agent's tool
-  arguments and results. Do not change permissions or capture settings to
-  get around denied access. Keep scheduled analysis off for this demo.
+  arguments and results. The instructor needs Foundry Project Manager for
+  the hosted-agent Insights workflow. Do not expand participant permissions
+  or content capture to make the exercise work. Keep scheduled analysis off.
 - Use PowerShell 7 and complete [Instructor technical setup](../../pre-work/technical-setup.md)
   for the Azure Developer CLI, Foundry agents extension and workshop sign-in.
 
 ## 2. Seed a repeatable batch
 
 In your workshop clone, open PowerShell in
-`agentops\workshop\instructor-guide\insights-demo`, beside
+`agentops\workshop\instructor-guide\insights-prep`, beside
 [`Seed-InsightsDemo.ps1`](Seed-InsightsDemo.ps1).
 
 Preview the fixed batch for the exact training version without sending requests:
@@ -52,7 +51,7 @@ It does not fabricate spans, save raw HTTP headers or start a scan. The hosted
 agent emits the traces. If the script stops early, keep the partial receipts
 and resolve the problem before planning another batch. Do not blindly retry.
 
-## 3. Rehearse the native demo
+## 3. Prepare the evidence
 
 1. In Foundry, open **Build > Agents**, select the seeded agent, then open
    **Traces**. Use the recorded Response IDs to verify at least two separate
@@ -69,26 +68,28 @@ and resolve the problem before planning another batch. Do not blindly retry.
    scheduling off and select **Run now** once.
 3. Use **History** to check the scan outcome. Review the insight and highlighted
    traces against the seeded batch. Save the version, scan time, insight link
-   and two verified Response ID / Trace ID pairs in the instructor's private
-   evidence folder. Retain them only for the approved workshop period.
+   and three verified Response ID / Trace ID pairs (two Outlook and one VPN)
+   in the instructor's private evidence folder. Retain them only for the
+   approved workshop period.
 
 The seed is repeatable, but ingestion and AI grouping are not deterministic.
 The first analysis can look back seven days. Previous rehearsals can appear,
-and the linked trace count need not match the batch. If no matching insight
-with reviewable evidence appears, use a previously verified training insight or
-open the [offline simulation](agentops-insights-demo.html) from your workshop
-clone in a local browser. Its counts are illustrative, not evidence from this
-batch. Do not run repeated scans or increase traffic during class to force a
-result.
+and the linked trace count need not match the batch. Do not run repeated
+scans or increase traffic during class to force a result.
 
-## 4. Present in four minutes
+## 4. Set the participant evidence route
 
-| Time | Show | Ask |
-| --- | --- | --- |
-| 1:00 | Open the prepared insight. Identify the affected version, repeated behavior and why it matters. | What does this tell us that a single trace could not? |
-| 1:45 | Open two Outlook traces and one healthy VPN control. Compare actual arguments and tool results. | Did the agent make up a status, or could the tool not verify it? |
-| 1:15 | Route the coverage gap to the tool owner. Keep the honest fallback as a proposed regression case. | What should we require before releasing a change? |
-
-End on the distinction: **Observe** records the case as a proposal. The
-optional **Advanced** lab adds it to the versioned dataset and exercises the
-release gate. This demo does not run an evaluation or promote a release.
+1. As the test participant, try the prepared insight, two Outlook traces and
+   the VPN control. The control is outside the Outlook group. Use native
+   evidence only if the existing participant account can open all three
+   traces and the insight.
+2. Fill in **Insights evidence** under **Advanced settings** in the class
+   invitation with the insight link, the training agent and version, and
+   links to the two Outlook examples and the VPN control. If you have only
+   Trace IDs, include the training agent's **Traces** page link as well.
+3. If the insight does not match the case or participant access is blocked,
+   set **Insights evidence** to `Offline simulation`. Open the
+   [offline simulation](agentops-insights-exercise.html) from the workshop
+   clone in a local browser. Its counts are illustrative. Rehearse the
+   same review and decision before continuing to a live trace-to-dataset
+   step with the participant's own synthetic Outlook trace.
