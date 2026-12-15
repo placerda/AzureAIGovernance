@@ -405,11 +405,14 @@ version identifiers but no tool arguments or results in the alert output.
 ### Action 10: Add the supporting health report
 
 - **Purpose:** Find monitoring gaps beyond the complaint after native evidence is complete.
-- **Navigation:** Run the CLI in the same PowerShell window and open its report.
+- **Navigation:** Run this block in the same PowerShell window, from
+  `agentops\workshop\labs\03-observe-operate`. It uses the CLI installed in
+  [participant pre-work](../../pre-work/README.md#install-the-agentops-accelerator-cli).
 - **Result:** The report records its findings without replacing the dashboard,
   trace, query or fired alert evidence.
-- **If it fails:** Save the CLI error in the evidence folder and continue with
-  the native evidence. Do not treat a missing report as a healthy result.
+- **If it fails:** Save the PowerShell error and any CLI output in the evidence
+  folder. Continue to Action 11 with the native evidence. A missing report
+  does not indicate a healthy result.
 - **Save:** Keep `.agentops\agent\report.md` under the evidence folder.
 - **Time:** 4 minutes.
 
@@ -417,13 +420,27 @@ version identifiers but no tool arguments or results in the alert output.
 assigned project and writes a local report. It reads Azure configuration.
 
 ```powershell
-Push-Location $Evidence
-$env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Endpoint
-agentops doctor --severity-fail none
-if (Test-Path '.agentops\agent\report.md') {
-    notepad '.agentops\agent\report.md'
+$AgentOps = Join-Path (Split-Path -Parent $PWD.Path) '01-evaluate\.venv\Scripts\agentops.exe'
+if (-not (Test-Path -LiteralPath $AgentOps -PathType Leaf)) {
+    throw "CLI not found at $AgentOps. Complete the CLI installation in participant pre-work."
 }
-Pop-Location
+
+Push-Location $Evidence
+try {
+    $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Endpoint
+    & $AgentOps doctor --severity-fail none
+    if ($LASTEXITCODE -ne 0) {
+        throw "The health check failed with exit code $LASTEXITCODE."
+    }
+
+    $Report = '.agentops\agent\report.md'
+    if (-not (Test-Path -LiteralPath $Report -PathType Leaf)) {
+        throw "The health check did not produce $Report."
+    }
+    notepad $Report
+} finally {
+    Pop-Location
+}
 ```
 
 ## 9. Decide the response
