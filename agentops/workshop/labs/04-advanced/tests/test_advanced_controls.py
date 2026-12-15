@@ -92,7 +92,7 @@ class AdvancedControlTests(unittest.TestCase):
         self.assertIn('service="outlook"', trace_review)
         self.assertIn("do not approve", trace_review)
         recovery_start = lab.index("## 6. Recover and test the released agent")
-        recovery_end = lab.index("## 7. Close the runbook and plan the Foundry follow-on")
+        recovery_end = lab.index("## 7. Compare release windows and close the runbook")
         recovery = lab[recovery_start:recovery_end]
         self.assertIn("Candidate trace", recovery)
         self.assertIn("approve only after criteria 1 through 4", recovery)

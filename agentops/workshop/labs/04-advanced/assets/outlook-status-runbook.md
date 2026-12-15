@@ -90,9 +90,40 @@ evaluation on the released version and the exact candidate.
 | Trace reviewer, review time and decision |  |  |  |
 | Artifact location |  |  |  |
 
-## Follow-up
+## Recurring evaluation comparison
 
-- [ ] Recurring evaluation action:
+Complete this section in Action 7. The scenario rows use the synthetic window
+summaries in `recurring-evaluation-windows.json`. They are teaching data, not
+results from this agent.
+
+Comparison rule used in this lab:
+
+- Same metric and evaluator, same judge model, same data source, same sampling
+  method, same agent and equal window length. Different agent versions in
+  windows that do not overlap.
+- At least 50 evaluated samples per window. Scorer error rate at most 5%.
+- Investigate when the pass rate drops by 5 percentage points or more.
+
+| Scenario | Your prediction | Script decision | Reason in one sentence |
+| --- | --- | --- | --- |
+| A-steady |  |  |  |
+| B-drop |  |  |  |
+| C-low-volume |  |  |  |
+| D-changed-judge |  |  |  |
+| E-scorer-errors |  |  |  |
+
+Your own post-release evidence:
+
+- [ ] Recovery-version traces evaluated after release (count):
+- [ ] Decision under the same rule and why:
+- [ ] What the single monitoring check in Action 6 proves and does not prove:
+
+Plan for this agent (do not enable it in the shared workshop project):
+
+- [ ] Recurring evaluation type (scheduled traces, scheduled dataset or continuous) and why:
+- [ ] Metric, evaluator and judge model:
+- [ ] Window length and sampling method:
+- [ ] Minimum volume and investigation criterion:
+- [ ] Who reviews an `investigate` result and where it is recorded:
 - [ ] Owner and due date:
 - [ ] Privacy review:
-- [ ] Acceptance criterion:

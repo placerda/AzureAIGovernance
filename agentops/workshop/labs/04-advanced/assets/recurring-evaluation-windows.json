@@ -1,0 +1,164 @@
+{
+  "provenance": "SYNTHETIC TEACHING DATA. Authored for the Advanced lab. Not produced by a Microsoft Foundry run, not collected from users and not evidence about any agent.",
+  "policy": {
+    "metric": "pass_rate",
+    "comparable_fields": [
+      "agent_name",
+      "evaluator",
+      "judge_deployment",
+      "data_source",
+      "sampling",
+      "window_hours"
+    ],
+    "min_evaluated_per_window": 50,
+    "max_scorer_error_rate": 0.05,
+    "investigate_if_pass_rate_drop_points": 5
+  },
+  "scenarios": [
+    {
+      "id": "A-steady",
+      "baseline": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "last-good",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-02T00:00:00Z",
+        "end_utc": "2026-11-09T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 2,
+        "passed": 128
+      },
+      "candidate": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "recovery",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-16T00:00:00Z",
+        "end_utc": "2026-11-23T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 1,
+        "passed": 129
+      }
+    },
+    {
+      "id": "B-drop",
+      "baseline": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "last-good",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-02T00:00:00Z",
+        "end_utc": "2026-11-09T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 2,
+        "passed": 128
+      },
+      "candidate": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "recovery",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-16T00:00:00Z",
+        "end_utc": "2026-11-23T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 2,
+        "passed": 114
+      }
+    },
+    {
+      "id": "C-low-volume",
+      "baseline": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "last-good",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-02T00:00:00Z",
+        "end_utc": "2026-11-09T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 2,
+        "passed": 128
+      },
+      "candidate": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "recovery",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-16T00:00:00Z",
+        "end_utc": "2026-11-23T00:00:00Z",
+        "sampled": 18,
+        "scorer_errors": 0,
+        "passed": 13
+      }
+    },
+    {
+      "id": "D-changed-judge",
+      "baseline": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "last-good",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-02T00:00:00Z",
+        "end_utc": "2026-11-09T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 2,
+        "passed": 128
+      },
+      "candidate": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "recovery",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-2",
+        "data_source": "scheduled-traces",
+        "sampling": "intelligent",
+        "start_utc": "2026-11-16T00:00:00Z",
+        "end_utc": "2026-11-23T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 1,
+        "passed": 136
+      }
+    },
+    {
+      "id": "E-scorer-errors",
+      "baseline": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "last-good",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-02T00:00:00Z",
+        "end_utc": "2026-11-09T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 2,
+        "passed": 128
+      },
+      "candidate": {
+        "agent_name": "helpdesk-synthetic",
+        "agent_version": "recovery",
+        "evaluator": "builtin.task_adherence",
+        "judge_deployment": "judge-model-1",
+        "data_source": "scheduled-traces",
+        "sampling": "random",
+        "start_utc": "2026-11-16T00:00:00Z",
+        "end_utc": "2026-11-23T00:00:00Z",
+        "sampled": 140,
+        "scorer_errors": 21,
+        "passed": 104
+      }
+    }
+  ]
+}

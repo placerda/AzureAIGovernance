@@ -186,7 +186,7 @@ who skipped Ship. Participants do not need to have attended earlier modules.
 
 The optional **Advanced AgentOps workshop lab** extends this cycle from
 incident to recovery and a test that catches the same defect. It sits outside
-the core workshop, at level 400: allow an additional 175 minutes hands-on or
+the core workshop, at level 400: allow an additional 185 minutes hands-on or
 one hour as a demo. Its preparation is in step 4 of the **Instructor technical
 setup**.
 

@@ -9,15 +9,16 @@
 **Objective:** Prioritize a recurring Outlook-status issue, turn it into a
 test that protects releases, and verify recovery after a failed candidate.
 
-**Duration:** 175 minutes hands-on. If splitting the lab, stop after step 3
-(75 minutes) or step 5 (130 minutes). Steps 6 and 7 take the final 45 minutes.
+**Duration:** 185 minutes hands-on. If splitting the lab, stop after step 3
+(75 minutes) or step 5 (130 minutes). Steps 6 and 7 take the final 55 minutes.
 
 **Difficulty:** 400: Expert.
 
 **What you will keep:** A reviewed trace-derived dataset in Foundry, a
 versioned regression case and incident runbook, a critical-case gate, an
 independent smoke test, a current-versus-candidate holdout comparison, three
-pipeline runs and an evidence manifest.
+pipeline runs, an evidence manifest and a
+recurring-evaluation comparison record.
 
 **Prerequisite:** Complete [Advanced pre-work](../../pre-work/README.md#advanced-optional),
 [Ship](../02-ship/lab.md) and
@@ -33,7 +34,7 @@ notes from Observe and Operate.
 4. [Record the last good release](#4-record-the-last-good-release)
 5. [Prove that the gates stop the incident](#5-prove-that-the-gates-stop-the-incident)
 6. [Recover and test the released agent](#6-recover-and-test-the-released-agent)
-7. [Close the runbook and plan the Foundry follow-on](#7-close-the-runbook-and-plan-the-foundry-follow-on)
+7. [Compare release windows and close the runbook](#7-compare-release-windows-and-close-the-runbook): decide what recurring evaluation can conclude
 
 ## Scenario
 
@@ -66,6 +67,7 @@ easy to audit.
 | `critical-case-gate.py` | Fails when any critical dataset case is absent, has an error or has an evaluator score below its minimum |
 | `smoke-outlook-status.sh` | Calls the exact candidate version and checks the Outlook answer independently of evaluator scores |
 | `holdout-compare.py` | Compares the released and candidate versions on the same evaluation of separate holdout requests, before approval |
+| `compare-evaluation-windows.py` | Applies one recurring-evaluation comparison rule to synthetic window summaries and records a decision. It is not a release gate |
 | Manual trace review | Confirms the critical case executed the required tool action before release approval |
 | Pipeline artifact | Retains the report, gate result, smoke log, runbook and evidence manifest |
 | Git | Preserves the regression control, deliberate defect and recovery as separate commits |
@@ -85,7 +87,7 @@ approve.
 
 - **Purpose:** Put the dataset, gates, tests and runbook beside the code they protect.
 - **Navigation:** Open the Advanced lab folder in File Explorer, type `powershell` in the address bar, and run the block below.
-- **Result:** Seven local tests pass in `$HOME\agentops-ship`.
+- **Result:** The local release-control tests pass in `$HOME\agentops-ship`.
 - **If it fails:** Stop before editing the pipeline. Fix the missing file or failing local test first.
 - **Save:** Keep the copied `evidence`, `runbooks`, `scripts` and `tests` folders.
 - **Time:** 10 minutes.
@@ -119,8 +121,8 @@ Copy-Item "$AdvancedRoot\tests\test_advanced_controls.py" tests\test_advanced_co
 py -3.11 tests\test_advanced_controls.py -v
 ```
 
-**Expected result:** seven tests pass. Stop if a test fails; do not put an
-untested gate into the pipeline.
+**Expected result:** all tests in `test_advanced_controls.py` pass. Stop if a
+test fails. Do not put an untested gate into the pipeline.
 
 ## 2. Add the Outlook regression and runbook
 
@@ -452,8 +454,7 @@ requests near the change, none of them in `turns.jsonl`:
   password guidance, not a status fallback.
 
 In this run, the candidate's agent code matches the released version, so a
-regression is unlikely. You are recording the holdout result that every later
-candidate must also meet.
+regression is unlikely. Keep the comparison as evidence for this approval.
 
 1. Open the `release-manifest.json` you kept from Ship Action 6. Copy the
    `released.version` value. This is the version users have now.
@@ -478,6 +479,7 @@ $ShipRoot = Join-Path $HOME 'agentops-ship'
 Set-Location $ShipRoot
 $PipelineResult = (Read-Host 'Path to results.json from the evaluation artifact').Trim().Trim('"')
 $ReleasedVersion = (Read-Host 'released.version from your Ship release-manifest.json').Trim()
+if ($ReleasedVersion -notmatch '^[0-9]+$') { throw 'Enter the numeric released.version from the Ship manifest.' }
 $env:AZURE_OPENAI_DEPLOYMENT = (Read-Host 'Scoring-model deployment').Trim()
 $CandidateAgent = [string](Get-Content $PipelineResult -Raw | ConvertFrom-Json).target.raw
 if ($CandidateAgent -notmatch '^(?<project>https://.+)/agents/[^/]+/versions/[^/]+$') { throw 'The pipeline result does not name an exact candidate version.' }
@@ -497,8 +499,10 @@ python "$AdvancedRoot\scripts\holdout-compare.py" --holdout release-holdout.json
   --regression-dataset "$ShipRoot\turns.jsonl" --current current\results.json `
   --candidate candidate\results.json --current-agent $CurrentAgent `
   --candidate-agent $CandidateAgent --output holdout-comparison.json
+$ComparisonExit = $LASTEXITCODE
 Set-Location $ShipRoot
 $Run
+if ($ComparisonExit -ne 0) { throw 'Holdout comparison failed. Read the failure rules below before making a release decision.' }
 ```
 
 **Expected result:** two run folders, `current` and `candidate`, and one
@@ -652,40 +656,156 @@ Use these recovery criteria:
 **Expected result:** the recovery run passes, the released agent has the
 recovery version and the new trace satisfies the monitoring criterion.
 
-## 7. Close the runbook and plan the Foundry follow-on
+## 7. Compare release windows and close the runbook
 
-### Action 7: Complete the durable handoff
+### Action 7: Decide what recurring evaluation can conclude
 
-- **Purpose:** Give the next responder a tested recovery procedure and an owned product follow-on.
-- **Navigation:** Open the incident runbook and follow the steps below.
-- **Result:** The runbook links the source dataset and all three evidence
-  chains, and records an owner and acceptance criterion for recurring evaluation.
+- **Purpose:** Learn when a quality comparison between two agent versions justifies an investigation, then hand over an owned plan and a closed runbook.
+- **Navigation:** Open the Advanced lab folder for the comparison, then the incident runbook in `$HOME\agentops-ship`.
+- **Result:** A comparison record with one decision for each synthetic scenario, a decision for your own post-release evidence, an owned recurring-evaluation plan and a runbook that links all three evidence chains.
 - **If it fails:** Leave unchecked items open and name the missing owner or evidence. Do not mark the incident closed.
-- **Save:** Keep the committed runbook and retained pipeline artifacts.
-- **Time:** 15 minutes.
+- **Save:** Keep the committed runbook, `evidence\recurring-evaluation-comparison.json` and the retained pipeline artifacts.
+- **Time:** 25 minutes.
 
-**Why this step:** the next responder needs to know how to recognize, contain
-and recover from the incident and how the team will measure quality over time.
+**Why this step:** the monitoring check in Action 6 sent one request at one
+moment. It proves that the recovery version answers that request honestly
+now. It does not show that quality across normal traffic is as good as the
+last-good version. Recurring evaluation scores samples again and again so you
+can compare versions over time, but only when the two measurements are
+comparable and large enough.
+
+#### Choose the right signal
+
+Each signal answers a different question. Use them together. One does not
+replace another.
+
+- **Smoke test or single monitoring check:** sends one known request to an
+  exact version and checks the answer. It proves a specific behavior at that
+  moment. It is not a trend.
+- **Alert:** the log alert from Observe and Operate, or **Evaluation Alerts
+  (preview)** in the agent's **Monitor settings**, notifies someone when a
+  condition crosses a threshold. It starts the runbook. It does not compare
+  versions or explain a cause.
+- **Scheduled evaluation:** an evaluation rule that runs on a timer. It either
+  scores a sample of recent traces or sends a fixed dataset of queries to the
+  agent. A fixed dataset repeats the same inputs, which makes version
+  comparison easier. Traces reflect real traffic, so the windows must match.
+- **Continuous evaluation:** an evaluation rule that runs as agent responses
+  complete, up to an hourly run limit. It gives the earliest quality signal on
+  live traffic, and its sample volume follows that traffic.
+
+See [Set up continuous and scheduled evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
+and [Monitor agents with the Agent Monitoring Dashboard](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard#configure-settings).
+
+#### Apply the comparison rule to synthetic windows
+
+The prepared file `assets\recurring-evaluation-windows.json` contains five
+**synthetic** scenarios. Each compares a last-good window with a recovery
+window by using the pass rate of one evaluator. The numbers were written for
+this lab. They are not Foundry results and say nothing about your agent.
+
+The rule, also printed in your runbook, is:
+
+- **Comparable:** same metric and evaluator, same judge model, same data
+  source, same sampling method, same agent and equal window length. The two
+  windows cover different agent versions and do not overlap.
+- **Enough volume:** at least 50 evaluated samples in each window, and a
+  scorer error rate of at most 5%. A scorer error is a sample the evaluator
+  could not score.
+- **Investigation criterion:** investigate when the pass rate drops by 5
+  percentage points or more.
+
+The possible decisions are `no-action`, `investigate`, `insufficient-volume`,
+`not-comparable` and `repair-evaluation`.
+
+1. Open `runbooks\outlook-status-incident.md` in your Ship clone and go to
+   **Recurring evaluation comparison**.
+2. Open `assets\recurring-evaluation-windows.json` from the Advanced lab
+   folder in an editor. Read the `baseline` and `candidate` fields of each
+   scenario.
+3. Write your predicted decision for each scenario in **Your prediction**.
+4. Open File Explorer at `agentops\workshop\labs\04-advanced`, type
+   `powershell` in the address bar and press Enter.
+5. Run the block below.
+
+**What this block does:** applies the rule to the synthetic windows and saves
+the decisions in your Ship clone, where you commit them with the runbook.
+Local only. It does not call Azure.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$Windows = 'assets\recurring-evaluation-windows.json'
+if (-not (Test-Path $Windows)) { throw 'Open this terminal in agentops\workshop\labs\04-advanced.' }
+$Output = Join-Path $HOME 'agentops-ship\evidence\recurring-evaluation-comparison.json'
+py -3.11 scripts\compare-evaluation-windows.py --windows $Windows --output $Output
+```
+
+6. Copy each script decision into **Script decision**. For each row, write
+   one sentence explaining the reason. Where your prediction differs, find
+   the rule you missed.
+
+**Expected result:** A is `no-action`, B is `investigate`, C is
+`insufficient-volume`, D is `not-comparable` and E is `repair-evaluation`.
+D has the highest pass rate, but a different judge model and sampling method
+make it a different measurement, not an improvement. In E, fix the evaluation
+before you judge the agent.
+
+**If it fails:** if Python reports a missing file, confirm the terminal title
+shows the `04-advanced` folder and that `$HOME\agentops-ship\evidence` exists
+from Action 1. Do not edit the synthetic file to change a decision.
+
+This comparison is a review aid, not a release gate. Do not add it to the
+pipeline.
+
+#### Apply the same rule to your own evidence
+
+1. Count the recovery-version traces you reviewed after release in Action 6,
+   criterion 7. Expect one.
+2. Apply the volume rule. One trace is below the minimum of 50, so the
+   decision is `insufficient-volume`. Record it in **Your own post-release
+   evidence** with the reason.
+3. Write what the Action 6 check proves (this request is answered honestly
+   by this version now) and what it does not prove (stable quality across
+   normal traffic).
+
+Do not send extra requests to reach the minimum. The shared workshop project
+does not carry normal user traffic, so the count would not be comparable.
+
+#### Plan recurring evaluation for this agent
+
+1. Complete **Plan for this agent** in the runbook. Choose scheduled traces,
+   scheduled dataset or continuous evaluation, and give one reason linked to
+   the signals above.
+2. Name the metric, evaluator, judge model, window length, sampling method,
+   minimum volume and investigation criterion. Reuse the lab rule or explain
+   your change.
+3. Record who reviews an `investigate` decision, where the review is recorded,
+   the owner, the due date and the privacy review.
+
+Do not create evaluation rules or alerts in the shared workshop project.
+
+#### Close the runbook
 
 1. Complete the incident and recovery fields in `runbooks/outlook-status-incident.md`.
 2. Link the last-good, failed and recovery runs and their artifacts to the runbook.
-3. Record an owner, due date, privacy review and acceptance criterion for
-   [recurring evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard#set-up-continuous-evaluation).
-   Do not enable it in the shared workshop project.
-4. Commit the completed runbook.
+3. Commit the completed runbook and the comparison record.
 
 The Foundry dataset links the test input to the original interaction. The
 versioned Git dataset defines what the pipeline evaluates. The critical-case
 script and smoke test remain pipeline controls because they encode this
-team's release policy.
+team's release policy. Recurring evaluation watches quality after release.
 
-**What this block does:** commits the completed recovery procedure and evidence links. Local Git operation followed by a push.
+**What this block does:** commits the completed recovery procedure, the
+comparison record and the evidence links. Local Git operation followed by a
+push.
 
 ```powershell
-git add runbooks\outlook-status-incident.md
+Set-Location (Join-Path $HOME 'agentops-ship')
+git add runbooks\outlook-status-incident.md evidence\recurring-evaluation-comparison.json
 git commit -m "Close Outlook incident runbook"
 git push
 ```
 
 **Expected result:** the repository contains a usable recovery procedure, the
-three retained evidence chains and an assigned Foundry follow-on.
+three retained evidence chains, a comparison record with a decision for each
+scenario and for your own evidence, and an owned recurring-evaluation plan.

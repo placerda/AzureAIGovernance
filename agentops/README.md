@@ -121,6 +121,8 @@ In Observe and Operate, participants investigate an exact response and trace,
 run a version-scoped query, fire an alert and retain an operational decision.
 Advanced turns that same incident into a critical regression test, proves that
 the release controls stop it, then retains the recovery evidence and runbook.
+It closes by comparing synthetic recurring-evaluation windows to decide when a
+quality change justifies investigation.
 
 ## Delivery sequence
 

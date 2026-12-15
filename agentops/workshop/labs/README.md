@@ -20,7 +20,7 @@ exercise the release gate, and verify recovery.
 | 1 | [Evaluate](01-evaluate/lab.md) | 60 minutes: compare exact agent versions using responses, tool actions and evaluation results |
 | 2 | [Ship](02-ship/lab.md) | 90 minutes with GitHub Actions or 120 minutes with Azure Pipelines: evaluate, approve and promote one exact agent version |
 | 3 | [Observe and Operate](03-observe-operate/lab.md) | 75 minutes: investigate a complaint with traces, a scoped query and a fired alert, then decide the response |
-| Optional | [Advanced](04-advanced/lab.md) | 175 minutes: prioritize an issue with Foundry Insights evidence, turn a trace into a regression case, compare the candidate on a holdout, and prove containment and recovery |
+| Optional | [Advanced](04-advanced/lab.md) | 185 minutes: prioritize a recurring issue, build a regression case, compare the candidate on a holdout, verify recovery, and interpret recurring evaluation results |
 
 The folder numbers show the sequence for the full workshop. You can also
 attend a single module: complete the common pre-work and that module's section.

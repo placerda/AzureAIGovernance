@@ -320,9 +320,9 @@ You still need your live Outlook trace for the dataset exercise.
 
 **Before you add your trace to a dataset:** Foundry reads the trace with the
 project's own managed identity, not with your account. The new dataset row is
-a copy that people with access to the Foundry project can open, including
-people without the protected-content role. It stays until the workshop
-organizer deletes the dataset version. Telemetry retention does not remove it.
+a copy governed by dataset access, so it may be readable by users who cannot
+read the original protected table. It stays until the workshop organizer
+deletes the dataset version. Telemetry retention does not remove it.
 Add only your synthetic Outlook trace, and apply the **Trace data decision**
 from Observe and Operate to the dataset row.
 
