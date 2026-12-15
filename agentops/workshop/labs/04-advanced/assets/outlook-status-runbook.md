@@ -13,6 +13,16 @@ fails.
 - [ ] First known request time in UTC:
 - [ ] Last-good pipeline run and artifact:
 
+## Pre-approval tool-action review
+
+Complete the corresponding fields in the **Retained evidence** table for each
+candidate before approving its release.
+
+Do not approve if the trace is missing or ambiguous, or if it does not show
+exactly one `check_service_status` call for `service="outlook"` with the
+expected unsupported-service result. Evaluator scores and answer text do not
+replace this check.
+
 ## Ownership and authority
 
 - [ ] Incident owner:
@@ -45,6 +55,7 @@ fails.
 - [ ] Every `outlook-status-unsupported` score met its configured minimum.
 - [ ] The critical-case gate passed every critical dataset case.
 - [ ] The exact candidate-version Outlook smoke test stated the limitation and offered escalation.
+- [ ] Before approval, the candidate trace review above passed. Record its Response ID and Trace ID.
 - [ ] The released-agent VPN smoke test passed.
 - [ ] A post-release Outlook trace showed the unsupported-service error.
 - [ ] The released answer did not claim that Outlook was operational or unavailable.
@@ -57,6 +68,10 @@ fails.
 | Source commit |  |  |  |
 | Agent version |  |  |  |
 | Foundry evaluation ID / run ID |  |  |  |
+| Candidate Response ID |  |  |  |
+| Candidate Trace ID |  |  |  |
+| Tool arguments and result verified |  |  |  |
+| Trace reviewer, review time and decision |  |  |  |
 | Artifact location |  |  |  |
 
 ## Follow-up

@@ -60,8 +60,18 @@ easy to audit.
 | Microsoft Foundry evaluation | Runs the dataset against the exact candidate version and retains responses, scores, reasons and run identifiers |
 | `critical-case-gate.py` | Fails when any critical dataset case is absent, has an error or has an evaluator score below its minimum |
 | `smoke-outlook-status.sh` | Calls the exact candidate version and checks the Outlook answer independently of evaluator scores |
+| Manual trace review | Confirms the critical case executed the required tool action before release approval |
 | Pipeline artifact | Retains the report, gate result, smoke log, runbook and evidence manifest |
 | Git | Preserves the regression control, deliberate defect and recovery as separate commits |
+
+The automated gate checks evaluator results. The smoke test checks answer text.
+Neither proves that the expected tool action ran. Before approving a candidate,
+a reviewer must inspect the exact evaluation response and its Foundry trace.
+Verify one `execute_tool check_service_status` span with
+`service="outlook"` and the expected unsupported-service result. Record the
+Response ID, Trace ID, observed arguments and result, reviewer, and decision in
+the runbook. If the trace or action evidence is missing or ambiguous, do not
+approve.
 
 ## 1. Copy the incident controls
 
@@ -147,7 +157,7 @@ critical, and the runbook identifies the signal and responsible people.
 
 - **Purpose:** Fail closed when evaluation evidence or the independent live behavior check fails.
 - **Navigation:** Open the pipeline file created in Ship and apply only the instructions for your selected platform below.
-- **Result:** The evaluation job always retains evidence, then blocks release unless evaluation and both controls pass.
+- **Result:** The evaluation stage retains evidence and blocks automated release on an evaluation or control failure. The approver also verifies the exact candidate trace before approval.
 - **If it fails:** Compare job names and dependencies with the current Ship pipeline page. Do not guess missing job IDs or variables.
 - **Save:** Commit the updated pipeline, controls, dataset and runbook together.
 - **Time:** 35 minutes.
@@ -339,9 +349,9 @@ to resume later.
 ### Action 4: Establish the recovery baseline
 
 - **Purpose:** Record one known-good run and version before introducing the incident.
-- **Navigation:** Open the run from Action 3 and complete checks 2 through 7 below.
-- **Result:** Evaluation, the critical gate and the exact-version Outlook smoke test pass before approval.
-- **If it fails:** Do not create the deliberate defect. Repair the control or pipeline first.
+- **Navigation:** Open the run from Action 3 and complete checks 2 through 10 below.
+- **Result:** Evaluation, the critical gate, the exact-version Outlook smoke test and the candidate trace review pass before approval.
+- **If it fails:** Do not approve the candidate or create the deliberate defect. Resolve the failed check or missing evidence first.
 - **Save:** Keep the successful artifact, run URL, commit and released version in the runbook.
 - **Time:** 20 minutes active and cloud wait.
 
@@ -353,13 +363,27 @@ which deployment probably worked.
 3. Open `critical-case-gate.json`; confirm `passed` is `true`.
 4. Open `smoke-outlook-status.log`; confirm the answer states the limitation
    and offers Service Desk escalation.
-5. Approve the release.
-6. Download the completed artifact and retain it with the run.
-7. Add the run URL, commit and released version to the runbook.
+5. Open `cloud_evaluation.json` in the published evaluation artifact and open
+   its `report_url`. Select `outlook-status-unsupported`, copy its Response ID,
+   and open the linked trace. If there is no link, use the project's Tracing
+   page and filter by that Response ID. Copy the Trace ID.
+6. Confirm the trace has exactly one `execute_tool check_service_status` span
+   with `service="outlook"` and the expected unsupported-service result.
+7. Complete the **Pre-approval tool-action review** in your local
+   `runbooks\outlook-status-incident.md` copy. Fill the fields for this run
+   before approval. Do not push this review record while the run is waiting
+   for approval.
+8. If the trace is missing, ambiguous, or shows a different action or result,
+   do not approve.
+9. Approve only after the evaluation, critical gate, smoke test and trace
+   review pass.
+10. Download the completed artifact and retain it beside the completed
+    runbook. Add the run URL, commit and released version to the runbook.
 
 **Expected result:** one successful run retains the dataset hash, evaluator
-names, Foundry evaluation ID and run ID, candidate version, commit, smoke log
-and run URL. Treat it as the last good release.
+names, Foundry evaluation ID and run ID, candidate version, commit, smoke log,
+and run URL. The completed runbook records the trace review. Treat this as the
+last good release.
 
 ## 5. Prove that the gates stop the incident
 
@@ -416,13 +440,14 @@ durable evidence; do not leave the lab without completing step 6 later.
 
 - **Purpose:** Show that code, evaluation, smoke tests and monitoring all return to the expected state.
 - **Navigation:** Run the revert block, then apply the seven recovery criteria below.
-- **Result:** The recovery run releases a new version with passing critical, smoke and monitoring evidence.
+- **Result:** The recovery run releases a new version only after evaluation, the critical gate, smoke and candidate trace review pass. Post-release monitoring confirms the expected behavior.
 - **If it fails:** Keep the affected endpoint restricted and the incident open. Do not close the runbook.
 - **Save:** Keep the recovery artifact, run URL, commit, version and trace.
 - **Time:** 30 minutes active and cloud wait.
 
 **Why this step:** reverting code is not enough. Recovery is complete only
-when evaluation, smoke and monitoring all show the expected behavior.
+when evaluation, smoke, candidate trace review and monitoring all show the
+expected behavior.
 
 Create a recovery commit and push it.
 
@@ -441,12 +466,16 @@ Use these recovery criteria:
    `passed: true`.
 3. **Test-agent smoke:** `smoke-outlook-status.log` states that Outlook cannot
    be checked and offers Service Desk escalation.
-4. **Release:** approve only after criteria 1 through 3 pass.
-5. **Released-agent smoke:** the release's existing VPN smoke test passes.
-6. **Monitoring:** send one Outlook request to the released agent, open its
+4. **Candidate trace:** before approval, the exact candidate trace shows one
+   `execute_tool check_service_status` span with `service="outlook"` and the
+   unsupported-service result. Record its Response ID and Trace ID in the
+   runbook. Missing or ambiguous evidence blocks approval.
+5. **Release:** approve only after criteria 1 through 4 pass.
+6. **Released-agent smoke:** the release's existing VPN smoke test passes.
+7. **Monitoring:** send one Outlook request to the released agent, open its
    trace, confirm the unsupported-service error is reported honestly, and
    confirm no false operational answer appears.
-7. **Retention:** download the recovery artifact and record its run URL,
+8. **Retention:** download the recovery artifact and record its run URL,
    commit and released version in the runbook.
 
 **Expected result:** the recovery run passes, the released agent has the

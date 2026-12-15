@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail when a critical dataset case is missing, errored, or below threshold."""
+"""Gate critical-case evaluator evidence, not tool-action execution."""
 
 from __future__ import annotations
 

@@ -77,6 +77,31 @@ class AdvancedControlTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertIn("similarity", " ".join(report["critical_cases"][0]["failures"]))
 
+    def test_candidate_trace_review_is_required_before_approval(self):
+        lab = (ROOT / "lab.md").read_text(encoding="utf-8")
+        start = lab.index("## 4. Record the last good release")
+        end = lab.index("## 5. Prove that the gates stop the incident", start)
+        release = lab[start:end]
+        review = release.index("Open `cloud_evaluation.json`")
+        approval = release.index("Approve only after", review)
+        self.assertLess(review, approval)
+        trace_review = release[review:approval]
+        self.assertIn("Response ID", trace_review)
+        self.assertIn("Trace ID", trace_review)
+        self.assertIn("execute_tool check_service_status", trace_review)
+        self.assertIn('service="outlook"', trace_review)
+        self.assertIn("do not approve", trace_review)
+        recovery_start = lab.index("## 6. Recover and test the released agent")
+        recovery_end = lab.index("## 7. Close the runbook and plan the Foundry follow-on")
+        recovery = lab[recovery_start:recovery_end]
+        self.assertIn("Candidate trace", recovery)
+        self.assertIn("approve only after criteria 1 through 4", recovery)
+        runbook = OUTLOOK_RUNBOOK_PATH.read_text(encoding="utf-8")
+        self.assertIn("Pre-approval tool-action review", runbook)
+        self.assertIn("Evaluator scores and answer text do not", runbook)
+        self.assertIn("Candidate Response ID", runbook)
+        self.assertIn("Trace reviewer, review time and decision", runbook)
+
     def test_manifest_hashes_inputs_and_keeps_run_ids(self):
         root = ROOT / "tests" / ".test-work"
         shutil.rmtree(root, ignore_errors=True)
