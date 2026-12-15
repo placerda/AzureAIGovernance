@@ -22,6 +22,28 @@ def find_bash():
     return shutil.which("bash")
 
 
+def smoke_stream(queue="Network Support", reference="SIM-VPN-001", result_call_id="call_vpn", tool="create_ticket"):
+    response = {
+        "id": "resp_mock",
+        "status": "completed",
+        "output": [
+            {"type": "function_call", "name": tool, "call_id": "call_vpn", "arguments": '{"category":"vpn"}'},
+            {
+                "type": "function_call_output",
+                "call_id": result_call_id,
+                "output": json.dumps({"queue": queue, "reference": reference, "simulated": True}),
+            },
+            {"type": "message", "content": [{"type": "output_text", "text": "SIM-VPN-001: Network Support"}]},
+        ],
+    }
+    return (
+        "HTTP/2.0 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\n\r\n"
+        "event: response.completed\r\ndata: "
+        + json.dumps({"type": "response.completed", "response": response})
+        + "\r\n\r\n"
+    )
+
+
 @unittest.skipUnless(find_bash(), "Ship script tests require Bash")
 class ShipReleaseTests(unittest.TestCase):
     def setUp(self):
@@ -29,6 +51,7 @@ class ShipReleaseTests(unittest.TestCase):
         self.bin = self.work / "bin"
         self.bin.mkdir(parents=True)
         self.addCleanup(shutil.rmtree, self.work, ignore_errors=True)
+        shutil.copyfile(ROOT / "azure.yaml", self.work / "azure.yaml")
         fake_azd = self.bin / "azd"
         fake_azd.write_text(
             """#!/usr/bin/env bash
@@ -36,14 +59,28 @@ set -euo pipefail
 printf '%s\\n' "$*" >> "${AZD_ARGUMENTS_FILE:-/dev/null}"
 if [ "$1 $2" = "env get-value" ]; then
   printf '%s\n' "${FAKE_VERSION:-7}"
+elif [ "$1" = "env" ]; then
+  exit 0
+elif [ "$1" = "deploy" ]; then
+  printf 'deployed\\n'
+  touch deployed
 elif [ "$1 $2 $3" = "ai agent show" ]; then
   printf '{"agent":{"version":"%s"}}\n' "${FAKE_VERSION:-7}"
 elif [ "$1 $2 $3" = "ai agent endpoint" ] && [ "$4" = "show" ]; then
-  printf '{"agentEndpoint":{"versionSelector":{"versionSelectionRules":[{"type":"FixedRatio","agentVersion":"%s","trafficPercentage":100}]}}}\n' "${FAKE_SELECTED_VERSION:-7}"
+  if [ -n "${FAKE_ENDPOINT_ERROR:-}" ] && [ ! -f deployed ]; then
+    printf 'ERROR: failed to get agent "%s": request failed\\n%s\\n' "$5" "$FAKE_ENDPOINT_ERROR" >&2
+    exit 3
+  fi
+  if [ -n "${FAKE_ENDPOINT_JSON:-}" ]; then
+    printf '%s\\n' "$FAKE_ENDPOINT_JSON"
+  else
+    printf '{"name":"%s","kind":"hosted","agent_endpoint":{"version_selector":{"version_selection_rules":[{"type":"%s","agent_version":"%s","traffic_percentage":100}]}}}\\n' \
+      "$5" "${FAKE_SELECTOR_TYPE:-FixedRatio}" "${FAKE_SELECTED_VERSION:-7}"
+  fi
 elif [ "$1 $2 $3" = "ai agent endpoint" ] && [ "$4" = "update" ]; then
   printf 'updated\n'
 elif [ "$1 $2 $3" = "ai agent invoke" ]; then
-  printf '%s\n' "${FAKE_REPLY:-Ticket SIM-VPN-001 routed to Network Support}"
+  printf '%s' "$FAKE_REPLY"
 else
   echo "unexpected azd arguments: $*" >&2
   exit 9
@@ -56,11 +93,22 @@ fi
         self.env = dict(os.environ)
         self.env["PATH"] = str(self.bin) + os.pathsep + self.env.get("PATH", "")
         self.env["SELECTOR_EVIDENCE_FILE"] = str(self.work / "selected-selector.json")
+        self.env["SMOKE_EVIDENCE_FILE"] = str(self.work / "production-smoke-evidence.json")
+        self.env["FAKE_REPLY"] = smoke_stream()
+        self.env.update(
+            AZURE_TENANT_ID="fake-tenant",
+            AZURE_SUBSCRIPTION_ID="fake-subscription",
+            AZURE_LOCATION="fake-location",
+            AZURE_RESOURCE_GROUP="fake-resource-group",
+            AZURE_AI_PROJECT_ID="/accounts/fake-account/projects/fake-project",
+            FOUNDRY_PROJECT_ENDPOINT="https://foundry.example/projects/fake-project",
+            AZURE_AI_MODEL_DEPLOYMENT_NAME="fake-model",
+        )
 
     def run_script(self, name, *args, env=None):
         return subprocess.run(
             [find_bash(), str(SCRIPTS / name), *map(str, args)],
-            cwd=ROOT,
+            cwd=self.work,
             env=self.env if env is None else env,
             text=True,
             encoding="utf-8",
@@ -77,7 +125,9 @@ fi
         calls = Path(self.env["AZD_ARGUMENTS_FILE"]).read_text(encoding="utf-8").splitlines()
         invoke = next(call for call in calls if "ai agent invoke" in call)
         self.assertIn("ai agent invoke helpdesk-test --version 7", invoke)
+        self.assertIn("--output raw", invoke)
         self.assertNotIn("ai agent endpoint show", "\n".join(calls))
+        self.assertFalse(Path(self.env["SMOKE_EVIDENCE_FILE"]).exists())
 
     def test_production_route_smoke_test_does_not_pin_invocation(self):
         self.env["AZD_ARGUMENTS_FILE"] = str(self.work / "azd-arguments.txt")
@@ -90,6 +140,9 @@ fi
         invoke = next(call for call in calls if "ai agent invoke" in call)
         self.assertIn("ai agent invoke helpdesk-test --protocol", invoke)
         self.assertNotIn("--version", invoke)
+        evidence = json.loads(Path(self.env["SMOKE_EVIDENCE_FILE"]).read_text(encoding="utf-8"))
+        self.assertEqual(evidence["tool_evidence"]["call_id"], "call_vpn")
+        self.assertEqual(evidence["tool_evidence"]["response_id"], "resp_mock")
 
     def test_production_route_smoke_test_rejects_selector_mismatch(self):
         env = dict(
@@ -105,11 +158,24 @@ fi
         calls = Path(env["AZD_ARGUMENTS_FILE"]).read_text(encoding="utf-8")
         self.assertNotIn("ai agent invoke", calls)
 
-    def test_smoke_test_rejects_missing_tool_result(self):
-        env = dict(self.env, FAKE_REPLY="Network Support replied")
-        result = self.run_script("smoke-test.sh", "helpdesk-test", "7", env=env)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("SIM-VPN-001", result.stderr)
+    def test_smoke_test_rejects_unproven_or_incorrect_tool_result(self):
+        examples = {
+            "prose only": smoke_stream(tool="lookup_article"),
+            "wrong queue despite matching prose": smoke_stream(queue="Software Support"),
+            "wrong reference despite matching prose": smoke_stream(reference="SIM-VPN-0010"),
+            "unrelated result": smoke_stream(result_call_id="other_call"),
+            "truncated raw stream": smoke_stream().rstrip(),
+            "friendly CLI output": "Ticket SIM-VPN-001 routed to Network Support",
+        }
+        for case, reply in examples.items():
+            with self.subTest(case=case):
+                result = self.run_script(
+                    "smoke-test.sh", "helpdesk-test", "7", "--production-route",
+                    env=dict(self.env, FAKE_REPLY=reply),
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("no valid structured create_ticket evidence", result.stderr)
+                self.assertFalse(Path(self.env["SMOKE_EVIDENCE_FILE"]).exists())
 
     def test_release_manifest_records_single_identity_and_rollback_selector(self):
         output = self.work / "release-manifest.json"
@@ -126,9 +192,12 @@ fi
             RELEASE_PIPELINE_URL="https://ci.example/runs/42",
             AZD_AI_AGENTS_EXTENSION_VERSION="1.0.0-beta.23",
         )
+        smoke = self.run_script("smoke-test.sh", "helpdesk", "7", "--production-route")
+        self.assertEqual(smoke.returncode, 0, smoke.stdout + smoke.stderr)
+        evidence = env["SMOKE_EVIDENCE_FILE"]
         result = self.run_script(
             "write-release-manifest.sh",
-            "helpdesk", "7", selector, output, env=env,
+            "helpdesk", "7", selector, evidence, output, env=env,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         manifest = json.loads(output.read_text(encoding="utf-8"))
@@ -142,7 +211,15 @@ fi
         self.assertEqual(manifest["released"]["service"], "helpdesk")
         self.assertEqual(manifest["released"]["version"], "7")
         self.assertEqual(manifest["released"]["tool_evidence"]["ticket_reference"], "SIM-VPN-001")
+        self.assertEqual(manifest["released"]["tool_evidence"]["response_id"], "resp_mock")
         self.assertEqual(manifest["provenance"]["source_configuration_sha256"], "f" * 64)
+
+        output.unlink()
+        mismatch = self.run_script(
+            "write-release-manifest.sh", "helpdesk", "8", selector, evidence, output, env=env,
+        )
+        self.assertNotEqual(mismatch.returncode, 0)
+        self.assertFalse(output.exists())
 
     def test_endpoint_selector_requires_one_version_at_100_percent(self):
         output = self.work / "selector.json"
@@ -153,6 +230,71 @@ fi
             selector["versionSelectionRules"],
             [{"type": "FixedRatio", "agentVersion": "7", "trafficPercentage": 100}],
         )
+
+    def test_deploy_bootstraps_only_explicit_agent_absence(self):
+        calls = self.work / "azd.txt"
+        result = self.run_script(
+            "deploy-agent.sh", "helpdesk-ALIAS",
+            env=dict(
+                self.env, AZD_ARGUMENTS_FILE=str(calls),
+                FAKE_ENDPOINT_ERROR="RESPONSE 404: 404 Not Found\nERROR CODE: AgentNotFound",
+            ),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.strip(), "7")
+        commands = calls.read_text(encoding="utf-8").splitlines()
+        deployments = [i for i, call in enumerate(commands) if call.startswith("deploy ")]
+        updates = [i for i, call in enumerate(commands) if call.startswith("ai agent endpoint update ")]
+        self.assertEqual(len(deployments), 2)
+        self.assertLess(deployments[0], updates[0])
+        self.assertLess(updates[0], deployments[1])
+
+    def test_deploy_pins_the_existing_stable_version_before_creating_a_candidate(self):
+        calls = self.work / "azd.txt"
+        result = self.run_script(
+            "deploy-agent.sh", "helpdesk-ALIAS",
+            env=dict(self.env, AZD_ARGUMENTS_FILE=str(calls), FAKE_SELECTED_VERSION="6"),
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.strip(), "7")
+        commands = calls.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(commands.count("deploy helpdesk-ALIAS --no-prompt"), 1)
+        self.assertLess(
+            commands.index("ai agent endpoint update helpdesk-ALIAS --no-prompt"),
+            commands.index("deploy helpdesk-ALIAS --no-prompt"),
+        )
+        selector = json.loads((self.work / "previous-selector.json").read_text(encoding="utf-8"))
+        self.assertEqual(selector["versionSelectionRules"][0]["agentVersion"], "6")
+
+    def test_deploy_leaves_selector_untouched_on_unconfirmed_absence(self):
+        cases = {
+            "forbidden": {"FAKE_ENDPOINT_ERROR": "RESPONSE 403: Forbidden\nERROR CODE: AgentNotFound"},
+            "project missing": {"FAKE_ENDPOINT_ERROR": "RESPONSE 404: Not Found\nERROR CODE: ProjectNotFound"},
+            "read error": {"FAKE_ENDPOINT_ERROR": "transport timeout"},
+            "invalid JSON": {"FAKE_ENDPOINT_JSON": "not JSON"},
+            "not a fixed ratio": {"FAKE_SELECTOR_TYPE": "Other"},
+            "unpinned": {"FAKE_SELECTED_VERSION": "@latest"},
+        }
+        original = (self.work / "azure.yaml").read_bytes()
+        calls = self.work / "azd.txt"
+        for case, overrides in cases.items():
+            with self.subTest(case=case):
+                result = self.run_script(
+                    "deploy-agent.sh", "helpdesk-ALIAS",
+                    env=dict(self.env, AZD_ARGUMENTS_FILE=str(calls), **overrides),
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Deployment stopped", result.stderr)
+                self.assertNotIn("endpoint update", calls.read_text(encoding="utf-8"))
+                self.assertNotIn("deploy helpdesk-ALIAS", calls.read_text(encoding="utf-8"))
+                self.assertEqual((self.work / "azure.yaml").read_bytes(), original)
+                self.assertFalse((self.work / "previous-selector.json").exists())
+
+    def test_azure_pipeline_batches_pushes_across_approval_and_verification(self):
+        guide = (ROOT.parent / "azure-pipelines" / "README.md").read_text(encoding="utf-8")
+        self.assertIn("trigger:\n  batch: true\n  branches:", guide)
+        self.assertIn("wait for approval and the verification stage.", guide)
+        self.assertIn("use **Run** only to create the first run", guide)
 
     def test_pipeline_guides_keep_single_agent_promotion_contract_aligned(self):
         lab = ROOT.parent / "lab.md"

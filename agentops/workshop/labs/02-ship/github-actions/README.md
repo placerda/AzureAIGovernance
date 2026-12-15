@@ -183,6 +183,8 @@ jobs:
           azd config set auth.useAzCliAuth true
           bash scripts/configure-azd.sh
       - name: Smoke-test the production route
+        env:
+          SMOKE_EVIDENCE_FILE: production-smoke-evidence.json
         run: bash scripts/smoke-test.sh helpdesk-ALIAS "${{ needs.candidate.outputs.version }}" --production-route
       - name: Write release manifest
         env:
@@ -191,6 +193,7 @@ jobs:
           bash scripts/write-release-manifest.sh \
             helpdesk-ALIAS "${{ needs.candidate.outputs.version }}" \
             previous-selector.json \
+            production-smoke-evidence.json \
             release-manifest.json
           cat release-manifest.json
       - name: Publish release manifest

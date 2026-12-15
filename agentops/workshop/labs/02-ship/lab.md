@@ -257,7 +257,11 @@ version while production still uses its previous selector. If the test fails,
 the release stage stops before promotion. Otherwise, the stage switches the
 production endpoint selector to the evaluated candidate at 100 percent.
 The final test checks the selector and invokes the production route without
-pinning a version. If that check fails, the release manifest is not published.
+pinning a version. Both tests read the structured `create_ticket` result,
+matched to its call ID. The agent's written reply does not count as tool
+evidence. If the completed Responses stream does not expose that result, or
+if the queue or ticket reference is wrong, the test fails. The release manifest
+is published only after the production-route test passes.
 
 **Expected result:** all four stages pass.
 

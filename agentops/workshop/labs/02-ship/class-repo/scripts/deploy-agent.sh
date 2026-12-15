@@ -17,7 +17,16 @@ script_dir=$(cd "$(dirname "$0")" && pwd)
 
 bash "$script_dir/configure-azd.sh" >&2
 
-if ! bash "$script_dir/read-endpoint-selector.sh" "$service" "$selector_file" >/dev/null 2>&1; then
+if stable_version=$(bash "$script_dir/read-endpoint-selector.sh" \
+  "$service" "$selector_file" --allow-missing-agent); then
+  :
+else
+  read_status=$?
+  if [ "$read_status" -ne 3 ]; then
+    echo "Deployment stopped: cannot confirm the production selector or agent absence for $service." >&2
+    exit "$read_status"
+  fi
+  echo "No deployed agent named $service. Bootstrapping the stable version." >&2
   original=$(cat azure.yaml)
   trap 'printf "%s" "$original" > azure.yaml' EXIT
   python - "$service" <<'PY'
@@ -42,15 +51,13 @@ PY
   printf "%s" "$original" > azure.yaml
   trap - EXIT
   bash "$script_dir/set-endpoint-version.sh" "$service" "$stable_version" >&2
-  bash "$script_dir/read-endpoint-selector.sh" "$service" "$selector_file" >/dev/null
+  selected_version=$(bash "$script_dir/read-endpoint-selector.sh" "$service" "$selector_file")
+  if [ "$selected_version" != "$stable_version" ]; then
+    echo "Deployment stopped: expected the new baseline version $stable_version, found $selected_version." >&2
+    exit 1
+  fi
 fi
 
-stable_version=$(python - "$selector_file" <<'PY'
-import json, sys
-data = json.load(open(sys.argv[1], encoding="utf-8"))
-print(data["versionSelectionRules"][0]["agentVersion"])
-PY
-)
 bash "$script_dir/set-endpoint-version.sh" "$service" "$stable_version" >/dev/null
 azd deploy "$service" --no-prompt >&2
 candidate_version=$(bash "$script_dir/agent-version.sh" "$service")

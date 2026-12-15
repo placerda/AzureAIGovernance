@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Records the evaluated and promoted version, previous selector, source
 # fingerprint and pipeline provenance after the exact version passes smoke.
-# Usage: bash scripts/write-release-manifest.sh SERVICE VERSION PREVIOUS_SELECTOR OUTPUT
+# Usage: bash scripts/write-release-manifest.sh SERVICE VERSION PREVIOUS_SELECTOR SMOKE_EVIDENCE [OUTPUT]
 set -euo pipefail
 
 service="${1:-}"
 version="${2:-}"
 previous_selector="${3:-}"
-output="${4:-release-manifest.json}"
-if [ -z "$service" ] || [ -z "$version" ] || [ -z "$previous_selector" ]; then
-  echo "Usage: $0 SERVICE VERSION PREVIOUS_SELECTOR [OUTPUT]" >&2
+smoke_evidence="${4:-}"
+output="${5:-release-manifest.json}"
+if [ -z "$service" ] || [ -z "$version" ] || [ -z "$previous_selector" ] || [ -z "$smoke_evidence" ]; then
+  echo "Usage: $0 SERVICE VERSION PREVIOUS_SELECTOR SMOKE_EVIDENCE [OUTPUT]" >&2
   exit 2
 fi
 
@@ -19,7 +20,7 @@ created_at="${RELEASE_CREATED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 pipeline_url="${RELEASE_PIPELINE_URL:-unknown}"
 extension_version="${AZD_AI_AGENTS_EXTENSION_VERSION:-1.0.0-beta.23}"
 
-export service version previous_selector output
+export service version previous_selector smoke_evidence output
 export commit fingerprint created_at pipeline_url extension_version
 python - <<'PY'
 import json
@@ -27,6 +28,9 @@ import os
 from pathlib import Path
 
 previous = json.loads(Path(os.environ["previous_selector"]).read_text(encoding="utf-8"))
+smoke = json.loads(Path(os.environ["smoke_evidence"]).read_text(encoding="utf-8"))
+if smoke["service"] != os.environ["service"] or smoke["version"] != os.environ["version"]:
+    raise SystemExit("Production smoke evidence does not match the released agent and version.")
 manifest = {
     "schema_version": 1,
     "created_at_utc": os.environ["created_at"],
@@ -45,10 +49,7 @@ manifest = {
         "service": os.environ["service"],
         "version": os.environ["version"],
         "smoke_test": "passed",
-        "tool_evidence": {
-            "queue": "Network Support",
-            "ticket_reference": "SIM-VPN-001",
-        },
+        "tool_evidence": smoke["tool_evidence"],
     },
     "provenance": {
         "git_commit": os.environ["commit"],

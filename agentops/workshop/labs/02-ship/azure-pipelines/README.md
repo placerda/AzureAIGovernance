@@ -7,6 +7,16 @@ Replace every `ALIAS` with your alias. The stages match the GitHub Actions
 version: candidate, evaluate, release and verify. One agent identity holds the
 stable and candidate versions.
 
+Use one pipeline and one `ship/<your alias>` branch per agent identity.
+[Azure Repos CI batching](https://learn.microsoft.com/azure/devops/pipelines/repos/azure-repos-git#batching-ci-runs)
+holds the next push-triggered run until all stages of the current run complete
+or are skipped. This includes the wait for approval and the verification stage.
+Pending pushes can be combined into one run. Batching does not protect manual
+runs or retries: use **Run** only to create the first run, then use pushes.
+Never queue a manual run, retry a stage, or use another pipeline against this
+identity during the lab. If a run is stuck, reject the pending approval or
+cancel the run and wait for it to finish before proceeding.
+
 The instructor must grant the `agentops-azure` service-connection identity
 **Foundry User** on the parent Foundry resource for judge-model inference,
 plus **Foundry User** and **Contributor** on the target Foundry project for
@@ -41,6 +51,7 @@ rollback selector.
 
 ```yaml
 trigger:
+  batch: true
   branches:
     include: [ship/ALIAS]
 
@@ -198,12 +209,14 @@ stages:
                 azd config set auth.useAzCliAuth true
                 bash scripts/configure-azd.sh
                 candidate_version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
-                bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version" --production-route
                 mkdir -p ship-release
+                SMOKE_EVIDENCE_FILE=production-smoke-evidence.json \
+                  bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version" --production-route
                 RELEASE_PIPELINE_URL="$(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)" \
                   bash scripts/write-release-manifest.sh \
                     helpdesk-ALIAS "$candidate_version" \
                     "$(Pipeline.Workspace)/ship-candidate/previous-selector.json" \
+                    production-smoke-evidence.json \
                     ship-release/release-manifest.json
                 cp "$(Pipeline.Workspace)/ship-candidate/previous-selector.json" ship-release/
                 cat ship-release/release-manifest.json
@@ -231,7 +244,8 @@ stages:
    Pipelines YAML file**.
 4. Select your branch and
    `/.azuredevops/pipelines/ship-<your alias>.yml`.
-5. Select **Run**.
+5. Select **Run** once. Wait for the first run to finish before pushing the
+   corrected source. Do not select **Run** for the corrected source.
 6. Rename the pipeline to `ship-<your alias>`.
 7. On the run **Summary**, open **Related > Published**, select
    **agentops-dev-results**, and select **Download artifacts**. Extract the

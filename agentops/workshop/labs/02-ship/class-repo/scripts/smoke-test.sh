@@ -34,19 +34,12 @@ case "$mode" in
     ;;
 esac
 
-if [ "$mode" = "--production-route" ]; then
-  reply=$(azd ai agent invoke "$service" \
-    --protocol responses --new-session --no-prompt \
-    'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.')
-else
-  reply=$(azd ai agent invoke "$service" "${invoke_args[@]}" \
-    --protocol responses --new-session --no-prompt \
-    'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.')
-fi
-echo "$reply"
+wire=$(mktemp)
+trap 'rm -f "$wire"' EXIT
+azd ai agent invoke "$service" "${invoke_args[@]}" \
+  --protocol responses --new-session --output raw --no-prompt \
+  'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.' >"$wire"
 
-if ! grep -qi 'network support' <<<"$reply" || ! grep -qi 'SIM-VPN-001' <<<"$reply"; then
-  echo "Smoke test failed: the create_ticket result did not contain queue Network Support and reference SIM-VPN-001." >&2
-  exit 1
-fi
+python "$(dirname "$0")/read-smoke-evidence.py" "$wire" "$service" "$expected_version" "$mode" \
+  "${SMOKE_EVIDENCE_FILE:-production-smoke-evidence.json}"
 echo "Smoke test passed for $service version $expected_version ($mode)."
