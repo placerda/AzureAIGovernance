@@ -452,6 +452,16 @@ create and test an alert. There is nothing to package.
    already gives participants **Monitoring Reader**, **Log Analytics Reader**
    and **Privileged Monitoring Data Reader** for the protected generative AI
    content used in this workshop.
+   **Set the trace data rules.** Protected tables are in preview, and
+   protection applies only to `AppGenAIContent`, not to copies in other tables,
+   exports or datasets. In the connected Log Analytics workspace, open
+   **Settings > Tables**, find `AppGenAIContent` and note its retention
+   (90 days by default for Application Insights tables). Send only the lab's
+   synthetic requests during rehearsal. Tell participants the class group that may see
+   their evidence and the **Keep your work until** date they use in
+   [lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields).
+   See [protect generative AI content](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)
+   and [table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure).
 2. **Prepare alert creation.** Creating an alert rule needs
    **Monitoring Contributor** on the workshop resource group. Either ask the
    administrator to grant it to the participants, or create the alert yourself
@@ -491,7 +501,11 @@ from their synthetic Outlook trace.
    higher. The project identity needs **Reader**, plus **Privileged Monitoring
    Data Reader** for protected tables. Ask the administrator to resolve missing
    scoped access before class. Use only workshop-generated traces and keep
-   private-content redaction enabled where offered.
+   private-content redaction enabled where offered. Redaction is documented for
+   trace-based dataset generation jobs. Do not rely on it for the manual
+   **Add to dataset** action: participants review the row themselves. Because
+   the project identity reads protected content, a dataset row is visible to
+   people with project access who do not hold the protected-content role.
 2. Follow [Prepare Foundry Insights evidence for Advanced](../instructor-guide/insights-prep/README.md)
    before class. Test the prepared evidence with the participant account.
    If it cannot open the insight and its evidence under existing permissions,
@@ -505,7 +519,7 @@ from their synthetic Outlook trace.
    offering the hands-on lab.
 4. Retain the last-good, failed and recovery runs and their incident evidence.
    Track the training dataset names and versions for cleanup after the workshop
-   retention date.
+   retention date. Telemetry retention does not delete dataset versions.
 
 ## 5. Invite and rehearse
 
@@ -678,4 +692,5 @@ This permanently removes the resources and their data in that group; see
 If the class reused an existing project, **do not delete its resource group**.
 Give its owner the retained workshop agent versions, model deployments,
 trace-derived datasets and access assignments so they can remove only the
-items approved for removal.
+items approved for removal. Workshop telemetry in that project's Application
+Insights resource stays until its table retention ends.

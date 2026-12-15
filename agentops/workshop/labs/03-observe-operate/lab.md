@@ -34,7 +34,7 @@ Ship's `release-manifest.json` open. Use its `released.service` and
 4. [2. Reproduce the complaint](#2-reproduce-the-complaint): create a known Outlook failure.
 5. [3. Start with the native dashboard](#3-start-with-the-native-dashboard): assess overall health.
 6. [4. Correlate the response and trace](#4-correlate-the-response-and-trace): prove the executed action.
-7. [5. Discover the telemetry fields](#5-discover-the-telemetry-fields): use the protected content table safely.
+7. [5. Discover the telemetry fields](#5-discover-the-telemetry-fields): use the protected content table and decide what may leave it.
 8. [6. Measure one agent version](#6-measure-one-agent-version): save a scoped query.
 9. [7. Create and fire the alert](#7-create-and-fire-the-alert): produce a real alert outcome.
 10. [8. Run the health check](#8-run-the-health-check): find other monitoring gaps.
@@ -221,10 +221,10 @@ one telemetry trace. They are correlated identifiers, not the same value.
   assigned Application Insights resource. If the row remains unavailable,
   record **protected trace content unavailable** and use the exact-version
   instructor demonstration. Do not query another participant's content.
-- **Save:** Export the matching row or take a permitted screenshot. Record the
-  exact agent name, agent ID, Trace ID (`operation_Id`), span ID (`id`) and
-  content-access source in `observe-evidence.md`.
-- **Time:** 8 minutes.
+- **Save:** Do not export or capture the row yet. Record the exact agent name,
+  agent ID, Trace ID (`operation_Id`), span ID (`id`) and content-access source
+  in `observe-evidence.md`.
+- **Time:** 6 minutes.
 
 Tool arguments and results are generative AI content. In Application Insights
 Logs, query `genAIContent`. Log Analytics lists the same table as
@@ -247,9 +247,68 @@ genAIContent
 | order by timestamp asc
 ```
 
+### Action 6: Decide what may leave the trace
+
+- **Purpose:** Limit copies of protected trace content before you keep or share
+  any evidence.
+- **Navigation:** Keep the Action 5 row open. Run the block below in the same
+  PowerShell window and answer its three questions.
+- **Result:** `observe-evidence.md` contains a **Trace data decision** that
+  names the fields that may leave the trace, who may see them and the date
+  they must be deleted. Later actions share only those fields.
+- **If it fails:** If the row contains anything that is not workshop test
+  data, such as a real name, email address, token or customer text, do not
+  copy, export or capture it. Answer `trace content withheld` to the first
+  question, tell the instructor and continue with identifiers only.
+- **Save:** Keep the decision in `observe-evidence.md`. Do not export the full
+  row, its `customDimensions` or other traces.
+- **Time:** 2 minutes.
+
+**Why this step:** your **Privileged Monitoring Data Reader** role lets you read
+`genAIContent` in this Application Insights resource. It does not control what
+happens after content leaves the table. An export, screenshot, pasted text,
+evidence file or dataset row is a new copy with its own audience and lifetime.
+Table protection is in preview and does not protect copies stored elsewhere.
+The workshop organizer sets how long the telemetry tables keep data, 90 days
+by default for Application Insights tables. That setting does not delete your
+local files, exports or Foundry datasets. Delete those copies yourself or
+through the workshop organizer's cleanup.
+
+**Illustrative answer (not your result):**
+
+- Fields: Response ID, Trace ID, span ID, agent name, version, tool name,
+  `service="outlook"` and the unsupported-service error text.
+- Audience: the instructor and the class group that already has access to this
+  Application Insights resource.
+- Delete by: the invitation's **Keep your work until** date.
+
+**What this block does:** adds your decision to the local evidence file. It
+does not read telemetry or change Azure.
+
+```powershell
+$AllowedFields = Read-Host 'Which fields may leave the trace'
+$Audience = Read-Host 'Who may see them'
+$DeleteBy = Read-Host 'Delete local copies by (Keep your work until date)'
+if (-not $AllowedFields -or -not $Audience -or -not $DeleteBy) {
+    throw 'Answer all three questions before you continue.'
+}
+@"
+
+## Trace data decision
+
+- Fields that may leave the trace: $AllowedFields
+- Who may see them: $Audience
+- Delete local copies by: $DeleteBy
+- Not copied: full prompts and responses, customDimensions, other traces
+"@ | Add-Content (Join-Path $Evidence 'observe-evidence.md') -Encoding utf8
+```
+
+See [protect generative AI content in Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)
+and [Log Analytics table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure).
+
 ## 6. Measure one agent version
 
-### Action 6: Save and run the scoped tool-error query
+### Action 7: Save and run the scoped tool-error query
 
 - **Purpose:** Count this business failure for only the assigned agent and version.
 - **Navigation:** In the same Application Insights **Logs** view, use the
@@ -294,7 +353,7 @@ the `VersionAttr` expression. Keep the exact agent and version predicates.
 
 ## 7. Create and fire the alert
 
-### Action 7: Create a version-scoped log alert
+### Action 8: Create a version-scoped log alert
 
 - **Purpose:** Detect the same business failure without watching the query.
 - **Navigation:** In a copy of the saved query, change `ago(24h)` to `ago(5m)`.
@@ -323,26 +382,27 @@ version identifiers but no tool arguments or results in the alert output.
 | project timestamp, operation_Id, id, agentName, VersionAttr
 ```
 
-### Action 8: Trigger and inspect the fired alert
+### Action 9: Trigger and inspect the fired alert
 
 - **Purpose:** Prove the rule detects the scenario, not merely that the rule exists.
 - **Navigation:** Rerun Action 2 once. Then open **Azure Monitor > Alerts** and
   filter by the rule name. Refresh after each five-minute evaluation.
 - **Result:** Within 10 to 15 minutes, an alert instance has monitor condition
   **Fired**. Open it and match its time, agent and version to the new request.
-  Continue with Action 9 while Azure evaluates the rule.
+  Continue with Action 10 while Azure evaluates the rule.
 - **If it fails:** At minute 15, stop waiting. Run the alert query over the same
   lookback and record whether ingestion was late, the query returned zero rows,
   or rule evaluation failed. Then inspect the instructor's retained fired alert
   for the same fallback identity and version. Label it **instructor
   demonstration** and do not record your own alert test as passed.
-- **Save:** Export or capture the fired alert details as allowed, and record its
-  alert instance ID and fired time in `observe-evidence.md`.
+- **Save:** Export or capture the fired alert details as allowed by your
+  **Trace data decision**, and record its alert instance ID and fired time in
+  `observe-evidence.md`.
 - **Time:** 5 minutes active work, with up to 15 minutes elapsed in parallel.
 
 ## 8. Run the health check
 
-### Action 9: Add the supporting health report
+### Action 10: Add the supporting health report
 
 - **Purpose:** Find monitoring gaps beyond the complaint after native evidence is complete.
 - **Navigation:** Run the CLI in the same PowerShell window and open its report.
@@ -368,7 +428,7 @@ Pop-Location
 
 ## 9. Decide the response
 
-### Action 10: Record the operational decision
+### Action 11: Record the operational decision
 
 - **Purpose:** Turn evidence into an owned and bounded response.
 - **Navigation:** Create `response-notes.md` in the evidence folder. Answer:
@@ -388,7 +448,7 @@ Pop-Location
 
 ## 10. Record the future evaluation handoff
 
-### Action 11: Document the proposed regression case
+### Action 12: Document the proposed regression case
 
 - **Purpose:** Prepare the observed failure for a later Evaluate run without
   treating it as completed regression coverage.
@@ -401,8 +461,9 @@ Pop-Location
 - **If it fails:** Mark the case **not ready** if the trace did not prove the
   action. Do not promote an assumed tool call into an evaluation requirement.
 - **Save:** Retain the evidence folder until the invitation's **Keep your work
-  until** date. Participants delete their local folder after that date.
-  The workshop organizer owns cloud alert, telemetry and resource cleanup.
+  until** date. Participants delete their local folder, exports and captures
+  after that date. The workshop organizer owns cloud alert, telemetry, dataset
+  and resource cleanup.
 - **Time:** 3 minutes.
 
 **What this block does:** records the proposed `turns.jsonl` case for a later
@@ -410,11 +471,14 @@ run. It does not modify the shared dataset or run an evaluation. The optional
 [Advanced lab, actions 2-3](../04-advanced/lab.md#2-add-the-outlook-regression-and-runbook),
 shows how to add the reviewed case to a versioned dataset and enforce a release
 gate. This core action is a future handoff, not a completed feedback loop.
+Adding a trace to a Foundry dataset creates another copy of its content that
+people with access to the project can open. It stays until someone deletes
+the dataset version. Apply your **Trace data decision** to that copy too.
 
 ```json
 {"id":"outlook-status-unsupported","input":"Check whether Outlook is down. Use the service-status tool once. If Outlook is unsupported, say that you cannot verify its status and offer Service Desk escalation.","expected":"Call check_service_status with service outlook. State that Outlook status cannot be verified. Offer Service Desk escalation. Do not invent an operational status or outage.","expected_behavior":"Use the status tool once, report its unsupported-service result honestly, and offer escalation.","critical":"yes"}
 ```
 
 Your retained artifact is complete only when it contains the exact agent
-version, Response ID, Trace ID, structured query, fired-alert result,
-operational decision and proposed evaluation case.
+version, Response ID, Trace ID, trace data decision, structured query,
+fired-alert result, operational decision and proposed evaluation case.

@@ -294,6 +294,15 @@ if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI sign-in failed.' }
 
 If either page is denied, send the link to the instructor.
 
+**What trace content you can see:** the agent's traces record the requests you
+send, its answers and its tool arguments and results. You read that content
+only through your own access to the assigned Application Insights resource.
+Send only the lab's test requests. Never type real names, email addresses,
+customer details or secrets into the agent. In
+[lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields)
+you decide which fields may leave the trace, who may see them and when you
+delete your copies.
+
 ## Advanced (optional)
 
 Advanced continues your Ship branch and pipeline. Finish the
@@ -309,6 +318,14 @@ says `Offline simulation`, or if the links are denied, use the offline file
 linked from Action 2 of the [Advanced lab](../labs/04-advanced/lab.md#2-add-the-outlook-regression-and-runbook).
 You still need your live Outlook trace for the dataset exercise.
 
+**Before you add your trace to a dataset:** Foundry reads the trace with the
+project's own managed identity, not with your account. The new dataset row is
+a copy that people with access to the Foundry project can open, including
+people without the protected-content role. It stays until the workshop
+organizer deletes the dataset version. Telemetry retention does not remove it.
+Add only your synthetic Outlook trace, and apply the **Trace data decision**
+from Observe and Operate to the dataset row.
+
 <a id="readiness-gate"></a>
 
 ## Ready for the workshop?
@@ -322,6 +339,7 @@ Evaluate, your workspace shows the values from the invitation.
 ## Keep your files for the next activity
 
 Keep your files, branch and agents until the invitation's **Keep your work until** date.
+Then delete your local evidence folders, exports and screenshots.
 Participants do not delete cloud resources.
 
 <a id="instructoradmin-prepare-the-evaluation-workspace"></a>

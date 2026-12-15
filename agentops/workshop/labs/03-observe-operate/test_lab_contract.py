@@ -107,6 +107,15 @@ class ObserveLabContractTests(unittest.TestCase):
         self.assertIn("optional Advanced lab shows the later steps", notes)
         self.assertNotIn("The gate prevents recurrence", notes)
 
+    def test_trace_data_decision_precedes_any_copy(self):
+        decision = LAB.index("### Action 6: Decide what may leave the trace")
+        self.assertLess(LAB.index("### Action 5:"), decision)
+        self.assertLess(decision, LAB.index("### Action 7:"))
+        self.assertIn("Do not export or capture the row yet.", LAB)
+        self.assertNotIn("Export the matching row", LAB)
+        for text in ("Trace data decision", "does not protect copies", "Foundry dataset"):
+            self.assertIn(text, LAB)
+
     def test_native_dashboard_precedes_supporting_cli(self):
         dashboard = LAB.index("## 3. Start with the native dashboard")
         cli = LAB.index("## 8. Run the health check")

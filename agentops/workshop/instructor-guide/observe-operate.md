@@ -91,7 +91,7 @@ Use the lab's time plan:
 
 1. Target and deterministic complaint: 12 minutes.
 2. Native dashboard and exact trace correlation: 12 minutes.
-3. Telemetry discovery and scoped query: 14 minutes.
+3. Telemetry discovery, trace data decision and scoped query: 14 minutes.
 4. Alert creation, health report and response work: 17 minutes active while the
    alert evaluates.
 5. Fired-alert evidence, evaluation case and retention: 5 minutes.
@@ -101,6 +101,7 @@ Ask participants to point to exact evidence:
 - assigned agent and released version;
 - Response ID and correlated Trace ID;
 - `check_service_status` arguments and structured result;
+- the trace data decision: allowed fields, audience and deletion date;
 - agent and version predicates in KQL;
 - fired alert instance and time;
 - owner, allowed immediate action and product follow-ons; and
