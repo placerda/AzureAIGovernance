@@ -9,6 +9,8 @@ fails.
 ## Signal and evidence
 
 - [ ] Alert or trace URL:
+- [ ] Source Outlook Trace ID:
+- [ ] Foundry dataset name and version reviewed for `outlook-status-unsupported`:
 - [ ] Affected agent and version:
 - [ ] First known request time in UTC:
 - [ ] Last-good pipeline run and artifact:
@@ -76,7 +78,7 @@ replace this check.
 
 ## Follow-up
 
-- [ ] Trace-to-dataset or continuous-evaluation action:
+- [ ] Recurring evaluation action:
 - [ ] Owner and due date:
 - [ ] Privacy review:
 - [ ] Acceptance criterion:

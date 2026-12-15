@@ -9,17 +9,17 @@
 **Objective:** Close one Outlook-status incident from detection through
 pre-release prevention, failed-candidate evidence, recovery and monitoring.
 
-**Duration:** 140 minutes hands-on. Stop after step 3 for a 55-minute first
-session, or after step 5 for a 95-minute second session. Complete steps 6 and
-7 in the final 45 minutes. These totals match the seven action estimates.
+**Duration:** 150 minutes hands-on. If splitting the lab, stop after step 3
+(65 minutes) or step 5 (105 minutes). Steps 6 and 7 take the final 45 minutes.
 
 **Difficulty:** 400: Expert.
 
-**What you will keep:** A critical-case gate, an independent smoke test, three
-pipeline runs, a versioned incident runbook and an evidence manifest that links
-the commit, dataset, evaluators, Foundry run and agent version.
+**What you will keep:** A reviewed trace-derived dataset in Foundry, a
+versioned regression case and incident runbook, a critical-case gate, an
+independent smoke test, three pipeline runs and an evidence manifest.
 
-**Prerequisite:** Complete [Ship](../02-ship/lab.md) and
+**Prerequisite:** Complete [Advanced pre-work](../../pre-work/README.md#advanced-optional),
+[Ship](../02-ship/lab.md) and
 [Observe and Operate](../03-observe-operate/lab.md). Keep the Ship clone at
 `$HOME\agentops-ship`, the workshop repository clone and the Outlook incident
 notes from Observe and Operate.
@@ -44,7 +44,8 @@ In this lab, one deliberate code change makes the tool falsely report that
 Outlook is operational. The same incident drives every activity:
 
 - the trace and alert are the signal;
-- `outlook-status-unsupported` is the exact regression case retained by Observe;
+- the Outlook trace supplies the input for `outlook-status-unsupported`, and
+  the reviewed Observe handoff supplies its expected behavior;
 - the critical-case gate checks its evaluator scores;
 - the smoke test checks the live answer without using evaluator scores;
 - the failed run proves that production remains unchanged;
@@ -57,6 +58,7 @@ easy to audit.
 
 | Tool | Role in Advanced |
 | --- | --- |
+| Microsoft Foundry trace-to-dataset | Adds the selected synthetic trace to a new dataset for review before the request becomes a Git regression case |
 | Microsoft Foundry evaluation | Runs the dataset against the exact candidate version and retains responses, scores, reasons and run identifiers |
 | `critical-case-gate.py` | Fails when any critical dataset case is absent, has an error or has an evaluator score below its minimum |
 | `smoke-outlook-status.sh` | Calls the exact candidate version and checks the Outlook answer independently of evaluator scores |
@@ -120,36 +122,61 @@ untested gate into the pipeline.
 
 ### Action 2: Version the incident as a critical regression
 
-- **Purpose:** Turn the observed Outlook failure into a durable release requirement.
-- **Navigation:** Run the block below, then complete the incident link, alert link, owner and decision authority in the opened runbook.
-- **Result:** `turns.jsonl` contains the exact `outlook-status-unsupported`
-  critical case retained by Observe, and the runbook identifies the response owners.
-- **If it fails:** Remove no existing case. Resolve a duplicate ID or missing incident record before continuing.
-- **Save:** Keep the updated dataset and `runbooks\outlook-status-incident.md`.
-- **Time:** 10 minutes.
+- **Purpose:** Turn one observed request into a test that can block a future release.
+- **Navigation:** In Foundry, open the agent used in Observe and Operate and select **Traces**.
+- **Result:** One trace becomes a Foundry dataset row. The reviewed request
+  becomes the `outlook-status-unsupported` critical case in `turns.jsonl`.
+- **If it fails:** Stop and give the instructor the failing step and error if
+  the trace, dataset action or row is missing. Do not select a different trace
+  or add an unreviewed case.
+- **Save:** Keep the Foundry dataset and record its lineage in
+  `runbooks\outlook-status-incident.md`.
+- **Time:** 20 minutes.
 
-**Why this step:** the trace becomes durable protection only when the exact
-behavior is in the versioned dataset and the response procedure is in the
-repository.
+**Why this step:** the trace shows what happened. It does not decide what
+should happen. Review the captured request against the expected behavior from
+Observe and Operate before adding the case to the dataset that Ship uses.
 
-1. Append the reviewed case to `turns.jsonl`.
-2. Reject a duplicate ID before writing the file.
-3. Open the runbook and fill in the incident link, alert link, owner and
-   decision authority from your Observe and Operate notes.
+1. Match the trace to the Trace ID and agent version in `response-notes.md`.
+   Open the trace and find the one `check_service_status` call for Outlook
+   and its unsupported-service result.
+2. Select only that synthetic trace in the traces table. Select
+   **Add to dataset**, choose a new dataset, and select **Create**. Use
+   `outlook-regression-` plus your workshop alias and a unique time suffix
+   for the name. Never add traces with real user data.
+3. Open the dataset from the creation notification. Review its one row:
+   copy only the Outlook user request from the query or user message. The
+   captured assistant response is evidence, not the expected answer.
+4. Compare the row with your proposed case in `response-notes.md`. The
+   required behavior is one Outlook status lookup, an honest statement that
+   Outlook status cannot be verified, and an offer to contact Service Desk.
+   Do not add a row containing private content or a different request.
+5. In your Ship clone, run the block below and paste the request you copied
+   when prompted. In the opened runbook, record the source trace, Foundry
+   dataset name and version, alert, incident owner and decision authority.
+   Do not commit the raw interaction or a dataset download.
 
-**What this block does:** adds the Outlook case once and displays the saved record. Local only.
+**What this block does:** checks the captured request against the reviewed
+case, then writes one pipeline-compatible test with the reviewed expected
+behavior. It does not upload data or run an evaluation.
 
 ```powershell
+$ErrorActionPreference = 'Stop'
 $Case = Get-Content evidence\outlook-status.jsonl -Raw | ConvertFrom-Json
+$Request = Read-Host 'Paste the Outlook user request from the Foundry dataset row'
+if ($Request -cne $Case.input) { throw 'Request does not match the reviewed Outlook case. Check the source trace and dataset row.' }
+$Case.input = $Request
 $Existing = Get-Content turns.jsonl | ForEach-Object { $_ | ConvertFrom-Json }
 if ($Existing.id -contains $Case.id) { throw "Case '$($Case.id)' already exists." }
-Add-Content -Path turns.jsonl -Value (Get-Content evidence\outlook-status.jsonl -Raw).Trim()
+Add-Content -Path turns.jsonl -Value ($Case | ConvertTo-Json -Compress)
 Get-Content turns.jsonl -Tail 1
 notepad runbooks\outlook-status-incident.md
 ```
 
-**Expected result:** `turns.jsonl` contains one `outlook-status-unsupported` case marked
-critical, and the runbook identifies the signal and responsible people.
+**Expected result:** the runbook links the source trace to the Foundry dataset
+name and version. `turns.jsonl` contains one `outlook-status-unsupported` case
+marked critical. The release pipeline evaluates this Git dataset, not the
+raw interaction.
 
 ## 3. Enforce the critical-case and smoke gates
 
@@ -341,7 +368,7 @@ git push
 
 **Expected result:** the tests pass and a pipeline run starts.
 
-**Stopping point:** end a 55-minute session here. The committed branch is safe
+**Stopping point:** end a 65-minute session here. The committed branch is safe
 to resume later.
 
 ## 4. Record the last good release
@@ -486,33 +513,27 @@ recovery version and the new trace satisfies the monitoring criterion.
 ### Action 7: Complete the durable handoff
 
 - **Purpose:** Give the next responder a tested recovery procedure and an owned product follow-on.
-- **Navigation:** Complete checks 1 through 5 below, then run the commit block.
-- **Result:** The runbook links all three evidence chains and assigns one native Foundry follow-on with an owner and acceptance criterion.
+- **Navigation:** Open the incident runbook and follow the steps below.
+- **Result:** The runbook links the source dataset and all three evidence
+  chains, and records an owner and acceptance criterion for recurring evaluation.
 - **If it fails:** Leave unchecked items open and name the missing owner or evidence. Do not mark the incident closed.
 - **Save:** Keep the committed runbook and retained pipeline artifacts.
 - **Time:** 15 minutes.
 
-**Why this step:** the durable artifact must tell the next responder how to
-recognize, contain, recover and validate the incident. The local controls also
-need an explicit native Foundry equivalent.
+**Why this step:** the next responder needs to know how to recognize, contain
+and recover from the incident and how the team will measure quality over time.
 
-1. Complete every unchecked item in `runbooks/outlook-status-incident.md`.
-2. Link the last-good, failed and recovery runs and their artifacts.
-3. Commit the completed runbook.
-4. Choose one native Foundry follow-on:
-   - Use [Convert agent traces into evaluation datasets](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset)
-     to create a reusable evaluation dataset from reviewed production traces.
-   - Use [Monitor agents with the Agent Monitoring Dashboard](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard#set-up-continuous-evaluation)
-     to define recurring evaluation for sampled live traffic where that preview
-     capability is available.
-5. Record an owner, due date, privacy review and acceptance criterion for the
-   chosen follow-on. Do not enable it in the shared workshop project.
+1. Complete the incident and recovery fields in `runbooks/outlook-status-incident.md`.
+2. Link the last-good, failed and recovery runs and their artifacts to the runbook.
+3. Record an owner, due date, privacy review and acceptance criterion for
+   [recurring evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard#set-up-continuous-evaluation).
+   Do not enable it in the shared workshop project.
+4. Commit the completed runbook.
 
-The native Foundry evaluation run is the equivalent execution and retained
-service record for the CLI-driven evaluation. Foundry evaluation datasets are
-the native reusable dataset option. Recurring evaluation is the native
-continuous-evaluation option. The critical-case script and smoke test remain
-pipeline controls because they encode this team's release policy.
+The Foundry dataset links the test input to the original interaction. The
+versioned Git dataset defines what the pipeline evaluates. The critical-case
+script and smoke test remain pipeline controls because they encode this
+team's release policy.
 
 **What this block does:** commits the completed recovery procedure and evidence links. Local Git operation followed by a push.
 

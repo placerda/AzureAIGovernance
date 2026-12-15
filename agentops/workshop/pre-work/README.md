@@ -40,7 +40,7 @@ the invitation:
 | [Evaluate](#evaluate) | **Evaluate settings** | Evaluate two agent versions in the shared project |
 | [Ship](#ship) | **Ship settings** | Build a release pipeline and release your own agent |
 | [Observe and Operate](#observe-and-operate) | **Observe settings** | Investigate a complaint with traces, a query and an alert |
-| [Advanced](#advanced-optional) | Nothing new: your Ship branch | Add a regression test and an automatic gate, then recover from a bad release |
+| [Advanced](#advanced-optional) | Your Ship branch and the Outlook trace from Observe and Operate | Create a dataset from the trace, add a regression gate, then recover from a bad release |
 
 **Can't open a link?** Reply to the invitation's organizer before the session.
 They will arrange access.
@@ -280,7 +280,11 @@ If either page is denied, send the link to the instructor.
 
 Advanced continues your Ship branch and pipeline. Finish the
 [Ship](../labs/02-ship/lab.md) and [Observe and Operate](../labs/03-observe-operate/lab.md)
-labs first; there is nothing else to prepare.
+labs first. Keep `response-notes.md` with the Outlook Trace ID, agent
+version and proposed regression case. In the assigned Foundry project,
+open the agent used for that request and locate the same trace in
+**Traces**. If it is missing or inaccessible, send the project link and
+error to the instructor before the lab.
 
 <a id="readiness-gate"></a>
 

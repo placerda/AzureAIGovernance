@@ -478,12 +478,27 @@ create and test an alert. There is nothing to package.
 
 ### Advanced (optional)
 
-Advanced continues in each participant's Ship branch and needs no new Azure
-resource.
-Run [the Advanced lab](../labs/04-advanced/lab.md) once on your `rehearsal`
-branch, after your Ship and Observe rehearsals. Allow 140 minutes. Confirm that
-the local Advanced tests pass, then retain the last-good, failed and recovery
-runs and their incident evidence artifacts.
+Advanced uses the existing Foundry project and each participant's Ship branch.
+Participants create their own dataset from one synthetic Outlook trace.
+
+1. Follow the [trace-to-dataset prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset#prerequisites)
+   and [trace-based workflow permissions](https://learn.microsoft.com/azure/foundry/observability/how-to/evaluation-permissions#add-permissions-for-trace-based-workflows).
+   Verify that the assigned project is in a supported region. In Azure portal
+   **Access control (IAM)**, use **Check access** for the test participant on
+   the Foundry project and for the project managed identity on the connected
+   Application Insights resource. The participant needs **Foundry User** or
+   higher. The project identity needs **Reader**, plus **Privileged Monitoring
+   Data Reader** for protected tables. Ask the administrator to resolve missing
+   scoped access before class. Use only workshop-generated traces and keep
+   private-content redaction enabled where offered.
+2. Run [the Advanced lab](../labs/04-advanced/lab.md) as the test participant on
+   your `rehearsal` branch after Ship and Observe. Allow 150 minutes. In Action 2,
+   the account must be able to add its exact Outlook trace to a new dataset
+   and read one matching row. If it cannot, resolve the access or regional
+   limitation before offering the hands-on lab.
+3. Retain the last-good, failed and recovery runs and their incident evidence.
+   Track the training dataset names and versions for cleanup after the workshop
+   retention date.
 
 ## 5. Invite and rehearse
 
@@ -647,5 +662,6 @@ Participants do not delete cloud resources.
 This permanently removes the resources and their data in that group; see
 [resource-group deletion](https://learn.microsoft.com/azure/azure-resource-manager/management/delete-resource-group).
 If the class reused an existing project, **do not delete its resource group**.
-Give its owner the retained workshop agent versions, model deployments and
-access assignments so they can remove only the items approved for removal.
+Give its owner the retained workshop agent versions, model deployments,
+trace-derived datasets and access assignments so they can remove only the
+items approved for removal.
