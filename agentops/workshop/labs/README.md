@@ -8,6 +8,12 @@ selected in your invitation.** Teaching the workshop? Start with the
 
 ## Follow the workshop sequence
 
+**Continuous improvement:** Evaluate establishes what good behavior looks
+like. Ship tests and releases an approved version. Observe and Operate uses
+runtime evidence to propose a test for the next release. In the core, you
+record that proposal. In Advanced, you add it to the evaluation dataset,
+exercise the release gate and verify recovery.
+
 | Order | Open this lab | What you will work on |
 | --- | --- | --- |
 | 1 | [Evaluate](01-evaluate/lab.md) | 60 minutes: compare exact agent versions using responses, tool actions and evaluation results |

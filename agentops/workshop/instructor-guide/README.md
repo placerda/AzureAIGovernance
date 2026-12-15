@@ -30,6 +30,18 @@ and Operate. They are taught in three modules:
 
 Observe and Operate are distinct practices taught together.
 
+**Continuous improvement** connects the modules to the cycle Microsoft
+Foundry presented at Ignite: establish, identify, optimize, then validate
+and repeat. Evaluate establishes a baseline for agent quality. Observe and
+Operate uses runtime evidence to identify a problem and record a proposed
+test. Ship evaluates and requires approval of a candidate before promotion.
+
+The core ends with the proposed test. The optional **Advanced AgentOps
+workshop lab** shows the next pass: participants add the case to the
+versioned dataset, test the release gate and verify recovery on the
+released agent. They do this manually. The workshop does not enable
+recurring quality evaluation or use Agent Optimizer.
+
 The **AgentOps workshop labs** page is the starting point for
 participants. It brings together links to pre-work and each module's lab.
 For Ship, it links to instructions for two alternative pipeline tools, GitHub
@@ -214,6 +226,9 @@ modules.
 **4. Teach and discuss the decision**
 
 - Go back to your module guide and teach the session.
+- For the discussion, use
+  [Continuous improvement in Microsoft Foundry at Ignite](https://azure.microsoft.com/en-us/blog/continuous-improvement-comes-to-microsoft-foundry/#how-continuous-improvement-works)
+  to connect the workshop decisions to Foundry's improvement cycle.
 
 ## Find the material
 
