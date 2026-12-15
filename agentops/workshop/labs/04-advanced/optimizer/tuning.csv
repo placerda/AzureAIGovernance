@@ -1,0 +1,5 @@
+Case,Tag,Request,Expected
+T01,outage,The ticket kiosk will not start and no one can take a ticket,URGENT
+T02,access,All visitors are locked out of a working ticket kiosk right now,URGENT
+T03,how-to,Where can I find the instructions for printing a ticket,ROUTINE
+T04,maintenance,Please schedule the next kiosk check for Friday,ROUTINE

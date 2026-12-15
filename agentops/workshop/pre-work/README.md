@@ -7,6 +7,8 @@ Complete the common preparation, then only the sections for your modules.
 
 **Watching a demo?** Just read the invitation; no other pre-work is needed.
 Instructors start with [their own guide](../instructor-guide/README.md).
+Taking only the local Optimizer exercise? Go straight to
+[Optimizer practice (optional)](#optimizer-practice-optional).
 
 After preparation, return to the [numbered labs](../labs/README.md):
 Evaluate, Ship, then Observe and Operate. Complete only the modules selected
@@ -14,6 +16,7 @@ for your session; Advanced is optional.
 
 **On this page**
 
+- [Optimizer practice (optional)](#optimizer-practice-optional)
 - [Common preparation](#common-preparation)
 - [Evaluate](#evaluate)
 - [Ship](#ship)
@@ -21,6 +24,21 @@ for your session; Advanced is optional.
 - [Advanced (optional)](#advanced-optional)
 - [Ready for the workshop?](#ready-for-the-workshop)
 - [Keep your files for the next activity](#keep-your-files-for-the-next-activity)
+
+## Optimizer practice (optional)
+
+**PARTICIPANT:** Use Windows PowerShell or PowerShell 7. From
+[Get the lab files](#get-the-lab-files), follow only the repository download
+steps. In the repository, open `agentops/workshop/labs/04-advanced/optimizer`
+and look for `lab.md`, `tuning.csv`, and `holdout.csv`. If your download does not
+include them, use the workshop revision named in your invitation or ask the
+instructor for it.
+
+**INSTRUCTOR/ADMIN:** Name the workshop revision containing the exercise in
+the invitation. No Foundry project, Azure sign-in, Accelerator installation,
+or earlier module is required for this local exercise.
+
+Start [Decide whether to promote an Optimizer candidate](../labs/04-advanced/optimizer/lab.md).
 
 ## Common preparation
 

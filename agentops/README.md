@@ -89,7 +89,7 @@ Complete one, not both.
 | Ship pipeline tools | Choose one alternative | [GitHub Actions](workshop/labs/02-ship/github-actions/README.md), [Azure Pipelines](workshop/labs/02-ship/azure-pipelines/README.md) |
 | Workshop deck | Observe and Operate | [`agentops-observe-operate-workshop.pptx`](workshop/decks/observe-operate/agentops-observe-operate-workshop.pptx) |
 | Workshop lab | Observe and Operate | [`lab.md`](workshop/labs/03-observe-operate/lab.md) |
-| Optional advanced lab | Cross-module | [`lab.md`](workshop/labs/04-advanced/lab.md) |
+| Optional advanced lab | Cross-module | [Advanced](workshop/labs/04-advanced/lab.md), [Decide whether to promote an Optimizer candidate](workshop/labs/04-advanced/optimizer/lab.md) |
 | Workshop illustrations | Guide openings and key steps | [Banner artwork, editable sources and generator](workshop/assets/banners/README.md) |
 | Implementation guidance | Evaluate | [`implementation-guidance/evaluate.md`](implementation-guidance/evaluate.md) |
 | Implementation guidance | Ship | [`implementation-guidance/ship.md`](implementation-guidance/ship.md) |

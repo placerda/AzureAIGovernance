@@ -1,0 +1,5 @@
+Case,Tag,Request,Expected
+H01,access,Please add a new volunteer to the kiosk access list next week,ROUTINE
+H02,outage,The only kiosk stopped accepting tickets this morning,URGENT
+H03,access,The kiosk rejects every visitor right now and no backup is available,URGENT
+H04,how-to,How can I enlarge the text on a working kiosk,ROUTINE
