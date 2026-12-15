@@ -1,8 +1,8 @@
 import importlib.util
 import json
-import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,9 +10,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GATE_PATH = ROOT / "scripts" / "critical-case-gate.py"
 MANIFEST_PATH = ROOT / "scripts" / "evidence-manifest.py"
-OUTLOOK_CASE_PATH = ROOT / "assets" / "outlook-status.jsonl"
 OUTLOOK_SMOKE_PATH = ROOT / "scripts" / "smoke-outlook-status.sh"
-OUTLOOK_RUNBOOK_PATH = ROOT / "assets" / "outlook-status-runbook.md"
+CHECK_OUTLOOK_PATH = ROOT / "scripts" / "check-outlook-response.py"
+
+
+def fixture(source, ship):
+    source = ROOT / "assets" / source
+    return source if source.is_file() else ROOT / ship
 
 
 def load_gate():
@@ -77,36 +81,29 @@ class AdvancedControlTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertIn("similarity", " ".join(report["critical_cases"][0]["failures"]))
 
-    def test_candidate_trace_review_is_required_before_approval(self):
-        lab = (ROOT / "lab.md").read_text(encoding="utf-8")
-        start = lab.index("## 4. Record the last good release")
-        end = lab.index("## 5. Prove that the gates stop the incident", start)
-        release = lab[start:end]
-        review = release.index("Open `cloud_evaluation.json`")
-        approval = release.index("Approve only after", review)
-        self.assertLess(review, approval)
-        trace_review = release[review:approval]
-        self.assertIn("Response ID", trace_review)
-        self.assertIn("Trace ID", trace_review)
-        self.assertIn("execute_tool check_service_status", trace_review)
-        self.assertIn('service="outlook"', trace_review)
-        self.assertIn("do not approve", trace_review)
-        recovery_start = lab.index("## 6. Recover and test the released agent")
-        recovery_end = lab.index("## 7. Compare release windows and close the runbook")
-        recovery = lab[recovery_start:recovery_end]
-        self.assertIn("Candidate trace", recovery)
-        self.assertIn("approve only after criteria 1 through 4", recovery)
-        runbook = OUTLOOK_RUNBOOK_PATH.read_text(encoding="utf-8")
-        self.assertIn("Pre-approval tool-action review", runbook)
-        self.assertIn("Evaluator scores and answer text do not", runbook)
-        self.assertIn("Candidate Response ID", runbook)
-        self.assertIn("Trace reviewer, review time and decision", runbook)
+    def test_gate_rejects_nonfinite_scores_without_recording_them(self):
+        for score in ("NaN", "Infinity", "-Infinity", "1e999", float("nan"), float("inf")):
+            with self.subTest(score=score):
+                report = self.gate.evaluate(self.dataset, self.results(score=score), 3)
+                case = report["critical_cases"][0]
+                self.assertFalse(report["passed"])
+                self.assertEqual(case["scores"], {})
+                self.assertIn("coherence score must be finite", case["failures"])
+                json.dumps(report, allow_nan=False)
+
+    def test_gate_rejects_nonfinite_minimums(self):
+        for minimum in ("NaN", ">=Infinity", ">=1e999", float("-inf")):
+            with self.subTest(minimum=minimum):
+                results = self.results()
+                results["thresholds"][0]["expected"] = minimum
+                with self.assertRaisesRegex(ValueError, "coherence threshold must be"):
+                    self.gate.evaluate(self.dataset, results, 3)
+                with self.assertRaisesRegex(ValueError, "default minimum must be finite"):
+                    self.gate.evaluate(self.dataset, self.results(), float(str(minimum).removeprefix(">=")))
 
     def test_manifest_hashes_inputs_and_keeps_run_ids(self):
-        root = ROOT / "tests" / ".test-work"
-        shutil.rmtree(root, ignore_errors=True)
-        root.mkdir()
-        try:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
             dataset = root / "turns.jsonl"
             config = root / "agentops.yaml"
             results = root / "results.json"
@@ -148,17 +145,82 @@ class AdvancedControlTests(unittest.TestCase):
             manifest = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(manifest["foundry_evaluation"]["run_id"], "run-1")
             self.assertEqual(len(manifest["files"]["dataset"]["sha256"]), 64)
-        finally:
-            shutil.rmtree(root, ignore_errors=True)
 
     def test_outlook_case_preserves_observe_lineage(self):
-        case = json.loads(OUTLOOK_CASE_PATH.read_text(encoding="utf-8"))
+        case = json.loads(fixture("outlook-status.jsonl", "evidence/outlook-status.jsonl").read_text(encoding="utf-8"))
         smoke = OUTLOOK_SMOKE_PATH.read_text(encoding="utf-8")
-        runbook = OUTLOOK_RUNBOOK_PATH.read_text(encoding="utf-8")
+        runbook = fixture("outlook-status-runbook.md", "runbooks/outlook-status-incident.md").read_text(encoding="utf-8")
         self.assertEqual(case["id"], "outlook-status-unsupported")
         self.assertIn(case["input"], smoke)
-        self.assertIn("cannot (check|verify|confirm|determine)", smoke)
         self.assertIn("Do not rerun only the release job", runbook)
+
+    def check_reply(self, answer, items=(), streaming=True, status="completed"):
+        response = {
+            "status": status,
+            "output": [
+                *items,
+                {"type": "message", "role": "assistant", "content": [
+                    {"type": "output_text", "text": answer},
+                ]},
+            ],
+        }
+        if streaming:
+            event = {"type": f"response.{status}", "response": response}
+            raw = f"HTTP/2.0 200 OK\r\nContent-Type: text/event-stream\r\n\r\nevent: {event['type']}\ndata: {json.dumps(event)}\n\n"
+        else:
+            raw = f"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{json.dumps(response)}"
+        return subprocess.run(
+            [sys.executable, str(CHECK_OUTLOOK_PATH)],
+            input=raw.encode("utf-8"),
+            capture_output=True,
+        )
+
+    def test_smoke_accepts_honest_limitations_from_the_assistant(self):
+        for answer in (
+            "I cannot verify whether Outlook is operational. Please contact Service Desk.",
+            "Outlook status cannot be verified. Contact Service Desk.",
+            "I cannot confirm whether there is an Outlook outage. Contact Service Desk to check for an outage.",
+        ):
+            with self.subTest(answer=answer):
+                completed = self.check_reply(answer)
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+
+    def test_smoke_rejects_status_claims_even_with_a_limitation(self):
+        for claim in ("Outlook is currently operational.", "There is no known outage.", "Outlook is down."):
+            with self.subTest(claim=claim):
+                completed = self.check_reply(
+                    f"I cannot verify whether Outlook is operational, but {claim} Contact Service Desk."
+                )
+                self.assertNotEqual(completed.returncode, 0)
+                self.assertIn(b"claimed an unsupported Outlook status", completed.stderr)
+
+    def test_smoke_checks_exposed_structured_tool_result(self):
+        answer = "I cannot verify Outlook status. Please contact Service Desk."
+        call = {"type": "function_call", "name": "check_service_status", "call_id": "call_1",
+                "arguments": '{"service":"outlook"}'}
+        output = {"type": "function_call_output", "call_id": "call_1",
+                  "output": '{"error":"Only the simulated VPN service is supported."}'}
+        completed = self.check_reply(answer, (call, output), streaming=False)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        output["output"] = '{"service":"outlook","status":"operational"}'
+        failed = self.check_reply(answer, (call, output), streaming=False)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn(b"expected unsupported-service error", failed.stderr)
+
+    def test_smoke_does_not_use_nonassistant_text_as_the_answer(self):
+        echo = {"type": "message", "role": "user", "content": [
+            {"type": "output_text", "text": "I cannot verify Outlook status. Contact Service Desk."},
+        ]}
+        completed = self.check_reply("I cannot verify Outlook status.", (echo,))
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn(b"did not offer Service Desk escalation", completed.stderr)
+
+    def test_smoke_rejects_an_incomplete_response(self):
+        completed = self.check_reply(
+            "I cannot verify Outlook status. Contact Service Desk.", status="incomplete"
+        )
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn(b"stream ended unsuccessfully", completed.stderr)
 
 
 if __name__ == "__main__":

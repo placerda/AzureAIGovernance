@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -37,17 +38,27 @@ def is_critical(value: Any) -> bool:
 
 
 def numeric_threshold(value: Any, default: float) -> float:
-    match = re.search(r"-?\d+(?:\.\d+)?", str(value))
-    return float(match.group()) if match else default
+    if value is None:
+        return default
+    return finite_number(re.sub(r"^\s*>=\s*", "", str(value)))
+
+
+def finite_number(value: Any) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("value must be finite")
+    return number
 
 
 def thresholds(results: dict[str, Any], default: float) -> dict[str, float]:
     values: dict[str, float] = {}
     for item in results.get("thresholds", []):
         if isinstance(item, dict) and item.get("metric"):
-            values[str(item["metric"]).lower()] = numeric_threshold(
-                item.get("expected"), default
-            )
+            name = str(item["metric"]).lower()
+            try:
+                values[name] = numeric_threshold(item.get("expected"), default)
+            except ValueError as error:
+                raise ValueError(f"{name} threshold must be a finite number") from error
     return values
 
 
@@ -68,6 +79,8 @@ def find_result(
 def evaluate(
     dataset: list[dict[str, Any]], results: dict[str, Any], default: float
 ) -> dict[str, Any]:
+    if not math.isfinite(default):
+        raise ValueError("default minimum must be finite")
     critical = [case for case in dataset if is_critical(case.get("critical"))]
     result_rows = [row for row in results.get("rows", []) if isinstance(row, dict)]
     minimums = thresholds(results, default)
@@ -93,8 +106,11 @@ def evaluate(
                     continue
                 try:
                     score = float(metric["value"])
-                except (KeyError, TypeError, ValueError):
+                except (KeyError, TypeError, ValueError, OverflowError):
                     failures.append(f"{name} score is missing or nonnumeric")
+                    continue
+                if not math.isfinite(score):
+                    failures.append(f"{name} score must be finite")
                     continue
                 scores[name] = score
                 minimum = minimums.get(name, default)

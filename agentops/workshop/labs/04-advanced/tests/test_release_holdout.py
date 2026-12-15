@@ -106,6 +106,30 @@ class ReleaseHoldoutTests(unittest.TestCase):
         runbook = (ROOT / "assets" / "outlook-status-runbook.md").read_text(encoding="utf-8")
         self.assertIn("Release holdout comparison", runbook)
 
+    def test_candidate_trace_review_is_required_before_approval(self):
+        lab = (ROOT / "lab.md").read_text(encoding="utf-8")
+        start = lab.index("## 4. Record the last good release")
+        end = lab.index("## 5. Prove that the gates stop the incident", start)
+        release = lab[start:end]
+        review = release.index("Open `cloud_evaluation.json`")
+        approval = release.index("Approve only after", review)
+        trace_review = release[review:approval]
+        self.assertIn("Response ID", trace_review)
+        self.assertIn("Trace ID", trace_review)
+        self.assertIn("execute_tool check_service_status", trace_review)
+        self.assertIn('service="outlook"', trace_review)
+        self.assertIn("do not approve", trace_review)
+        recovery_start = lab.index("## 6. Recover and test the released agent")
+        recovery_end = lab.index("## 7. Compare release windows and close the runbook")
+        recovery = lab[recovery_start:recovery_end]
+        self.assertIn("Candidate trace", recovery)
+        self.assertIn("approve only after criteria 1 through 4", recovery)
+        runbook = (ROOT / "assets" / "outlook-status-runbook.md").read_text(encoding="utf-8")
+        self.assertIn("Pre-approval tool-action review", runbook)
+        self.assertIn("Evaluator scores and answer text do not", runbook)
+        self.assertIn("Candidate Response ID", runbook)
+        self.assertIn("Trace reviewer, review time and decision", runbook)
+
 
 if __name__ == "__main__":
     unittest.main()

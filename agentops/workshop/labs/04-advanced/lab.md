@@ -72,7 +72,9 @@ easy to audit.
 | Pipeline artifact | Retains the report, gate result, smoke log, runbook and evidence manifest |
 | Git | Preserves the regression control, deliberate defect and recovery as separate commits |
 
-The automated gate checks evaluator results. The smoke test checks answer text.
+The automated gate checks evaluator results. The smoke test reads the assistant
+answer from the structured response and checks the Outlook tool result if the
+response exposes it. The tool result may only be visible in the trace.
 Neither proves that the expected tool action ran. Before approving a candidate,
 a reviewer must inspect the exact evaluation response and its Foundry trace.
 Verify one `execute_tool check_service_status` span with
@@ -116,9 +118,11 @@ Copy-Item "$AdvancedRoot\assets\outlook-status-runbook.md" runbooks\outlook-stat
 Copy-Item "$AdvancedRoot\scripts\critical-case-gate.py" scripts\critical-case-gate.py
 Copy-Item "$AdvancedRoot\scripts\evidence-manifest.py" scripts\evidence-manifest.py
 Copy-Item "$AdvancedRoot\scripts\smoke-outlook-status.sh" scripts\smoke-outlook-status.sh
+Copy-Item "$AdvancedRoot\scripts\check-outlook-response.py" scripts\check-outlook-response.py
 Copy-Item "$AdvancedRoot\scripts\run-release-controls.sh" scripts\run-release-controls.sh
 Copy-Item "$AdvancedRoot\tests\test_advanced_controls.py" tests\test_advanced_controls.py
 py -3.11 tests\test_advanced_controls.py -v
+if ($LASTEXITCODE -ne 0) { throw 'Local release-control tests failed.' }
 ```
 
 **Expected result:** all tests in `test_advanced_controls.py` pass. Stop if a
