@@ -512,7 +512,7 @@ from their synthetic Outlook trace.
    select `Offline simulation` in **Advanced settings**. Participants do
    not start scans or change monitor settings.
 3. Run [the Advanced lab](../labs/04-advanced/lab.md) as the test participant on
-   your `rehearsal` branch after Ship and Observe. Allow 160 minutes. In Action 2,
+   your `rehearsal` branch after Ship and Observe. Allow 175 minutes. In Action 2,
    the account must complete the Insights decision using the assigned evidence,
    add its exact Outlook trace to a new dataset, and read one matching row. If the
    dataset step fails, resolve the access or regional limitation before
@@ -579,6 +579,7 @@ Observe settings
 
 Advanced settings
 - Insights evidence: <prepared insight link, training agent and version, trace links for two Outlook examples and the VPN control, or "Offline simulation">
+- Scoring-model deployment: <deployment name, normally agentops-eval>
 
 Keep your work until: <retention date>
 Please do not share these links outside the class. If a link or sign-in does

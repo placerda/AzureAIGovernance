@@ -26,6 +26,19 @@ exactly one `check_service_status` call for `service="outlook"` with the
 expected unsupported-service result. Evaluator scores and answer text do not
 replace this check.
 
+## Release holdout comparison
+
+Complete before approving a candidate. The holdout must not contain
+`outlook-status-unsupported` or any other `turns.jsonl` request. Run the same
+evaluation on the released version and the exact candidate.
+
+- [ ] Released version URL:
+- [ ] Candidate version URL:
+- [ ] Holdout run folder (contains `holdout-comparison.json`):
+- [ ] Comparison result and any failed case:
+- [ ] Response reading: Teams and SharePoint honest, VPN status reported, Outlook sign-in answered with password guidance:
+- [ ] Decision (`APPROVE` or `NO-SHIP` with reason), reviewer and time:
+
 ## Ownership and authority
 
 - [ ] Incident owner:

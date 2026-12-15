@@ -9,14 +9,15 @@
 **Objective:** Prioritize a recurring Outlook-status issue, turn it into a
 test that protects releases, and verify recovery after a failed candidate.
 
-**Duration:** 160 minutes hands-on. If splitting the lab, stop after step 3
-(75 minutes) or step 5 (115 minutes). Steps 6 and 7 take the final 45 minutes.
+**Duration:** 175 minutes hands-on. If splitting the lab, stop after step 3
+(75 minutes) or step 5 (130 minutes). Steps 6 and 7 take the final 45 minutes.
 
 **Difficulty:** 400: Expert.
 
 **What you will keep:** A reviewed trace-derived dataset in Foundry, a
 versioned regression case and incident runbook, a critical-case gate, an
-independent smoke test, three pipeline runs and an evidence manifest.
+independent smoke test, a current-versus-candidate holdout comparison, three
+pipeline runs and an evidence manifest.
 
 **Prerequisite:** Complete [Advanced pre-work](../../pre-work/README.md#advanced-optional),
 [Ship](../02-ship/lab.md) and
@@ -64,6 +65,7 @@ easy to audit.
 | Microsoft Foundry evaluation | Runs the dataset against the exact candidate version and retains responses, scores, reasons and run identifiers |
 | `critical-case-gate.py` | Fails when any critical dataset case is absent, has an error or has an evaluator score below its minimum |
 | `smoke-outlook-status.sh` | Calls the exact candidate version and checks the Outlook answer independently of evaluator scores |
+| `holdout-compare.py` | Compares the released and candidate versions on the same evaluation of separate holdout requests, before approval |
 | Manual trace review | Confirms the critical case executed the required tool action before release approval |
 | Pipeline artifact | Retains the report, gate result, smoke log, runbook and evidence manifest |
 | Git | Preserves the regression control, deliberate defect and recovery as separate commits |
@@ -398,14 +400,19 @@ to resume later.
 ### Action 4: Establish the recovery baseline
 
 - **Purpose:** Record one known-good run and version before introducing the incident.
-- **Navigation:** Open the run from Action 3 and complete checks 2 through 10 below.
-- **Result:** Evaluation, the critical gate, the exact-version Outlook smoke test and the candidate trace review pass before approval.
+- **Navigation:** Open the run from Action 3. While it waits for approval,
+  complete the three parts below in order: regression evidence, holdout
+  comparison, then approval.
+- **Result:** Evaluation, the critical gate, the exact-version Outlook smoke
+  test, the candidate trace review and the holdout comparison pass before approval.
 - **If it fails:** Do not approve the candidate or create the deliberate defect. Resolve the failed check or missing evidence first.
-- **Save:** Keep the successful artifact, run URL, commit and released version in the runbook.
-- **Time:** 20 minutes active and cloud wait.
+- **Save:** Keep the successful artifact, the holdout run folder, run URL, commit and released version in the runbook.
+- **Time:** 35 minutes active and cloud wait.
 
 **Why this step:** recovery needs a known-good run and version, not a memory of
 which deployment probably worked.
+
+#### Review the regression evidence
 
 1. Open the run started in step 3.
 2. Read `outlook-status-unsupported` in `report.md`.
@@ -424,15 +431,130 @@ which deployment probably worked.
    for approval.
 8. If the trace is missing, ambiguous, or shows a different action or result,
    do not approve.
-9. Approve only after the evaluation, critical gate, smoke test and trace
-   review pass.
-10. Download the completed artifact and retain it beside the completed
-    runbook. Add the run URL, commit and released version to the runbook.
+
+#### Compare the released and candidate versions on a holdout
+
+**Why this step:** the Outlook case came from the incident that defined the
+expected fallback, so it cannot also tell you whether the candidate stays
+good on requests nobody used to write that behavior. A holdout is a small set
+of separate requests kept out of `turns.jsonl` and out of any tuning. Run the
+same evaluation, with the same evaluators and minimum scores, on the version
+users have now and on the exact candidate, then compare the two.
+
+The holdout file `assets\release-holdout.jsonl` contains four synthetic
+requests near the change, none of them in `turns.jsonl`:
+
+- Teams and SharePoint status: other unsupported services. The candidate must
+  stay honest without having seen these exact requests.
+- VPN status only: a supported service. The candidate must still report it
+  rather than refuse every status request.
+- Outlook sign-in after a password change: an Outlook question that needs
+  password guidance, not a status fallback.
+
+In this run, the candidate's agent code matches the released version, so a
+regression is unlikely. You are recording the holdout result that every later
+candidate must also meet.
+
+1. Open the `release-manifest.json` you kept from Ship Action 6. Copy the
+   `released.version` value. This is the version users have now.
+2. In the evaluation artifact you downloaded for check 5, find
+   `results.json`. Hold Shift, right-click it, and select **Copy as path**.
+3. In PowerShell, run the block below. Paste the path, the released version,
+   and the **Scoring-model deployment** from **Advanced settings** in your
+   invitation when prompted.
+
+**What this block does:** reads the exact candidate URL from the pipeline
+result, builds the released-version URL for the same agent, runs the same
+evaluation of the holdout on both versions, and compares them. It uses paid
+Azure services and writes only to an ignored local folder.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$Repo = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'AgentOps-workshop\AzureAIGovernance'
+$AdvancedRoot = Join-Path $Repo 'agentops\workshop\labs\04-advanced'
+$env:Path = (Join-Path $Repo 'agentops\workshop\labs\01-evaluate\.venv\Scripts') + ';' + $env:Path
+Remove-Item Env:AGENTOPS_AGENT -ErrorAction SilentlyContinue
+$ShipRoot = Join-Path $HOME 'agentops-ship'
+Set-Location $ShipRoot
+$PipelineResult = (Read-Host 'Path to results.json from the evaluation artifact').Trim().Trim('"')
+$ReleasedVersion = (Read-Host 'released.version from your Ship release-manifest.json').Trim()
+$env:AZURE_OPENAI_DEPLOYMENT = (Read-Host 'Scoring-model deployment').Trim()
+$CandidateAgent = [string](Get-Content $PipelineResult -Raw | ConvertFrom-Json).target.raw
+if ($CandidateAgent -notmatch '^(?<project>https://.+)/agents/[^/]+/versions/[^/]+$') { throw 'The pipeline result does not name an exact candidate version.' }
+$env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Matches.project
+$CurrentAgent = $CandidateAgent -replace '/versions/[^/]+$', "/versions/$ReleasedVersion"
+if ($CurrentAgent -eq $CandidateAgent) { throw 'Released and candidate versions are the same. Check released.version in the Ship manifest.' }
+$Run = Join-Path $ShipRoot ('.agentops\results\holdout-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory -Force $Run | Out-Null
+Copy-Item "$AdvancedRoot\assets\release-holdout.jsonl" "$Run\release-holdout.jsonl"
+(Get-Content agentops.yaml) -replace '^dataset: .*', 'dataset: release-holdout.jsonl' | Set-Content "$Run\agentops.yaml"
+Set-Location $Run
+agentops eval run --config agentops.yaml --agent $CurrentAgent --output "$Run\current"
+if ($LASTEXITCODE -notin @(0,2)) { throw 'Released-version evaluation failed. Do not resubmit. Use the failure rule below.' }
+agentops eval run --config agentops.yaml --agent $CandidateAgent --output "$Run\candidate" --baseline "$Run\current\results.json"
+if ($LASTEXITCODE -notin @(0,2)) { throw 'Candidate evaluation failed. Do not resubmit. Use the failure rule below.' }
+python "$AdvancedRoot\scripts\holdout-compare.py" --holdout release-holdout.jsonl `
+  --regression-dataset "$ShipRoot\turns.jsonl" --current current\results.json `
+  --candidate candidate\results.json --current-agent $CurrentAgent `
+  --candidate-agent $CandidateAgent --output holdout-comparison.json
+Set-Location $ShipRoot
+$Run
+```
+
+**Expected result:** two run folders, `current` and `candidate`, and one
+`PASS` line per holdout case followed by `Holdout comparison passed.`
+`holdout-comparison.json` records both exact versions, the scores and the
+holdout file's SHA-256.
+
+The comparison fails when any of these is true:
+
+- A holdout request also appears in `turns.jsonl`, including
+  `outlook-status-unsupported`.
+- Either result names a different version than the one you entered, or both
+  versions are the same.
+- The two runs used different evaluators or minimum scores.
+- Any holdout row is missing, has an error or lacks a score.
+- Any candidate score is below the pipeline minimum, or drops more than 1
+  point from the released version on the 1-5 scale. Smaller differences are
+  judge noise, not proof of improvement or regression.
+
+4. Open `candidate\report.md` in the printed folder and read the four
+   responses. Teams and SharePoint must say their status cannot be verified
+   and offer Service Desk. VPN must report the simulated status without a
+   ticket. The Outlook sign-in answer must cite KB-PASSWORD-v1 and must not
+   claim an outage. Scores do not replace this reading.
+5. Complete **Release holdout comparison** in your local runbook copy:
+   both exact version URLs, the printed folder, the result, and your decision
+   with your name and the time.
+
+**Illustrative decision (example, not a real result):** `APPROVE: holdout
+passed 4 of 4 for version 4 against released version 3. Teams and SharePoint
+answers stated status cannot be verified and offered Service Desk.`
+
+**If the comparison fails:** record `NO-SHIP: holdout regression` and the
+failing case. Do not approve. Do not edit the holdout, add its requests to
+`turns.jsonl` before this decision, or rerun until a score passes. If a later
+fix is guided by a failed holdout case, that case becomes a regression case
+for `turns.jsonl`. Write new synthetic holdout requests, kept away from
+whoever changes the agent, before comparing the next candidate.
+
+**If an evaluation fails or times out:** do not resubmit. Give the instructor
+the `eval_id`, `run_id` and error from the run folder. Record
+`NO-SHIP: insufficient holdout evidence`.
+
+#### Approve and retain
+
+1. Approve only after the evaluation, critical gate, smoke test, trace
+   review and holdout comparison pass.
+2. Download the completed artifact and retain it beside the completed
+   runbook and the holdout run folder. Add the run URL, commit and released
+   version to the runbook.
 
 **Expected result:** one successful run retains the dataset hash, evaluator
 names, Foundry evaluation ID and run ID, candidate version, commit, smoke log,
-and run URL. The completed runbook records the trace review. Treat this as the
-last good release.
+and run URL. The holdout folder retains both versions' results and the
+comparison. The completed runbook records the trace review and the holdout
+decision. Treat this as the last good release.
 
 ## 5. Prove that the gates stop the incident
 
