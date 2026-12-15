@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 import unittest
 from unittest.mock import patch
 import uuid
@@ -142,42 +143,74 @@ class PublicCliTests(unittest.TestCase):
         prepared = root / ".local" / "workspace"
         (prepared / ".agentops").mkdir(parents=True)
         (prepared / "agentops.yaml").write_text(self.config, encoding="utf-8")
+        shutil.copyfile(ASSETS / "turns.jsonl", prepared / "turns.jsonl")
         env_file = prepared / ".agentops" / ".env"
         env_file.write_text(
             "AZURE_AI_FOUNDRY_PROJECT_ENDPOINT="
             "https://offline-fixture.services.ai.azure.com/api/projects/offline-fixture\n"
             "AZURE_OPENAI_DEPLOYMENT=offline-judge\n", encoding="utf-8",
         )
-        before = {path.name: path.read_bytes() for path in
-                  (prepared / "agentops.yaml", env_file)}
-        startup = re.search(
-            r"```powershell\n(.*?)\n```",
-            (LAB / "lab.md").read_text(encoding="utf-8"), re.S,
-        ).group(1)
+        prepared_files = (prepared / "agentops.yaml", prepared / "turns.jsonl", env_file)
+        before = {path.name: path.read_bytes() for path in prepared_files}
+        startup = (LAB / "scripts" / "Initialize-Evaluate.ps1").read_text(encoding="utf-8")
         # Reuse the tested CLI installation, not a second package install.
-        scripts = str(Path(sys.executable).parent).replace("'", "''")
+        commands = {
+            "agentops.exe": Path(sysconfig.get_path("scripts")) / "agentops.exe",
+            "python.exe": Path(sys.executable),
+        }
+        for name, path in commands.items():
+            quoted = str(path).replace("'", "''")
+            startup = startup.replace(f"Join-Path $EvaluateRoot '.venv\\Scripts\\{name}'", f"'{quoted}'")
         startup = startup.replace(
-            "$env:Path = (Join-Path $EvaluateRoot '.venv\\Scripts') + ';' + $env:Path",
-            f"$env:Path = '{scripts}' + ';' + $env:Path",
-        )
-        startup = startup.replace(
-            "python -m pip check",
+            "& $Python -m pip check",
             "Write-Output 'No broken requirements found.'; $global:LASTEXITCODE = 0",
         )
         env = dict(self.env, AZURE_AI_FOUNDRY_PROJECT_ENDPOINT="https://stale.invalid")
         result = subprocess.run(
             ["pwsh", "-NoProfile", "-Command", startup],
             cwd=root, env=env, capture_output=True, text=True, encoding="utf-8",
-            input="https://prompted.example\nbaseline\ncandidate\nprompted-judge\n",
+            input=f"{TARGET.split('/agents/')[0]}\n{TARGET[:-1]}2\n{TARGET}\noffline-judge\n",
             timeout=90, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("offline-fixture", result.stdout)
         self.assertIn("offline-judge", result.stdout)
         self.assertNotIn("stale.invalid", result.stdout)
-        for path in (prepared / "agentops.yaml", env_file):
+        self.assertIn(f"candidate={TARGET}", (prepared / "targets.txt").read_text())
+        for path in prepared_files:
             self.assertEqual(path.read_bytes(), before[path.name])
         self.assertFalse((root / ".local" / "runs").exists())
+
+    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
+    def test_candidate_runner_rejects_missing_or_wrong_baseline_before_invoking_cli(self):
+        runner = LAB / "scripts" / "Invoke-LabEvaluation.ps1"
+        baseline = self.workspace / "runner-baseline"
+        baseline.mkdir()
+        command = f"""
+$ErrorActionPreference = 'Stop'
+function Invoke-TestCli {{ throw 'The CLI must not be invoked' }}
+$AgentOps = 'Invoke-TestCli'
+$Workspace = (Get-Location).Path
+$BaselineRun = Join-Path $Workspace 'runner-baseline'
+$BaselineAgent = '{TARGET}'
+. '{runner}' candidate
+"""
+        for target, expected in (
+            (None, "Baseline results are missing"),
+            (f"{TARGET[:-1]}9", "Baseline result target does not match"),
+        ):
+            with self.subTest(target=target):
+                if target is not None:
+                    (baseline / "results.json").write_text(
+                        json.dumps({"target": {"raw": target}}), encoding="utf-8"
+                    )
+                result = subprocess.run(
+                    ["pwsh", "-NoProfile", "-Command", command],
+                    cwd=self.workspace, env=self.env, capture_output=True,
+                    text=True, encoding="utf-8", timeout=30, check=False,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
 
     def test_missing_baseline_rejected_before_cloud_submission(self):
         result = self.cli(
@@ -322,6 +355,9 @@ class TeachingAssetTests(unittest.TestCase):
 
     def test_lab_requires_exact_targets_and_strict_critical_policy(self):
         lab = (LAB / "lab.md").read_text(encoding="utf-8")
+        scripts = LAB / "scripts"
+        setup = (scripts / "Initialize-Evaluate.ps1").read_text(encoding="utf-8")
+        runs = (scripts / "Invoke-LabEvaluation.ps1").read_text(encoding="utf-8")
         for text in (
             "baseline_expected=$BaselineAgent",
             "baseline_actual=$($BaselineResult.target.raw)",
@@ -329,16 +365,21 @@ class TeachingAssetTests(unittest.TestCase):
             "candidate_actual=$($CandidateResult.target.raw)",
             "Baseline result target does not match",
             "Candidate result target does not match",
+        ):
+            self.assertIn(text, runs)
+        for text in (
             "Baseline and candidate must be versions of the same agent",
             "Workspace candidate differs from the invitation",
             "Workspace project differs from the invitation",
             "Workspace scoring model differs from the invitation",
+            "& $Python -m pip check",
+        ):
+            self.assertIn(text, setup)
+        for text in (
             "Strict critical-case policy",
             "NO-SHIP: INSUFFICIENT EVIDENCE",
             "Response ID",
             "Trace ID",
-            "python -m pip check",
-            "Native Microsoft Foundry product path",
         ):
             self.assertIn(text, lab)
 

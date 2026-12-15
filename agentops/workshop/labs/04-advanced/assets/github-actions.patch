@@ -1,0 +1,66 @@
+--- a/.github/workflows/agentops-deploy-dev.yml
++++ b/.github/workflows/agentops-deploy-dev.yml
+@@ -81,6 +81,8 @@
+       - name: Install AgentOps Accelerator CLI
+         run: uv pip install --system "agentops-accelerator==0.15.0"
+       - name: Evaluate the exact candidate version
++        id: eval
++        continue-on-error: true
+         env:
+           AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_FOUNDRY_PROJECT_ENDPOINT }}
+           AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+@@ -89,12 +91,53 @@
+           APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING || vars.APPLICATIONINSIGHTS_CONNECTION_STRING }}
+           AGENTOPS_AGENT: ${{ needs.candidate.outputs.version }}
+         run: agentops eval run --config agentops.yaml
++      - name: Set up azd for release controls
++        uses: Azure/setup-azd@v2
++
++      - name: Configure azd for release controls
++        run: |
++          azd extension install azure.ai.agents --version "1.0.0-beta.23"
++          azd config set auth.useAzCliAuth "true"
++          bash scripts/configure-azd.sh
++      - name: Run release controls
++        id: controls
++        continue-on-error: true
++        run: |
++          bash scripts/run-release-controls.sh \
++            helpdesk-ALIAS "${{ needs.candidate.outputs.version }}"
++      - name: Write evidence manifest
++        if: always()
++        env:
++          TEST_AGENT: helpdesk-ALIAS
++          TEST_AGENT_VERSION: ${{ needs.candidate.outputs.version }}
++          PIPELINE_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
++          SOURCE_COMMIT: ${{ github.sha }}
++        run: |
++          python scripts/evidence-manifest.py \
++            --dataset turns.jsonl \
++            --config agentops.yaml \
++            --results .agentops/results/latest/results.json \
++            --cloud-run .agentops/results/latest/cloud_evaluation.json \
++            --smoke-log evidence/smoke-outlook-status.log \
++            --output evidence/incident-evidence.json
++      - name: Enforce release decision
++        if: always()
++        env:
++          EVAL_OUTCOME: ${{ steps.eval.outcome }}
++          CONTROL_OUTCOME: ${{ steps.controls.outcome }}
++        run: |
++          test "$EVAL_OUTCOME" = "success"
++          test "$CONTROL_OUTCOME" = "success"
+       - name: Publish evaluation evidence
+         if: always()
+         uses: actions/upload-artifact@v7
+         with:
+           name: agentops-dev-results
+-          path: .agentops/results/latest
++          path: |
++            .agentops/results/latest/**
++            evidence/**
++            runbooks/outlook-status-incident.md
++          include-hidden-files: true
+           if-no-files-found: warn
+
+   release:

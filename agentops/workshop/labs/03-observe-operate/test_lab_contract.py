@@ -1,4 +1,7 @@
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 import zipfile
 import xml.etree.ElementTree as ET
@@ -20,13 +23,47 @@ PREWORK = (
 
 class ObserveLabContractTests(unittest.TestCase):
     def test_invocation_pins_and_proves_the_released_version(self):
-        self.assertIn("--agent-endpoint $AgentEndpoint", LAB)
-        self.assertIn("--version $AgentVersion", LAB)
-        self.assertIn("--output raw", LAB)
-        self.assertIn("agent-version", LAB)
+        invoke = (ROOT / "scripts" / "Invoke-OutlookComplaint.ps1").read_text(encoding="utf-8")
+        self.assertIn("--agent-endpoint $AgentEndpoint", invoke)
+        self.assertIn("--version $AgentVersion", invoke)
+        self.assertIn("--output raw", invoke)
+        self.assertIn("agent-version", invoke)
+        self.assertNotRegex(invoke, r"\$Raw(?:Text|Response)\s*\|\s*(?:Set-Content|Out-File)")
         self.assertIn("release-manifest.json", LAB)
         self.assertIn("azd ext install azure.ai.agents", PREWORK)
         self.assertIn("azd auth login --tenant-id", PREWORK)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
+    def test_invocation_does_not_expose_raw_response_in_success_or_failure(self):
+        script = ROOT / "scripts" / "Invoke-OutlookComplaint.ps1"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)
+            for exit_code in (0, 1):
+                with self.subTest(exit_code=exit_code):
+                    command = f"""
+$Evidence = (Get-Location).Path
+$Endpoint = 'https://fixture.invalid/api/projects/example'
+$Agent = 'helpdesk-fixture'
+$AgentVersion = '7'
+function azd {{
+    $global:LASTEXITCODE = {exit_code}
+    'agent-version: 7'
+    '{{"id":"resp_fixture","output":"RAW_PAYLOAD_SENTINEL"}}'
+}}
+& '{script}'
+"""
+                    result = subprocess.run(
+                        ["pwsh", "-NoProfile", "-Command", command], cwd=path,
+                        capture_output=True, text=True, encoding="utf-8", timeout=30,
+                    )
+                    self.assertEqual(result.returncode == 0, exit_code == 0, result.stderr)
+                    if exit_code:
+                        self.assertIn("Invocation failed (azd exit code 1)", result.stderr)
+                    self.assertNotIn("RAW_PAYLOAD_SENTINEL", result.stdout + result.stderr)
+                    self.assertEqual([file.name for file in path.iterdir()], ["observe-evidence.md"])
+                    evidence = (path / "observe-evidence.md").read_text(encoding="utf-8")
+                    self.assertNotIn("RAW_PAYLOAD_SENTINEL", evidence)
+                    self.assertEqual(evidence.count("Response ID: resp_fixture"), 1)
 
     def test_deterministic_complaint_is_in_agent_contract(self):
         self.assertIn("check_service_status exactly once", AGENT_INSTRUCTIONS)
@@ -52,14 +89,20 @@ class ObserveLabContractTests(unittest.TestCase):
         self.assertGreaterEqual(complete / len(actions), 0.8)
 
     def test_query_is_structured_and_version_scoped(self):
-        discovery, scoped, alert = re.findall(r"^```kusto\n(.*?)^```", LAB, re.M | re.S)
-        for query in (discovery, scoped):
+        queries = ROOT / "queries"
+        discovery, scoped, alert = (
+            (queries / file).read_text(encoding="utf-8")
+            for file in ("trace-details.kql", "tool-errors.kql", "tool-error-alert.kql")
+        )
+        for query in (discovery, scoped, alert):
             self.assertRegex(query, r"(?m)^genAIContent$")
             self.assertNotIn("AppGenAIContent", query)
             self.assertNotIn("TimeGenerated", query)
         self.assertIn("operation_Id == SelectedTraceId", discovery)
         self.assertIn("parse_json(toolCallResult)", scoped)
         self.assertIn("agentName == SelectedAgent and VersionAttr == SelectedVersion", scoped)
+        self.assertIn("agentName == SelectedAgent and VersionAttr == SelectedVersion", alert)
+        self.assertIn("ago(5m)", alert)
         self.assertIn("| project timestamp, operation_Id, id, agentName, VersionAttr", alert)
         self.assertIn("Privileged Monitoring Data Reader", LAB)
         self.assertNotIn('tostring(customDimensions) has "error"', LAB)
@@ -69,8 +112,7 @@ class ObserveLabContractTests(unittest.TestCase):
         self.assertIn("Trace ID", LAB)
         self.assertIn("correlated identifiers, not the same value", LAB)
         self.assertIn("monitor condition\n  **Fired**", LAB)
-        self.assertIn("complaint-response.txt", LAB)
-        self.assertNotIn("complaint-response.json", LAB)
+        self.assertIn("does not save the raw response", LAB)
         self.assertIn("Agents > Traces", LAB)
 
     def test_artifacts_retention_case_and_follow_ons_exist(self):

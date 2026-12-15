@@ -101,8 +101,12 @@ class ReleaseHoldoutTests(unittest.TestCase):
         start = lab.index("## 4. Record the last good release")
         end = lab.index("## 5. Prove that the gates stop the incident", start)
         release = lab[start:end]
-        comparison = release.index("holdout-compare.py")
+        comparison = release.index("Invoke-ReleaseHoldout.ps1")
         self.assertLess(comparison, release.index("Approve only after"))
+        runner = (ROOT / "scripts" / "Invoke-ReleaseHoldout.ps1").read_text(encoding="utf-8")
+        self.assertIn(r'\scripts\holdout-compare.py', runner)
+        self.assertIn("--current-agent $CurrentAgent", runner)
+        self.assertIn("--candidate-agent $CandidateAgent", runner)
         runbook = (ROOT / "assets" / "outlook-status-runbook.md").read_text(encoding="utf-8")
         self.assertIn("Release holdout comparison", runbook)
 

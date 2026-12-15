@@ -1,0 +1,14 @@
+let SelectedAgent = "<exact agentName>";
+let SelectedVersion = "<exact released version>";
+genAIContent
+| where timestamp > ago(5m)
+| extend VersionAttr = coalesce(
+    tostring(customDimensions["gen_ai.agent.version"]),
+    extract(@":([^:]+)$", 1, agentId),
+    cloud_RoleInstance)
+| where agentName == SelectedAgent and VersionAttr == SelectedVersion
+| extend ToolArgumentsJson = parse_json(toolCallArguments)
+| extend ToolResultJson = parse_json(toolCallResult)
+| where tostring(ToolArgumentsJson.service) =~ "outlook"
+| where tostring(ToolResultJson.error) == "Only the simulated VPN service is supported."
+| project timestamp, operation_Id, id, agentName, VersionAttr

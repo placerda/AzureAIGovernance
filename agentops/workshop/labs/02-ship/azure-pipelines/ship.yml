@@ -1,0 +1,175 @@
+trigger:
+  batch: true
+  branches:
+    include: [ship/ALIAS]
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: agentops
+  - name: AZURE_SERVICE_CONNECTION
+    value: agentops-azure
+  - name: AGENTOPS_CONFIG
+    value: agentops.yaml
+  - name: AZURE_ENV_NAME
+    value: dev
+  - name: AZD_AI_AGENTS_EXTENSION_VERSION
+    value: 1.0.0-beta.23
+
+stages:
+  - stage: candidate
+    displayName: 1. Deploy candidate
+    jobs:
+      - job: deploy_candidate
+        steps:
+          - checkout: self
+          - task: AzureCLI@2
+            displayName: Deploy candidate
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                curl -fsSL https://aka.ms/install-azd.sh | bash
+                azd ext install azure.ai.agents --version "$(AZD_AI_AGENTS_EXTENSION_VERSION)"
+                azd ai agent version
+                azd config set auth.useAzCliAuth true
+                mkdir -p ship-candidate
+                version=$(bash scripts/deploy-agent.sh \
+                  helpdesk-ALIAS ship-candidate/candidate-version.txt \
+                  ship-candidate/previous-selector.json)
+                echo "Candidate identity: helpdesk-ALIAS; version: $version"
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: ship-candidate
+              artifact: ship-candidate
+              publishLocation: pipeline
+
+  - stage: evaluate
+    displayName: 2. Evaluate candidate
+    dependsOn: candidate
+    jobs:
+      - job: evaluate_candidate
+        steps:
+          - checkout: self
+          - download: current
+            artifact: ship-candidate
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.11"
+          - bash: python -m pip install "agentops-accelerator==0.15.0"
+            displayName: Install AgentOps Accelerator CLI
+          - task: AzureCLI@2
+            displayName: Evaluate the exact candidate version
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                export AGENTOPS_AGENT
+                AGENTOPS_AGENT=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                agentops eval run --config "$(AGENTOPS_CONFIG)"
+            env:
+              AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: $(AZURE_AI_FOUNDRY_PROJECT_ENDPOINT)
+              AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+              AZURE_OPENAI_DEPLOYMENT: $(AZURE_OPENAI_DEPLOYMENT)
+              AZURE_OPENAI_MODEL_NAME: $(AZURE_OPENAI_MODEL_NAME)
+              APPLICATIONINSIGHTS_CONNECTION_STRING: $(APPLICATIONINSIGHTS_CONNECTION_STRING)
+          - task: PublishPipelineArtifact@1
+            condition: always()
+            inputs:
+              targetPath: .agentops/results/latest
+              artifact: agentops-dev-results
+              publishLocation: pipeline
+
+  - stage: release
+    displayName: 3. Approve and promote
+    dependsOn: evaluate
+    jobs:
+      - deployment: deploy_release
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - download: current
+                  artifact: ship-candidate
+                - task: AzureCLI@2
+                  displayName: Smoke-test the exact candidate before promotion
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      curl -fsSL https://aka.ms/install-azd.sh | bash
+                      azd ext install azure.ai.agents --version "$(AZD_AI_AGENTS_EXTENSION_VERSION)"
+                      azd ai agent version
+                      azd config set auth.useAzCliAuth true
+                      bash scripts/configure-azd.sh
+                      candidate_version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                      bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version"
+                - task: AzureCLI@2
+                  displayName: Promote the approved candidate
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      curl -fsSL https://aka.ms/install-azd.sh | bash
+                      azd ext install azure.ai.agents --version "$(AZD_AI_AGENTS_EXTENSION_VERSION)"
+                      azd ai agent version
+                      azd config set auth.useAzCliAuth true
+                      bash scripts/configure-azd.sh
+                      version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                      bash scripts/promote-version.sh helpdesk-ALIAS "$version"
+                      echo "Production identity: helpdesk-ALIAS; version: $version"
+
+  - stage: verify
+    displayName: 4. Verify and record release
+    dependsOn:
+      - candidate
+      - release
+    jobs:
+      - job: verify_release
+        steps:
+          - checkout: self
+          - download: current
+            artifact: ship-candidate
+          - task: AzureCLI@2
+            displayName: Smoke-test production route and write manifest
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                curl -fsSL https://aka.ms/install-azd.sh | bash
+                azd ext install azure.ai.agents --version "$(AZD_AI_AGENTS_EXTENSION_VERSION)"
+                azd ai agent version
+                azd config set auth.useAzCliAuth true
+                bash scripts/configure-azd.sh
+                candidate_version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                mkdir -p ship-release
+                SMOKE_EVIDENCE_FILE=production-smoke-evidence.json \
+                  bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version" --production-route
+                RELEASE_PIPELINE_URL="$(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)" \
+                  bash scripts/write-release-manifest.sh \
+                    helpdesk-ALIAS "$candidate_version" \
+                    "$(Pipeline.Workspace)/ship-candidate/previous-selector.json" \
+                    production-smoke-evidence.json \
+                    ship-release/release-manifest.json
+                cp "$(Pipeline.Workspace)/ship-candidate/previous-selector.json" ship-release/
+                cat ship-release/release-manifest.json
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: ship-release
+              artifact: ship-release-manifest
+              publishLocation: pipeline

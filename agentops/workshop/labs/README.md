@@ -8,12 +8,17 @@ selected in your invitation.** Teaching the workshop? Start with the
 
 ## Follow the workshop sequence
 
-**Continuous improvement:** Evaluate defines what good behavior looks like
-and records the evidence for Ship. Ship uses evaluation results to release an
-approved version. Observe and Operate investigates that version and records
-a proposed test. Advanced picks up those notes: you use Foundry Insights
-evidence to confirm the pattern, turn your trace into a regression case,
-exercise the release gate, and verify recovery.
+**Continuous improvement, one help desk agent.** Evaluate finds the missing
+password article source and misrouted VPN ticket. Ship uses those findings
+to retest and approve its own corrected candidate. Observe and Operate
+investigates a different problem on that release: Outlook status is not
+supported. In Advanced, you turn the Outlook finding into a regression test,
+block a false status claim, and verify recovery.
+
+**What passes forward:** `decision.md` gives Ship the findings, not approval.
+Ship's `release-manifest.json` identifies the version Observe checks.
+Observe's `response-notes.md` proposes a case, and Advanced decides whether
+to add it to the pipeline dataset.
 
 | Order | Open this lab | What you will work on |
 | --- | --- | --- |

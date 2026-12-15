@@ -1,0 +1,66 @@
+--- a/.azuredevops/pipelines/ship-ALIAS.yml
++++ b/.azuredevops/pipelines/ship-ALIAS.yml
+@@ -70,19 +70,61 @@
+               scriptType: bash
+               scriptLocation: inlineScript
+               inlineScript: |
+-                set -euo pipefail
++                set +e
+                 export AGENTOPS_AGENT
+                 AGENTOPS_AGENT=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                 agentops eval run --config "$(AGENTOPS_CONFIG)"
++                code=$?
++                echo "##vso[task.setvariable variable=AGENTOPS_EVAL_EXIT_CODE]$code"
++                exit 0
+             env:
+               AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: $(AZURE_AI_FOUNDRY_PROJECT_ENDPOINT)
+               AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+               AZURE_OPENAI_DEPLOYMENT: $(AZURE_OPENAI_DEPLOYMENT)
+               AZURE_OPENAI_MODEL_NAME: $(AZURE_OPENAI_MODEL_NAME)
+               APPLICATIONINSIGHTS_CONNECTION_STRING: $(APPLICATIONINSIGHTS_CONNECTION_STRING)
++          - task: AzureCLI@2
++            displayName: Run release controls
++            continueOnError: true
++            inputs:
++              azureSubscription: $(AZURE_SERVICE_CONNECTION)
++              scriptType: bash
++              scriptLocation: inlineScript
++              inlineScript: |
++                set -euo pipefail
++                curl -fsSL https://aka.ms/install-azd.sh | bash
++                azd extension install azure.ai.agents --version "1.0.0-beta.23"
++                azd config set auth.useAzCliAuth "true"
++                bash scripts/configure-azd.sh
++                candidate_version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
++                bash scripts/run-release-controls.sh helpdesk-ALIAS "$candidate_version"
++          - bash: |
++              TEST_AGENT_VERSION="$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")" \
++              python scripts/evidence-manifest.py \
++                --dataset turns.jsonl \
++                --config agentops.yaml \
++                --results .agentops/results/latest/results.json \
++                --cloud-run .agentops/results/latest/cloud_evaluation.json \
++                --smoke-log evidence/smoke-outlook-status.log \
++                --output evidence/incident-evidence.json
++              mkdir -p "$(Pipeline.Workspace)/advanced-evidence"
++              cp -R .agentops/results/latest "$(Pipeline.Workspace)/advanced-evidence/results" 2>/dev/null || true
++              cp -R evidence "$(Pipeline.Workspace)/advanced-evidence/evidence"
++              cp runbooks/outlook-status-incident.md "$(Pipeline.Workspace)/advanced-evidence/"
++            displayName: Assemble incident evidence
++            condition: always()
++            env:
++              TEST_AGENT: helpdesk-ALIAS
++              PIPELINE_RUN_URL: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)
++              SOURCE_COMMIT: $(Build.SourceVersion)
++          - bash: |
++              test "$(AGENTOPS_EVAL_EXIT_CODE)" = "0"
++              test "$(cat evidence/release-controls.status)" = "pass"
++            displayName: Enforce release decision
++            condition: always()
+           - task: PublishPipelineArtifact@1
+             condition: always()
+             inputs:
+-              targetPath: .agentops/results/latest
++              targetPath: $(Pipeline.Workspace)/advanced-evidence
+               artifact: agentops-dev-results
+               publishLocation: pipeline

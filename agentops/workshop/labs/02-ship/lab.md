@@ -6,11 +6,8 @@
 
 ## Lab definition
 
-**Objective:** build a controlled release pipeline for the help desk agent.
-Keep production pinned to its current version, deploy and evaluate an exact
-candidate version under the same agent identity, require approval, switch the
-production endpoint selector to the approved version at 100 percent, invoke it,
-and retain the previous selector for rollback.
+**Objective:** reject a flawed help desk agent, then evaluate and release a
+corrected version without changing the production route before approval.
 
 **Time:** allow 90 minutes with GitHub Actions or 120 minutes with Azure
 Pipelines. Each cloud deployment and evaluation can take 10 to 20 minutes.
@@ -25,11 +22,6 @@ the approval record, the exact-version smoke-test log, and
 **Prerequisite:** complete [participant pre-work](../../pre-work/README.md#ship).
 Keep the invitation's class repository URL and pipeline tool available. Your
 alias is the part of your sign-in account before `@`.
-
-Choose the pipeline tool named in your invitation:
-
-- [GitHub Actions](github-actions/README.md)
-- [Azure Pipelines](azure-pipelines/README.md)
 
 **On this page**
 
@@ -46,34 +38,25 @@ Choose the pipeline tool named in your invitation:
 ### Action 1: Identify what the pipeline can prove
 
 - **Purpose:** Identify the native single-agent version-promotion contract.
-- **Navigation:** Read the five contract statements below before editing a file.
+- **Navigation:** Read the release contract below before opening the pipeline.
 - **Result:** You can explain how one agent keeps production on the stable version while an exact candidate is tested.
 - **If it fails:** Ask the instructor to compare the endpoint selector and service in `azure.yaml`. Do not continue with a second agent identity.
 - **Save:** Keep the contract with your release evidence.
 - **Time:** 4 minutes.
 
-Read this contract before you edit the pipeline:
+- `helpdesk-ALIAS` is your only agent identity. The pipeline saves the
+  previous selector and keeps 100 percent of production traffic on its stable
+  version while it deploys and evaluates the candidate.
+- After approval, the smoke test invokes the exact candidate. Only a passing
+  test lets the pipeline update the production selector. Then a request
+  with no version pin tests the route users actually reach.
+- `release-manifest.json` ties the released version to the evaluation, Git
+  commit and previous selector for recovery.
 
-- `helpdesk-ALIAS` is the only agent identity for the participant.
-- Before candidate deployment, its endpoint selector routes 100 percent to one
-  stable production version. The pipeline saves that selector.
-- Candidate deployment creates a new version without changing the saved stable
-  production route.
-- Evaluation and smoke controls invoke the exact candidate with `--version`.
-- After approval, `azd ai agent endpoint update` changes the selector to one
-  rule that routes 100 percent to the approved candidate. This workshop does
-  not use percentage canaries or split traffic.
-- `release-manifest.json` records the identity, evaluated and released version,
-  previous selector, Git commit, source-and-configuration SHA-256 fingerprint,
-  pipeline URL, and pinned extension version.
-
-The pipeline sign-in identity performs deployments. The hosted agent has a
-separate runtime identity. Give deployment roles to the pipeline identity.
-Give access to downstream Azure services to the runtime identity only when the
-agent needs that access.
-
-**Expected result:** you can explain why the manifest contains one agent and
-one evaluated version, plus the previous selector used for rollback.
+Use the two findings from Evaluate: missing password article source and
+misrouted VPN ticket. If attending Ship on its own, use those as the expected
+defects. Your branch creates and evaluates a new candidate, not the
+instructor's Evaluate version.
 
 ## 2. Clone the class repository
 
@@ -86,144 +69,82 @@ one evaluated version, plus the previous selector used for rollback.
 - **Save:** Keep `$HOME\agentops-ship` and the branch name.
 - **Time:** 6 minutes.
 
-1. Open `agentops\workshop\labs\02-ship` in File Explorer.
-2. Type `powershell` in the address bar and press Enter.
-3. Run the block.
-
-**What this block does:** clones the class repository, creates your branch, and
-replaces `ALIAS` in the two configuration files. It changes local files only.
+Run **one** command for the pipeline tool in your invitation. It clones the
+class repository, opens your branch and installs its pipeline template. It
+does not deploy.
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$env:Path = (Resolve-Path '..\01-evaluate\.venv\Scripts').Path + ';' + $env:Path
-$ClassRepo = (Read-Host 'Class repository URL').Trim()
-$Alias = ((Read-Host 'Your alias').Trim().ToLower() -replace '[^a-z0-9]+', '-').Trim('-')
-if (-not $Alias) { throw 'Enter the part of your sign-in account before @.' }
-$Clone = Join-Path $HOME 'agentops-ship'
-if (-not (Test-Path $Clone)) { git clone $ClassRepo $Clone }
-if ($LASTEXITCODE -ne 0) { throw 'Clone failed. Read the error, then ask the instructor to check your repository access.' }
-Set-Location $Clone
-$ExpectedRemote = ($ClassRepo.TrimEnd('/') -replace '\.git$','')
-$ActualRemote = [string](git remote get-url origin)
-$ActualRemote = ($ActualRemote.Trim().TrimEnd('/') -replace '\.git$','')
-if ($LASTEXITCODE -ne 0 -or $ActualRemote -ne $ExpectedRemote) {
-  throw "Existing clone origin '$ActualRemote' does not match '$ExpectedRemote'. Move or remove $Clone, then clone again."
-}
-$Branch = "ship/$Alias"
-if ((git branch --list $Branch) -or (git branch -r --list "origin/$Branch")) { git switch $Branch }
-else { git switch -c $Branch }
-if ($LASTEXITCODE -ne 0) { throw 'Branch creation failed. Read the Git error before you retry.' }
-'azure.yaml','agentops.yaml' | ForEach-Object {
-  (Get-Content $_) -replace 'ALIAS', $Alias | Set-Content $_
-}
-Select-String -Path azure.yaml -Pattern 'name: helpdesk'
+. .\scripts\Initialize-Ship.ps1 GitHubActions
 ```
 
-Keep the window open.
+For Azure Pipelines, use this command instead.
 
-**Expected result:** the output names only `helpdesk-<your alias>`.
+```powershell
+. .\scripts\Initialize-Ship.ps1 AzurePipelines
+```
+
+Keep the window open. The output shows `helpdesk-<your alias>` and the YAML
+file to inspect next.
 
 ## 3. Build the four-stage pipeline
 
 ### Action 3: Create and inspect the release pipeline
 
 - **Purpose:** Make every release control visible before the first cloud run.
-- **Navigation:** Run the generator for the pipeline tool in your invitation, then follow that tool's linked instructions page.
+- **Navigation:** Open the YAML printed in Action 2. Use the
+  [GitHub Actions](github-actions/README.md) or
+  [Azure Pipelines](azure-pipelines/README.md) guide for the portal steps.
 - **Result:** The file contains the four named stages, the pinned extension, the exact-version smoke test and the release manifest.
-- **If it fails:** Stop if any stage or retained artifact is missing. Compare the file with the complete example on the pipeline-tool page.
-- **Save:** Keep the generated pipeline file on your branch.
+- **If it fails:** Stop if an alias, stage or artifact is missing. Compare the
+  file against the linked template.
+- **Save:** Keep the YAML on your branch.
 - **Time:** 15 minutes.
 
-1. Generate the starting file for your selected pipeline tool.
-
-**What this block does:** writes a generic pipeline file in your clone. It does
-not deploy to Azure.
-
-```powershell
-# GitHub Actions
-agentops workflow generate --kinds dev --deploy-mode azd
-```
-
-**What this block does:** writes the Azure Pipelines variant of the same generic
-pipeline. It does not deploy to Azure.
-
-```powershell
-# Azure Pipelines
-agentops workflow generate --kinds dev --deploy-mode azd --platform azure-devops
-```
-
-2. Open the instructions for [GitHub Actions](github-actions/README.md) or
-   [Azure Pipelines](azure-pipelines/README.md).
-3. Replace the generated file as instructed.
-4. Find these four stages in the finished file:
-
-   1. **Deploy candidate**
-   2. **Evaluate candidate**
-   3. **Approve and promote**
-   4. **Verify and record release**
-
-5. Find the exact extension pin `1.0.0-beta.23`.
-6. Find the candidate smoke test after approval but before promotion, and the
-   production-route smoke test after promotion.
-7. Find the call to `write-release-manifest.sh`.
-
-**Expected result:** both pipeline-tool variants implement the same four stages
-and produce the same two retained artifacts.
+Find **Deploy candidate**, **Evaluate candidate**, **Approve and promote**,
+and **Verify and record release**. Locate the two smoke tests on either
+side of promotion and the manifest step after the second test.
 
 ## 4. Run and reject the candidate
 
 ### Action 4: Prove that the first candidate must not ship
 
 - **Purpose:** Use evaluation and trace evidence to stop a known VPN regression.
-- **Navigation:** Push the branch, open the current pipeline run, and follow steps 2 through 11 below.
+- **Navigation:** Push your branch, then open the run for this commit.
 - **Result:** The evaluation identifies `Software Support`, you reject the approval, and no release is created.
 - **If it fails:** Stop at the first failed task. Do not approve a run that lacks its report, exact candidate version or trace.
 - **Save:** Download and extract `agentops-dev-results` from the run summary.
   Retain the rejected run URL.
 - **Time:** 15 minutes active, plus 10 to 20 minutes cloud wait.
 
-1. Commit and push your pipeline.
-
-**What this block does:** saves your pipeline on your branch. A GitHub push
-starts the workflow. Azure Pipelines starts after you create it from its
-instructions page.
+Stage and commit only the workshop configuration. Push after the commit succeeds.
 
 ```powershell
-git add -A
+git add azure.yaml agentops.yaml $Pipeline
 git commit -m "Add Ship pipeline for $Alias"
+```
+
+This publishes the branch. GitHub Actions starts on push. For Azure Pipelines,
+bind the YAML and select **Run** once using its guide.
+
+```powershell
 git push -u origin "ship/$Alias"
 ```
 
-2. Open the run.
-3. Open **1. Deploy candidate** and record the stable and candidate versions.
-4. Open **2. Evaluate candidate**.
-5. Download and extract `agentops-dev-results`:
-   - **GitHub Actions:** on the run summary, scroll to **Artifacts** and select
-     **agentops-dev-results**. Open the downloaded ZIP from **Downloads** and
-     select **Extract all**.
-   - **Azure Pipelines:** on the run **Summary**, open **Related > Published**,
-     select **agentops-dev-results**, select **Download artifacts**, and extract
-     the downloaded ZIP.
-6. Open `report.md`.
-7. Open `cloud_evaluation.json`, copy `report_url`, and open that URL.
-8. Open the `vpn-ticket` trace.
-9. Select `execute_tool create_ticket`.
-10. Read the returned `queue`.
-11. Reject **3. Approve and promote** with the reason `VPN ticket routed to
-    Software Support`.
-
-If the evaluation stage fails before it publishes evidence, stop. Open the first
-failed task, fix that error, and push again. Do not approve a run that lacks the
-report and trace.
-
-**Expected result:** the run ends without a release. Stage 4 does not run.
+1. Record the stable and candidate versions from **Deploy candidate**.
+2. Download `agentops-dev-results` using your pipeline guide. From
+   `cloud_evaluation.json`, open `report_url` and find the exact `vpn-ticket`
+   trace. Read `queue` on the `execute_tool create_ticket` span.
+3. If it says `Software Support`, reject **Approve and promote** and record
+   that reason. If evaluation already failed, leave the run blocked and
+   retain its evidence. In either case, **Verify and record release** must
+   not start.
 
 ## 5. Fix and approve the release
 
 ### Action 5: Release the corrected source revision
 
 - **Purpose:** Show that approval follows fresh evidence for the corrected commit.
-- **Navigation:** Run the source-change block, open the new pipeline run, and follow steps 2 through 10 below.
+- **Navigation:** Wait for the first run to finish, then correct the source.
 - **Result:** Evaluation passes, approval is recorded, the exact candidate
   smoke test passes before promotion, and an unpinned request through the
   production route returns the expected tool evidence.
@@ -231,39 +152,26 @@ report and trace.
 - **Save:** Keep the released run URL, evaluation artifact and smoke-test log.
 - **Time:** 15 minutes active, plus 10 to 20 minutes cloud wait.
 
-1. Change both service definitions to the baseline behavior.
-
-**What this block does:** changes the reviewed source configuration, commits it,
-and starts a new run.
+In `azure.yaml`, change `HELPDESK_VARIANT: candidate` to `HELPDESK_VARIANT: baseline`.
+This restores both the password article source and VPN routing. Review the
+change and commit only that file.
 
 ```powershell
-(Get-Content azure.yaml) -replace 'HELPDESK_VARIANT: candidate', 'HELPDESK_VARIANT: baseline' | Set-Content azure.yaml
-git commit -am "Release the fixed VPN routing"
-git push
+git diff -- azure.yaml
+git add azure.yaml
+git commit -m "Restore the reviewed help desk behavior"
 ```
 
-2. Open the new run.
-3. Read the new evaluation report.
-4. Open the `vpn-ticket` trace.
-5. Read `queue: Network Support`.
-6. Approve **3. Approve and promote**.
-7. Open **4. Verify and record release**.
-8. Read `Smoke test passed` from both the candidate test and production-route test.
-9. Read the released identity and version.
-10. Read `SIM-VPN-001`, `Network Support`, and `Smoke test passed`.
+After the commit succeeds, run `git push`. Open the new run, not the rejected one.
 
-Approval starts the release stage. The candidate test invokes the evaluated
-version while production still uses its previous selector. If the test fails,
-the release stage stops before promotion. Otherwise, the stage switches the
-production endpoint selector to the evaluated candidate at 100 percent.
-The final test checks the selector and invokes the production route without
-pinning a version. Both tests read the structured `create_ticket` result,
-matched to its call ID. The agent's written reply does not count as tool
-evidence. If the completed Responses stream does not expose that result, or
-if the queue or ticket reference is wrong, the test fails. The release manifest
-is published only after the production-route test passes.
-
-**Expected result:** all four stages pass.
+1. Read the exact candidate's evaluation report. Check the critical cases and
+   confirm `source: KB-PASSWORD-v1` in the `password-basic` trace and
+   `queue: Network Support` in the `vpn-ticket` trace.
+2. Approve only when the corrected commit and evidence match.
+3. In the promote and verify logs, look for `Smoke test passed`. Both tests
+   require the structured `create_ticket` result for `SIM-VPN-001` in
+   `Network Support`. Answer text alone is not proof. A failed verification
+   stops the manifest from being published.
 
 ## 6. Retain the release evidence
 
@@ -279,32 +187,13 @@ is published only after the production-route test passes.
 - **Save:** Keep the manifest with both run URLs.
 - **Time:** 6 minutes.
 
-1. Download and extract `ship-release-manifest`:
-   - **GitHub Actions:** open **Actions**, select **Ship** plus your alias, open
-     the successful run, scroll to **Artifacts**, and select
-     **ship-release-manifest**. Open the downloaded ZIP from **Downloads** and
-     select **Extract all**.
-   - **Azure Pipelines:** open **Pipelines**, select `ship-<your alias>`, open
-     the successful run, and stay on **Summary**. Open
-     **Related > Published**, select **ship-release-manifest**, select
-     **Download artifacts**, and extract the downloaded ZIP.
-2. Open the extracted folder and open `release-manifest.json`.
-3. Match `evaluated.version` to stage 1.
-4. Match `released.version` to the same candidate and the smoke-test log.
-5. Match `promotion.previous_selector` to the selector saved before deployment.
-6. Match `provenance.git_commit` to this command.
-
-**What this block does:** prints the commit represented by your branch. Local only.
-
-```powershell
-git rev-parse HEAD
-```
-
-7. Keep links to the rejected and released runs with the manifest.
-
-**Expected result:** another person can identify what was evaluated, what was
-released, which commit produced both deployments, who approved the release, and
-which exact released version passed the tool smoke test.
+1. Download `ship-release-manifest` using your pipeline guide. Open
+   `release-manifest.json`.
+2. Match `evaluated.version` and `released.version` to the candidate from
+   stage 1 and the smoke log. Match `promotion.previous_selector` to the
+   saved selector and `provenance.git_commit` to the successful run's commit.
+3. Keep the rejected and released run URLs with the manifest. In Observe
+   you will use `released.service` and `released.version`.
 
 ## 7. Recover from a bad release
 
@@ -317,34 +206,13 @@ which exact released version passed the tool smoke test.
 - **Save:** Keep the failed and recovered manifests, runs and commits.
 - **Time:** 10 minutes active, plus one complete pipeline run.
 
-Use this procedure if stage 4 fails or a later observation finds a release
-problem:
+If verification fails, stop approval and retain the failed run. Ask the
+instructor or environment owner to restrict the endpoint and restore the
+previous selector if immediate rollback is authorized.
 
-1. Stop new approvals for the affected branch.
-2. Restrict or disable the released endpoint if the instructor's class access
-   permits it. Otherwise ask the instructor to do so.
-3. Keep the failed run, logs, evaluation artifact, and manifest.
-4. Restore the retained previous selector first when immediate rollback is
-   authorized. This route change creates no new version.
-5. Revert the bad commit.
-
-**What this block does:** creates a new commit that reverses the last change.
-Review the resulting diff before you push.
-
-```powershell
-git revert HEAD
-git show --stat
-git push
-```
-
-6. Run all four stages.
-7. Review the new evaluation evidence.
-8. Approve only after the gate passes.
-9. Download the new release manifest.
-10. Restore endpoint access after stage 4 passes.
-
-Do not rerun only the release stage. A release-only rerun breaks the current
-evaluation, approval, exact-version smoke test, and manifest chain.
+Use `git revert <bad-commit>` and review the new commit before pushing.
+Repeat the full pipeline. Restore endpoint access only after verification
+passes and you have the new manifest. Do not rerun only the release stage.
 
 The released agent and its retained evidence are the starting point for
 [Observe and Operate](../03-observe-operate/lab.md).

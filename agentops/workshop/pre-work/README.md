@@ -27,9 +27,8 @@ for your session; Advanced is optional.
 
 ## Optimizer practice (optional)
 
-**PARTICIPANT:** Use Windows PowerShell or PowerShell 7. From
-[Get the lab files](#get-the-lab-files), follow only the repository download
-steps. In the repository, open `agentops/workshop/labs/04-advanced/optimizer`
+**PARTICIPANT:** From [Get the lab files](#get-the-lab-files), follow only the
+repository download steps. Open `agentops/workshop/labs/04-advanced/optimizer`
 and look for `lab.md`, `tuning.csv`, and `holdout.csv`. If your download does not
 include them, use the workshop revision named in your invitation or ask the
 instructor for it.
@@ -49,9 +48,10 @@ Start [Decide whether to promote an Optimizer candidate](../labs/04-advanced/opt
 2. Open the invitation's **Foundry project** link and sign in with the account it names.
    Follow **Network access** if a VPN connection is required.
 
-Every hands-on module starts from the course repository and the AgentOps
-Accelerator CLI, prepared once below. Then each module adds a few values from
-the invitation:
+Every hands-on module starts from the course repository. Prepare the local
+AgentOps Accelerator CLI for Evaluate, Observe and Operate, or Advanced.
+Ship installs the CLI inside its pipeline. Each module adds a few values
+from the invitation:
 
 | Continue with | What you need from the invitation | What you will do |
 | --- | --- | --- |
@@ -155,9 +155,8 @@ with another account.
 
 ### Install the AgentOps Accelerator CLI
 
-**What this gives you:** the `agentops` command evaluates agents, generates
-release pipelines and checks an agent's health. Every lab uses the copy you
-install here.
+**What this gives you:** Evaluate, Observe and the optional Advanced holdout
+use this local CLI. Ship installs its own copy in the pipeline.
 
 In File Explorer, open `agentops\workshop\labs\01-evaluate` inside the repository.
 Type `powershell` in its address bar and press Enter.

@@ -86,9 +86,9 @@ Complete one, not both.
 | Evaluation assignment and evidence | Evaluate | [Receive the prepared workspace](workshop/pre-work/README.md#2-participant-initialize-the-supported-evaluation-workspace), [technical setup](workshop/pre-work/technical-setup.md#instructoradmin-prepare-the-evaluation-workspace), [closing discussion](workshop/labs/01-evaluate/lab.md#6-record-the-decision), [required instructor evidence](workshop/labs/01-evaluate/assets/evidence/README.md) |
 | Workshop deck | Ship | [`agentops-ship-workshop.pptx`](workshop/decks/ship/agentops-ship-workshop.pptx) |
 | Workshop lab | Ship | [`lab.md`](workshop/labs/02-ship/lab.md) |
-| Ship pipeline tools | Choose one alternative | [GitHub Actions](workshop/labs/02-ship/github-actions/README.md), [Azure Pipelines](workshop/labs/02-ship/azure-pipelines/README.md) |
+| Ship pipeline tools | Choose one alternative | GitHub Actions: [guide](workshop/labs/02-ship/github-actions/README.md), [template](workshop/labs/02-ship/github-actions/ship.yml). Azure Pipelines: [guide](workshop/labs/02-ship/azure-pipelines/README.md), [template](workshop/labs/02-ship/azure-pipelines/ship.yml) |
 | Workshop deck | Observe and Operate | [`agentops-observe-operate-workshop.pptx`](workshop/decks/observe-operate/agentops-observe-operate-workshop.pptx) |
-| Workshop lab | Observe and Operate | [`lab.md`](workshop/labs/03-observe-operate/lab.md) |
+| Workshop lab | Observe and Operate | [`lab.md`](workshop/labs/03-observe-operate/lab.md), [ready-to-run queries](workshop/labs/03-observe-operate/queries/) |
 | Optional advanced lab | Cross-module | [Advanced](workshop/labs/04-advanced/lab.md), [Decide whether to promote an Optimizer candidate](workshop/labs/04-advanced/optimizer/lab.md) |
 | Workshop illustrations | Guide openings and key steps | [Banner artwork, editable sources and generator](workshop/assets/banners/README.md) |
 | Implementation guidance | Evaluate | [`implementation-guidance/evaluate.md`](implementation-guidance/evaluate.md) |
@@ -114,8 +114,8 @@ before teaching.
 Ship has equivalent instructions for GitHub Actions and Azure Pipelines.
 Evaluate uses Foundry evaluation and evaluators, with the Accelerator CLI
 submitting runs against an already deployed help desk agent; learners do not
-use azd in Evaluate. In Ship, participants generate a pipeline with the
-Accelerator CLI that deploys with azd, evaluates, waits for approval and runs a
+use azd in Evaluate. In Ship, participants use a prepared pipeline template
+that deploys with azd, evaluates with the CLI, waits for approval and runs a
 smoke test. Creating Azure resources stays outside workshop time.
 In Observe and Operate, participants investigate an exact response and trace,
 run a version-scoped query, fire an alert and retain an operational decision.

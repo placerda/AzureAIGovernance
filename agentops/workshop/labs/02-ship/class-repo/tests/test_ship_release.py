@@ -291,16 +291,18 @@ fi
                 self.assertFalse((self.work / "previous-selector.json").exists())
 
     def test_azure_pipeline_batches_pushes_across_approval_and_verification(self):
-        guide = (ROOT.parent / "azure-pipelines" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("trigger:\n  batch: true\n  branches:", guide)
-        self.assertIn("wait for approval and the verification stage.", guide)
-        self.assertIn("use **Run** only to create the first run", guide)
+        azure = ROOT.parent / "azure-pipelines"
+        guide = (azure / "README.md").read_text(encoding="utf-8")
+        template = (azure / "ship.yml").read_text(encoding="utf-8")
+        self.assertIn("trigger:\n  batch: true\n  branches:", template)
+        self.assertIn("wait for approval and the verification stage.", " ".join(guide.split()))
+        self.assertIn("Use **Run** only to create the first run", guide)
 
     def test_pipeline_guides_keep_single_agent_promotion_contract_aligned(self):
         lab = ROOT.parent / "lab.md"
-        guides = [
-            ROOT.parent / "github-actions" / "README.md",
-            ROOT.parent / "azure-pipelines" / "README.md",
+        templates = [
+            ROOT.parent / "github-actions" / "ship.yml",
+            ROOT.parent / "azure-pipelines" / "ship.yml",
         ]
         stages = (
             "Deploy candidate",
@@ -308,25 +310,21 @@ fi
             "Approve and promote",
             "Verify and record release",
         )
-        for path in [lab, *guides]:
+        for path in [lab, *templates]:
             text = path.read_text(encoding="utf-8")
             for stage in stages:
                 self.assertIn(stage, text, f"{stage} missing from {path}")
-            self.assertIn("100 percent", text)
         lab_text = lab.read_text(encoding="utf-8")
+        self.assertIn("100 percent", lab_text)
         self.assertIn("only agent identity", lab_text)
         self.assertIn("previous selector", lab_text)
         self.assertNotIn("helpdesk-ALIAS-test", lab_text)
-        for path in guides:
+        for path in templates:
             text = path.read_text(encoding="utf-8")
             self.assertIn("1.0.0-beta.23", text)
             self.assertIn("write-release-manifest.sh", text)
             self.assertIn("smoke-test.sh", text)
             self.assertIn("promote-version.sh", text)
-            self.assertLess(
-                text.index("Smoke-test the exact candidate before promotion"),
-                text.index("Promote the approved candidate"),
-            )
             self.assertLess(
                 text.index("Smoke-test the exact candidate before promotion"),
                 text.index("Promote the approved candidate"),
@@ -340,16 +338,17 @@ fi
             self.assertIn("--production-route", text)
 
     def test_self_service_clone_and_github_oidc_environment_are_guarded(self):
-        lab = (ROOT.parent / "lab.md").read_text(encoding="utf-8")
+        setup = (ROOT.parent / "scripts" / "Initialize-Ship.ps1").read_text(encoding="utf-8")
         github = (ROOT.parent / "github-actions" / "README.md").read_text(encoding="utf-8")
+        template = (ROOT.parent / "github-actions" / "ship.yml").read_text(encoding="utf-8")
         azure = (ROOT.parent / "azure-pipelines" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("git remote get-url origin", lab)
-        verify = github[github.index("  verify:"):]
+        self.assertIn("git remote get-url origin", setup)
+        verify = template[template.index("  verify:"):]
         self.assertIn("environment: dev", verify)
         self.assertIn("actions/download-artifact", verify)
         self.assertIn("scroll to **Artifacts**", github)
         self.assertIn("**Related > Published**", azure)
-        self.assertIn("select **Extract all**", lab)
+        self.assertIn("select **Extract all**", github)
 
 
 if __name__ == "__main__":

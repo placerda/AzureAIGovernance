@@ -1,0 +1,9 @@
+let SelectedTraceId = "<paste Trace ID>";
+genAIContent
+| where timestamp > ago(4h)
+| where operation_Id == SelectedTraceId
+| where isnotempty(toolCallArguments) or isnotempty(toolCallResult)
+| project timestamp, operation_Id, id, operation_ParentId,
+          agentName, agentId, serviceName, cloud_RoleInstance,
+          toolCallArguments, toolCallResult, customDimensions
+| order by timestamp asc

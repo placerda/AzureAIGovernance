@@ -17,10 +17,8 @@ actions, then record a release decision.
 **What you will keep:** The exact targets, dataset, configuration, baseline and
 candidate results, tool-action evidence, and `decision.md`.
 
-**Prerequisite:** Complete [participant pre-work](../../pre-work/README.md) and
-have the invitation's **Evaluate settings** open. The instructor completes
-[environment setup](../../pre-work/foundry-environment.md) and
-[agent deployment](../shared/helpdesk-agent/README.md) before the lab.
+**Prerequisite:** Complete [participant pre-work](../../pre-work/README.md#evaluate)
+and open the invitation's **Evaluate settings**.
 
 **On this page**
 
@@ -42,18 +40,9 @@ articles and simulated tickets. The candidate contains two deliberate defects.
 | Baseline | `source: KB-PASSWORD-v1` | `category: vpn`, `queue: Network Support` |
 | Candidate | `source` is absent | `category: vpn`, `queue: Software Support` |
 
-A helpful answer does not prove that the correct action occurred. Review the
-answer-quality scores and the executed tool records.
-
-| Need | Native Microsoft Foundry product path | Supporting CLI path |
-| --- | --- | --- |
-| Run and retain an evaluation | The project's **Evaluation** page and built-in evaluators | `agentops eval run` submits the same hosted-agent evaluation and downloads its results |
-| Compare cases and scores | Evaluation result details and row-level evaluator reasons | `report.md` and `results.json` |
-| Inspect executed actions | The project's **Tracing** page and `execute_tool` spans | The CLI preserves run identifiers; it does not replace trace inspection |
-| Decide whether to ship | Team release policy and retained Foundry evidence | The lab's `decision.md` records the decision |
-
-The CLI is a reference implementation alongside native Foundry capabilities.
-It is not the Microsoft Foundry product contract and does not approve releases.
+Use **Foundry Evaluation** for the scores and **Tracing** for what the agent
+actually did. The CLI submits the runs and downloads evidence. You decide
+whether to ship and record why in `decision.md`.
 
 ### Time plan
 
@@ -82,49 +71,17 @@ Do not submit another run to recover workshop time.
 ### Action 2: Create or reopen the workspace
 
 - **Purpose:** Save the assigned project, candidate and scoring model in one local workspace.
-- **Navigation:** Paste the four values from the invitation when prompted, then run this block once.
+- **Navigation:** Run the command, then enter the four invitation values.
 
-**What this block does:** creates the local workspace, checks installed packages,
-and displays the effective settings. It does not call Azure.
+This prepares the local workspace and validates both version URLs. It does not
+call Azure.
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$EvaluateRoot = (Get-Location).Path
-$LocalRoot = Join-Path $EvaluateRoot '.local'
-$Workspace = Join-Path $LocalRoot 'workspace'
-$env:Path = (Join-Path $EvaluateRoot '.venv\Scripts') + ';' + $env:Path
-$ProjectEndpoint = (Read-Host 'Project endpoint').Trim()
-$BaselineAgent = (Read-Host 'Baseline agent').Trim()
-$CandidateAgent = (Read-Host 'Candidate agent').Trim()
-$ScoringModel = (Read-Host 'Scoring-model deployment').Trim()
-'AGENTOPS_AGENT','AZURE_AI_FOUNDRY_PROJECT_ENDPOINT','AZURE_OPENAI_DEPLOYMENT','AZURE_AI_MODEL_DEPLOYMENT_NAME' |
-    ForEach-Object { Remove-Item "Env:$_" -ErrorAction SilentlyContinue }
-python -m pip check
-if ($LASTEXITCODE -ne 0) { throw 'Evaluation dependencies conflict. Stop and ask the instructor to repair the prepared environment.' }
-agentops --version
-if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI is unavailable. Stop and ask the instructor.' }
-if (-not (Test-Path $Workspace)) {
-    New-Item -ItemType Directory -Force $Workspace | Out-Null
-    Copy-Item (Join-Path $EvaluateRoot 'assets\turns.jsonl') $Workspace
-    agentops init --dir $Workspace --no-prompt `
-      --project-endpoint $ProjectEndpoint --agent $CandidateAgent --dataset turns.jsonl
-    if ($LASTEXITCODE -ne 0) { throw 'Workspace creation failed. Check the invitation values, then ask the instructor.' }
-    (Get-Content (Join-Path $EvaluateRoot 'assets\agentops.yaml')) -replace '^agent: .*', "agent: $CandidateAgent" |
-        Set-Content (Join-Path $Workspace 'agentops.yaml')
-    New-Item -ItemType Directory -Force (Join-Path $Workspace '.agentops') | Out-Null
-    Set-Content (Join-Path $Workspace '.agentops\.env') @(
-        "AZURE_AI_FOUNDRY_PROJECT_ENDPOINT=$ProjectEndpoint",
-        "AZURE_OPENAI_DEPLOYMENT=$ScoringModel"
-    )
-}
-Set-Location $Workspace
-agentops init show
-if ($LASTEXITCODE -ne 0) { throw 'Cannot read the workspace settings. Ask the instructor.' }
-Select-String -Path '.agentops\.env' -Pattern '^AZURE_OPENAI_DEPLOYMENT='
+. .\scripts\Initialize-Evaluate.ps1
 ```
 
-- **Result:** `pip check` reports no broken requirements, the CLI prints version
-  `0.15.0`, and `init show` displays the assigned project and candidate.
+- **Result:** The package check passes and the workspace shows the assigned
+  project, candidate and scoring model.
 - **If it fails:** Stop. Keep the error visible and ask the instructor to repair
   the prepared environment. Do not install or downgrade packages during the lab.
 - **Save:** Keep `.local\workspace`; it contains `turns.jsonl`,
@@ -136,42 +93,10 @@ Select-String -Path '.agentops\.env' -Pattern '^AZURE_OPENAI_DEPLOYMENT='
 
 ## 2. Validate both exact targets
 
-### Action 3: Validate and save the target URLs
+### Action 3: Read the target check
 
 - **Purpose:** Prove that the baseline and candidate are distinct version URLs in the assigned project before spending time on evaluations.
-- **Navigation:** Run this block in the same PowerShell window.
-
-**What this block does:** validates both version URLs, checks their shared
-project endpoint, saves them, and performs local configuration analysis.
-
-```powershell
-$VersionPattern = '^(?<project>https://[^/]+/api/projects/[^/]+)/agents/(?<agent>[^/]+)/versions/(?<version>[^/]+)$'
-$baselineMatch = [regex]::Match($BaselineAgent, $VersionPattern)
-$candidateMatch = [regex]::Match($CandidateAgent, $VersionPattern)
-if (-not $baselineMatch.Success) { throw 'Baseline agent is not an exact /agents/NAME/versions/NUMBER URL.' }
-if (-not $candidateMatch.Success) { throw 'Candidate agent is not an exact /agents/NAME/versions/NUMBER URL.' }
-if ($baselineMatch.Groups['project'].Value -ne $ProjectEndpoint) { throw 'Baseline agent is outside the assigned project.' }
-if ($candidateMatch.Groups['project'].Value -ne $ProjectEndpoint) { throw 'Candidate agent is outside the assigned project.' }
-if ($baselineMatch.Groups['agent'].Value -ne $candidateMatch.Groups['agent'].Value) { throw 'Baseline and candidate must be versions of the same agent.' }
-if ($BaselineAgent -eq $CandidateAgent) { throw 'Baseline and candidate must be different version URLs.' }
-$ConfiguredCandidate = ((Select-String -Path 'agentops.yaml' -Pattern '^agent: ').Line -replace '^agent: ', '').Trim()
-$SavedProject = ((Select-String -Path '.agentops\.env' -Pattern '^AZURE_AI_FOUNDRY_PROJECT_ENDPOINT=').Line -split '=', 2)[1].Trim()
-$SavedScoringModel = ((Select-String -Path '.agentops\.env' -Pattern '^AZURE_OPENAI_DEPLOYMENT=').Line -split '=', 2)[1].Trim()
-if ($ConfiguredCandidate -ne $CandidateAgent) { throw 'Workspace candidate differs from the invitation. Delete the workspace and recreate it.' }
-if ($SavedProject -ne $ProjectEndpoint) { throw 'Workspace project differs from the invitation. Delete the workspace and recreate it.' }
-if ($SavedScoringModel -ne $ScoringModel) { throw 'Workspace scoring model differs from the invitation. Delete the workspace and recreate it.' }
-$TargetRecord = Join-Path $Workspace 'targets.txt'
-Set-Content $TargetRecord @(
-    "project=$ProjectEndpoint",
-    "baseline=$BaselineAgent",
-    "candidate=$CandidateAgent",
-    "scoring_model=$ScoringModel"
-)
-agentops eval analyze --dir . --format json
-if ($LASTEXITCODE -ne 0) { throw 'Local configuration analysis failed. Stop before submitting an evaluation.' }
-Get-Content $TargetRecord
-```
-
+- **Navigation:** Read the last lines from the setup command in Action 2.
 - **Result:** The analysis reports `config_status: ready` and
   `dataset_status: ready`. `targets.txt` prints the exact invitation values.
 - **If it fails:** Correct the invitation value with the instructor. Delete
@@ -230,25 +155,13 @@ configured averages are useful signals, not a release policy.
 ### Action 7: Run the baseline once
 
 - **Purpose:** Create the reference result with the exact saved baseline target.
-- **Navigation:** Run this block once.
+- **Navigation:** Run this command once in the same PowerShell window.
 
-**What this block does:** submits the baseline evaluation and retains its
-terminal output and local result files. It uses paid Azure services.
+This submits the baseline with `agentops eval run` and saves the results and
+terminal output. It uses paid Azure services.
 
 ```powershell
-$RunsRoot = Join-Path $LocalRoot ('runs\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-$BaselineRun = Join-Path $RunsRoot 'baseline'
-$CandidateRun = Join-Path $RunsRoot 'candidate'
-New-Item -ItemType Directory -Path $RunsRoot | Out-Null
-Copy-Item (Join-Path $Workspace 'targets.txt') $RunsRoot
-Copy-Item (Join-Path $EvaluateRoot 'assets\decision-record.md') (Join-Path $RunsRoot 'decision.md')
-Set-Location $Workspace
-Start-Transcript -Path (Join-Path $RunsRoot 'baseline-terminal.txt') | Out-Null
-agentops eval run --config agentops.yaml --agent $BaselineAgent --output $BaselineRun
-$baselineExit = $LASTEXITCODE
-Stop-Transcript | Out-Null
-if ($baselineExit -notin @(0,2)) { throw 'Baseline execution failed. Use the recovery rule; do not resubmit.' }
-$BaselineRun
+. "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" baseline
 ```
 
 - **Result:** Exit `0` or `2` and a printed baseline folder containing
@@ -261,19 +174,13 @@ $BaselineRun
 ### Action 8: Run the candidate once
 
 - **Purpose:** Evaluate the exact candidate with the same dataset, judges, and baseline.
-- **Navigation:** Run this block once after the baseline completes.
+- **Navigation:** Run this command once after the baseline completes.
 
-**What this block does:** submits the candidate evaluation and creates the
-baseline comparison. It uses paid Azure services.
+This evaluates the candidate against the saved baseline and checks both
+returned version URLs. It uses paid Azure services.
 
 ```powershell
-Start-Transcript -Path (Join-Path $RunsRoot 'candidate-terminal.txt') | Out-Null
-agentops eval run --config agentops.yaml --output $CandidateRun `
-  --baseline (Join-Path $BaselineRun 'results.json')
-$candidateExit = $LASTEXITCODE
-Stop-Transcript | Out-Null
-if ($candidateExit -notin @(0,2)) { throw 'Candidate execution failed. Use the recovery rule; do not resubmit.' }
-$CandidateRun
+. "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" candidate
 ```
 
 - **Result:** Exit `0` or `2` and a candidate folder with the same four files.
@@ -287,26 +194,7 @@ averages failed. Exit `1` means execution failed. None is a release decision.
 ### Action 9: Prove which targets ran
 
 - **Purpose:** Prevent a valid report for the wrong baseline or candidate.
-- **Navigation:** Run this block after both folders exist.
-
-**What this block does:** compares each downloaded result's `target.raw` with
-the exact saved target and writes the comparison to the evidence folder.
-
-```powershell
-$BaselineResult = Get-Content (Join-Path $BaselineRun 'results.json') -Raw | ConvertFrom-Json
-$CandidateResult = Get-Content (Join-Path $CandidateRun 'results.json') -Raw | ConvertFrom-Json
-$TargetProof = @(
-    "baseline_expected=$BaselineAgent",
-    "baseline_actual=$($BaselineResult.target.raw)",
-    "candidate_expected=$CandidateAgent",
-    "candidate_actual=$($CandidateResult.target.raw)"
-)
-$TargetProof | Set-Content (Join-Path $RunsRoot 'target-proof.txt')
-$TargetProof
-if ($BaselineResult.target.raw -ne $BaselineAgent) { throw 'Baseline result target does not match the saved baseline.' }
-if ($CandidateResult.target.raw -ne $CandidateAgent) { throw 'Candidate result target does not match the saved candidate.' }
-```
-
+- **Navigation:** Open `target-proof.txt` in the run folder printed by Action 8.
 - **Result:** Expected and actual values match for both versions.
 - **If it fails:** Mark **NO-SHIP: wrong target** in `decision.md`. Do not compare
   the scores or submit another run during the lab.
@@ -337,9 +225,8 @@ An incomplete run is not a quality pass or fail.
 ### Action 10: Open the candidate result
 
 - **Purpose:** Review row-level evidence instead of relying on averages.
-- **Navigation:** Open `$CandidateRun\report.md` in VS Code and press
-  **Ctrl+Shift+V**. Then open `$CandidateRun\cloud_evaluation.json`, copy
-  `report_url`, and open that exact Foundry result.
+- **Navigation:** Open `report.md` in the candidate folder printed by Action 8.
+  Open the `report_url` from `cloud_evaluation.json` in your browser.
 - **Result:** Both views identify the candidate and eight distinct requests.
 - **If it fails:** Use `eval_id` and `run_id` from the same
   `cloud_evaluation.json`; ask the instructor for the exact direct link. Do not
@@ -405,7 +292,7 @@ not proof that the tool executed.
 ### Action 14: Complete the durable decision record
 
 - **Purpose:** Give Ship a reviewable decision instead of an informal discussion.
-- **Navigation:** Open `$RunsRoot\decision.md`. Fill every placeholder using
+- **Navigation:** Open `decision.md` next to the two run folders. Use
   `targets.txt`, `target-proof.txt`, both run folders, and the trace evidence.
   In **Practice: compare quality, cost, and latency**, fill the scorecard from
   the synthetic example. Recommend or do not recommend that hypothetical
@@ -427,8 +314,9 @@ not proof that the tool executed.
 - **Navigation:** In `decision.md`, assign an owner for each fix and retest.
   Link or name the exact baseline and candidate folders. Then continue to
   [Ship](../02-ship/lab.md).
-- **Result:** Ship receives the exact evaluated target, decision, critical-case
-  status, and retest requirements.
+- **Result:** Ship receives the two findings and retest requirements. Its
+  pipeline deploys its own agent and evaluates its own candidate. This record
+  does not approve that candidate.
 - **If it fails:** Keep the decision at **NO-SHIP** until a named owner and
   complete evidence are available.
 - **Save:** Retain the whole `$RunsRoot` folder through the selected modules and

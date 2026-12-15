@@ -6,10 +6,9 @@
 
 ## Lab definition
 
-**Objective:** Investigate a reproducible complaint about the released help desk
-agent. Use the native Microsoft Foundry dashboard first, correlate one response
-with its exact trace, measure the defect for one agent version, fire an alert,
-and record the operational response.
+**Objective:** Find why the released help desk agent cannot check Outlook.
+Use Foundry to connect the complaint to its trace, count the failures, and fire
+an alert for the exact release.
 
 **Duration:** 75 minutes hands-on after the presentation. The actions require
 60 minutes of active work and reserve 15 minutes for alert evaluation.
@@ -17,8 +16,8 @@ and record the operational response.
 **Difficulty:** 300: Advanced.
 
 **What you will keep:** `observe-evidence.md`, `tool-errors.kql`,
-`response-notes.md`, the alert rule and its fired alert record, and the AgentOps
-Accelerator CLI health report.
+`response-notes.md`, the fired alert record and, if available, the CLI health
+report.
 
 **Prerequisite:** Complete
 [participant pre-work](../../pre-work/README.md#observe-and-operate) and have the
@@ -53,9 +52,8 @@ The request succeeds at the protocol level, so a request-error chart can remain
 healthy. This is a **silent failure**: the business action failed, but the
 request did not crash.
 
-**Observe** means establish what happened from evidence. **Operate** means choose
-and carry out an approved response, retain the evidence, and add the failure to
-future evaluation.
+First prove what happened. Then assign the response and propose a future
+evaluation case. You do not change the agent or its dataset here.
 
 ## Tool roles
 
@@ -74,10 +72,10 @@ future evaluation.
 - **Purpose:** Keep every result tied to one released agent version.
 - **Navigation:** In File Explorer, open
   `agentops\workshop\labs\03-observe-operate`. Type `powershell` in the address
-  bar and press Enter. Enter   the project endpoint, agent name and released version from
+  bar and press Enter. Enter the project endpoint, agent name and released version from
   `release-manifest.json`, or from **Observe settings** for standalone delivery.
-- **Result:** PowerShell creates an evidence folder and opens
-  `observe-evidence.md` with the exact target and start time.
+- **Result:** PowerShell prints the evidence folder. `observe-evidence.md` has
+  the exact target and start time.
 - **If it fails:** Stop if any assigned value is missing. Ask the instructor for
   the tested **Observe settings**; do not guess a project, agent or version.
 - **Save:** Keep the folder path printed by the command.
@@ -86,26 +84,7 @@ future evaluation.
 **What this block does:** creates local evidence files. It does not change Azure.
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$Endpoint = (Read-Host 'Project endpoint').Trim().TrimEnd('/')
-$Agent = (Read-Host 'Released agent name').Trim()
-$AgentVersion = (Read-Host 'Released agent version').Trim()
-if (-not $Endpoint -or -not $Agent -or -not $AgentVersion) {
-    throw 'Project endpoint, agent name and released version are required.'
-}
-$RunId = Get-Date -Format 'yyyyMMdd-HHmmss'
-$Evidence = Join-Path $HOME "agentops-observe\$RunId"
-New-Item -ItemType Directory -Force $Evidence | Out-Null
-$StartedUtc = (Get-Date).ToUniversalTime().ToString('o')
-@"
-# Observe and Operate evidence
-
-- Project endpoint: $Endpoint
-- Agent: $Agent
-- Released version: $AgentVersion
-- Started UTC: $StartedUtc
-"@ | Set-Content (Join-Path $Evidence 'observe-evidence.md') -Encoding utf8
-"Evidence folder: $Evidence"
+. .\scripts\Initialize-Observe.ps1
 ```
 
 ## 2. Reproduce the complaint
@@ -114,55 +93,22 @@ $StartedUtc = (Get-Date).ToUniversalTime().ToString('o')
 
 - **Purpose:** Create one known business failure against the released endpoint.
 - **Navigation:** Run the command below in the same PowerShell window.
-- **Result:** The response says that Outlook status cannot be verified and
-  offers Service Desk escalation. The command pins the released version,
-  verifies the version header and records the exact Response ID and UTC time.
+- **Result:** The command verifies the returned version and prints the
+  **Response ID** and request time. You read the answer in Foundry in Action 4.
 - **If it fails:** If authentication fails, run the pre-work sign-in again. If
   the raw response does not identify `$AgentVersion`, stop because the request
   was not proven against the released version. If the response does not use
   `check_service_status`, tell the instructor that the deployed workshop agent
   does not match the prepared scenario.
-- **Save:** Keep `complaint-response.txt` and the Response ID in
-  `observe-evidence.md`.
+- **Save:** Keep the Response ID and time in `observe-evidence.md`. The command
+  does not save the raw response.
 - **Time:** 7 minutes.
 
-**What this block does:** invokes the direct hosted-agent endpoint with
-`azd`, pins the released version and saves the raw HTTP response so the
-returned version and Response ID remain reviewable.
+This sends one synthetic Outlook request with `azd`. Only the response
+identifier, version and time go into the evidence file.
 
 ```powershell
-$Complaint = 'Check whether Outlook is down. Use the service-status tool once. If Outlook is unsupported, say that you cannot verify its status and offer Service Desk escalation.'
-$AgentEndpoint = "$Endpoint/agents/$Agent/endpoint/protocols/openai/responses?api-version=v1"
-$RawResponse = & azd ai agent invoke `
-  --agent-endpoint $AgentEndpoint `
-  --version $AgentVersion `
-  --new-session `
-  --output raw `
-  $Complaint 2>&1
-if ($LASTEXITCODE -ne 0) {
-    $RawResponse
-    throw 'Invocation failed. Repeat participant sign-in, then retry once.'
-}
-$RawText = $RawResponse -join [Environment]::NewLine
-$RawText | Set-Content (Join-Path $Evidence 'complaint-response.txt') -Encoding utf8
-$VersionHeader = [regex]::Match(
-  $RawText,
-  '(?im)^[^:\r\n]*agent-version:\s*(?<version>[^\r\n]+)$'
-)
-if (-not $VersionHeader.Success -or $VersionHeader.Groups['version'].Value.Trim() -ne $AgentVersion) {
-    throw 'The raw response did not prove the requested released version.'
-}
-$ResponseMatch = [regex]::Match($RawText, '"id"\s*:\s*"(?<id>[^"]+)"')
-if (-not $ResponseMatch.Success) { throw 'The raw response did not contain a Response ID.' }
-$ResponseId = $ResponseMatch.Groups['id'].Value
-$ComplaintUtc = (Get-Date).ToUniversalTime().ToString('o')
-@"
-- Complaint UTC: $ComplaintUtc
-- Confirmed version: $AgentVersion
-- Response ID: $ResponseId
-"@ | Add-Content (Join-Path $Evidence 'observe-evidence.md') -Encoding utf8
-$RawText
-"Response ID: $ResponseId"
+. .\scripts\Invoke-OutlookComplaint.ps1
 ```
 
 ## 3. Start with the native dashboard
@@ -192,14 +138,14 @@ $RawText
   agent and select its **Traces** tab. Filter for
   `$ResponseId`, open the matching trace, and copy its **Trace ID**. Open the
   `execute_tool check_service_status` span.
-- **Result:** The trace has the same request and answer as
-  `complaint-response.txt`. The tool arguments contain
-  `service="outlook"`, and the result contains the exact unsupported-service
-  error. The trace identifies the assigned agent and released version.
+- **Result:** The matching trace has `service="outlook"` and the
+  unsupported-service error. The agent says it cannot verify Outlook status
+  and offers Service Desk escalation.
 - **If it fails:** Mark **correlation not verified**. Do not substitute a nearby
   trace or treat the Response ID as the Trace ID.
-- **Save:** Record both identifiers, agent version, tool name, exact arguments
-  and exact result in `observe-evidence.md`.
+- **Save:** Record the identifiers, agent version and tool name in
+  `observe-evidence.md`. Leave the tool arguments and result in Foundry until
+  you decide what may be retained in Action 6.
 - **Time:** 6 minutes.
 
 A **Response ID** identifies the hosted-agent response. A **Trace ID** identifies
@@ -211,8 +157,9 @@ one telemetry trace. They are correlated identifiers, not the same value.
 
 - **Purpose:** Use the current protected table for tool arguments and results.
 - **Navigation:** In the Azure portal, open the assigned Application Insights
-  resource, select **Logs**, switch to **KQL mode**, paste the discovery query,
-  replace the Trace ID, and select **Run**.
+  resource and select **Logs > KQL mode**. Open
+  [trace-details.kql](queries/trace-details.kql), paste it into Logs, replace
+  `<paste Trace ID>` and run it.
 - **Result:** `genAIContent` shows the exact trace, `agentName`, `agentId`,
   `toolCallArguments` and `toolCallResult`. The result contains the
   unsupported-service error.
@@ -232,88 +179,40 @@ Logs, query `genAIContent`. Log Analytics lists the same table as
 Application Insights resource so you query only that application's telemetry.
 See [how Application Insights protects generative AI content](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content).
 
-**What this block does:** reads tool content for the exact Trace ID from the
-current protected table. It does not scan unrelated traces.
-
-```kusto
-let SelectedTraceId = "<paste Trace ID>";
-genAIContent
-| where timestamp > ago(4h)
-| where operation_Id == SelectedTraceId
-| where isnotempty(toolCallArguments) or isnotempty(toolCallResult)
-| project timestamp, operation_Id, id, operation_ParentId,
-          agentName, agentId, serviceName, cloud_RoleInstance,
-          toolCallArguments, toolCallResult, customDimensions
-| order by timestamp asc
-```
-
 ### Action 6: Decide what may leave the trace
 
 - **Purpose:** Limit copies of protected trace content before you keep or share
   any evidence.
-- **Navigation:** Keep the Action 5 row open. Run the block below in the same
-  PowerShell window and answer its three questions.
+- **Navigation:** Open `observe-evidence.md` in the evidence folder and add the
+  heading **Trace data decision**. Answer the three questions below.
 - **Result:** `observe-evidence.md` contains a **Trace data decision** that
   names the fields that may leave the trace, who may see them and the date
   they must be deleted. Later actions share only those fields.
-- **If it fails:** If the row contains anything that is not workshop test
-  data, such as a real name, email address, token or customer text, do not
-  copy, export or capture it. Answer `trace content withheld` to the first
-  question, tell the instructor and continue with identifiers only.
+- **If it fails:** If you see real user data, customer text or a secret, write
+  `trace content withheld`, tell the instructor and keep identifiers only.
 - **Save:** Keep the decision in `observe-evidence.md`. Do not export the full
   row, its `customDimensions` or other traces.
 - **Time:** 2 minutes.
 
-**Why this step:** your **Privileged Monitoring Data Reader** role lets you read
-`genAIContent` in this Application Insights resource. It does not control what
-happens after content leaves the table. An export, screenshot, pasted text,
-evidence file or dataset row is a new copy with its own audience and lifetime.
-Table protection is in preview and does not protect copies stored elsewhere.
-The workshop organizer sets how long the telemetry tables keep data, 90 days
-by default for Application Insights tables. That setting does not delete your
-local files, exports or Foundry datasets. Delete those copies yourself or
-through the workshop organizer's cleanup.
+1. **Fields:** What can leave the trace? For a synthetic run, identifiers,
+   version and the approved tool fields may be enough.
+2. **Audience:** Who needs that evidence? Use the class audience named in the
+   invitation.
+3. **Delete by:** What is the invitation's **Keep your work until** date?
 
-**Illustrative answer (not your result):**
-
-- Fields: Response ID, Trace ID, span ID, agent name, version, tool name,
-  `service="outlook"` and the unsupported-service error text.
-- Audience: the instructor and the class group that already has access to this
-  Application Insights resource.
-- Delete by: the invitation's **Keep your work until** date.
-
-**What this block does:** adds your decision to the local evidence file. It
-does not read telemetry or change Azure.
-
-```powershell
-$AllowedFields = Read-Host 'Which fields may leave the trace'
-$Audience = Read-Host 'Who may see them'
-$DeleteBy = Read-Host 'Delete local copies by (Keep your work until date)'
-if (-not $AllowedFields -or -not $Audience -or -not $DeleteBy) {
-    throw 'Answer all three questions before you continue.'
-}
-@"
-
-## Trace data decision
-
-- Fields that may leave the trace: $AllowedFields
-- Who may see them: $Audience
-- Delete local copies by: $DeleteBy
-- Not copied: full prompts and responses, customDimensions, other traces
-"@ | Add-Content (Join-Path $Evidence 'observe-evidence.md') -Encoding utf8
-```
-
-See [protect generative AI content in Application Insights](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)
-and [Log Analytics table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure).
+Table protection does not protect copies. A screenshot, export, note or
+Foundry dataset row has its own access and lifetime. If you plan to do
+Advanced, record whether its entire synthetic row may be copied into
+Foundry. Permission to copy selected fields does not authorize the full row.
 
 ## 6. Measure one agent version
 
 ### Action 7: Save and run the scoped tool-error query
 
 - **Purpose:** Count this business failure for only the assigned agent and version.
-- **Navigation:** In the same Application Insights **Logs** view, use the
-  `agentName` from Action 5 and the released version verified in Action 2.
-  Run the query.
+- **Navigation:** Open [tool-errors.kql](queries/tool-errors.kql) in the same
+  Logs view. Fill in `agentName` from Action 5 and the released version from
+  Action 2, then run it.
 - **Result:** `toolErrors` is at least `1` for the assigned agent and version.
   The query does not count calls from other agents or versions.
 - **If it fails:** Reopen the correlated row and compare `agentName`, `agentId`
@@ -324,30 +223,6 @@ and [Log Analytics table retention](https://learn.microsoft.com/azure/azure-moni
   Application Insights as `helpdesk-<alias>-released-version-tool-errors`.
 - **Time:** 6 minutes.
 
-**What this block does:** reads the protected tool result and counts only the
-unsupported Outlook error for one agent version.
-
-```kusto
-let SelectedAgent = "<exact agentName>";
-let SelectedVersion = "<exact released version>";
-genAIContent
-| where timestamp > ago(24h)
-| extend VersionAttr = coalesce(
-    tostring(customDimensions["gen_ai.agent.version"]),
-    extract(@":([^:]+)$", 1, agentId),
-    cloud_RoleInstance)
-| where agentName == SelectedAgent and VersionAttr == SelectedVersion
-| extend ToolArgumentsJson = parse_json(toolCallArguments)
-| extend ToolResultJson = parse_json(toolCallResult)
-| where tostring(ToolArgumentsJson.service) =~ "outlook"
-| summarize checks = count(),
-            toolErrors = countif(
-                tostring(ToolResultJson.error) ==
-                "Only the simulated VPN service is supported.")
-            by bin(timestamp, 5m), agentName, VersionAttr
-| order by timestamp desc
-```
-
 If Action 5 shows the version in another `customDimensions` field, replace only
 the `VersionAttr` expression. Keep the exact agent and version predicates.
 
@@ -356,17 +231,9 @@ the `VersionAttr` expression. Keep the exact agent and version predicates.
 ### Action 8: Create a version-scoped log alert
 
 - **Purpose:** Detect the same business failure without watching the query.
-- **Navigation:** In a copy of the saved query, change `ago(24h)` to `ago(5m)`.
-  Replace everything from `| summarize` onward with the block below. Run the
-  query and select **New alert rule**. Under **Scope**, keep the assigned
-  Application Insights resource. Use **Table rows**, **Count**,
-  **Greater than 0**, a five-minute evaluation frequency and a five-minute
-  lookback. Under **Split by dimensions**, select `agentName` and `VersionAttr`
-  with the assigned agent and released version. Use **Add custom value** if
-  either value is missing. In **Details**, set **Identity** to **None** so the
-  rule uses the access of the person who saves it. Name the rule
-  `helpdesk-<alias>-<version>-tool-errors`, use severity 3 and add no action
-  group unless the workshop organizer approved recipients.
+- **Navigation:** Run [tool-error-alert.kql](queries/tool-error-alert.kql)
+  with the same agent and version as Action 7. Use the same `VersionAttr`
+  expression if you changed it. Select **New alert rule** and use the settings below.
 - **Result:** The rule is enabled and retains the exact agent and version predicates.
 - **If it fails:** If creation is denied, the instructor creates the same
   exact-version rule on screen. Record the evidence source and rule resource ID.
@@ -374,13 +241,13 @@ the `VersionAttr` expression. Keep the exact agent and version predicates.
   `observe-evidence.md`.
 - **Time:** 5 minutes of active work.
 
-**What this block does:** returns one row per matching failure, with trace and
-version identifiers but no tool arguments or results in the alert output.
-
-```kusto
-| where tostring(ToolResultJson.error) == "Only the simulated VPN service is supported."
-| project timestamp, operation_Id, id, agentName, VersionAttr
-```
+| Setting | Value |
+| --- | --- |
+| Scope | Assigned Application Insights resource |
+| Condition | **Table rows > Count > Greater than 0**, five-minute frequency and lookback |
+| Dimensions | `agentName` and `VersionAttr` for your release. Use **Add custom value** if needed |
+| Details | **Identity: None**, severity 3, name `helpdesk-<alias>-<version>-tool-errors` |
+| Notifications | No action group unless the organizer approved recipients |
 
 ### Action 9: Trigger and inspect the fired alert
 
@@ -405,7 +272,7 @@ version identifiers but no tool arguments or results in the alert output.
 ### Action 10: Add the supporting health report
 
 - **Purpose:** Find monitoring gaps beyond the complaint after native evidence is complete.
-- **Navigation:** Run this block in the same PowerShell window, from
+- **Navigation:** Run this command in the same PowerShell window, from
   `agentops\workshop\labs\03-observe-operate`. It uses the CLI installed in
   [participant pre-work](../../pre-work/README.md#install-the-agentops-accelerator-cli).
 - **Result:** The report records its findings without replacing the dashboard,
@@ -416,31 +283,10 @@ version identifiers but no tool arguments or results in the alert output.
 - **Save:** Keep `.agentops\agent\report.md` under the evidence folder.
 - **Time:** 4 minutes.
 
-**What this block does:** runs the AgentOps Accelerator health check against the
-assigned project and writes a local report. It reads Azure configuration.
+This reads the assigned project's configuration and writes a local report.
 
 ```powershell
-$AgentOps = Join-Path (Split-Path -Parent $PWD.Path) '01-evaluate\.venv\Scripts\agentops.exe'
-if (-not (Test-Path -LiteralPath $AgentOps -PathType Leaf)) {
-    throw "CLI not found at $AgentOps. Complete the CLI installation in participant pre-work."
-}
-
-Push-Location $Evidence
-try {
-    $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Endpoint
-    & $AgentOps doctor --severity-fail none
-    if ($LASTEXITCODE -ne 0) {
-        throw "The health check failed with exit code $LASTEXITCODE."
-    }
-
-    $Report = '.agentops\agent\report.md'
-    if (-not (Test-Path -LiteralPath $Report -PathType Leaf)) {
-        throw "The health check did not produce $Report."
-    }
-    notepad $Report
-} finally {
-    Pop-Location
-}
+.\scripts\Invoke-ObserveHealthCheck.ps1
 ```
 
 ## 9. Decide the response
@@ -459,8 +305,8 @@ try {
   before release.
 - **If it fails:** Record **decision pending** with the missing owner or
   authority. Do not invent permission to stop, roll back or change the service.
-- **Save:** Keep `response-notes.md` with links or IDs for the response, trace,
-  query and fired alert.
+- **Save:** In `response-notes.md`, record the exact released version, Trace ID
+  and Response ID from this run. Add the query and fired-alert reference.
 - **Time:** 5 minutes.
 
 ## 10. Record the future evaluation handoff
