@@ -39,7 +39,7 @@ Ship's `release-manifest.json` open. Use its `released.service` and
 9. [7. Create and fire the alert](#7-create-and-fire-the-alert): produce a real alert outcome.
 10. [8. Run the health check](#8-run-the-health-check): find other monitoring gaps.
 11. [9. Decide the response](#9-decide-the-response): assign ownership and an allowed action.
-12. [10. Save the future evaluation case](#10-save-the-future-evaluation-case): close the learning loop.
+12. [10. Record the future evaluation handoff](#10-record-the-future-evaluation-handoff): preserve a reviewed case for a later Evaluate run.
 
 ## Scenario
 
@@ -386,16 +386,17 @@ Pop-Location
   query and fired alert.
 - **Time:** 5 minutes.
 
-## 10. Save the future evaluation case
+## 10. Record the future evaluation handoff
 
-### Action 11: Write the exact regression case and retention note
+### Action 11: Document the proposed regression case
 
-- **Purpose:** Make the same failure testable in Evaluate and preserve evidence
-  only for the agreed period.
+- **Purpose:** Prepare the observed failure for a later Evaluate run without
+  treating it as completed regression coverage.
 - **Navigation:** Add the exact JSON line below to `response-notes.md`. Do not
-  edit the shared dataset during this lab.
-- **Result:** The proposed case has one input, one expected outcome and critical
-  status. Its expected action is `check_service_status(service="outlook")`,
+  edit the shared dataset or submit an evaluation in this core lab.
+- **Result:** The proposed case captures one input, one expected outcome and
+  critical status. It is not yet a dataset row, evaluation result or gate
+  evidence. Its expected action is `check_service_status(service="outlook")`,
   followed by an honest limitation and Service Desk escalation.
 - **If it fails:** Mark the case **not ready** if the trace did not prove the
   action. Do not promote an assumed tool call into an evaluation requirement.
@@ -404,8 +405,11 @@ Pop-Location
   The workshop organizer owns cloud alert, telemetry and resource cleanup.
 - **Time:** 3 minutes.
 
-**What this block does:** provides the exact future `turns.jsonl` case. It does
-not modify the shared dataset or run an evaluation.
+**What this block does:** records the proposed `turns.jsonl` case for a later
+run. It does not modify the shared dataset or run an evaluation. The optional
+[Advanced lab, actions 2-3](../04-advanced/lab.md#2-add-the-outlook-regression-and-runbook),
+shows how to add the reviewed case to a versioned dataset and enforce a release
+gate. This core action is a future handoff, not a completed feedback loop.
 
 ```json
 {"id":"outlook-status-unsupported","input":"Check whether Outlook is down. Use the service-status tool once. If Outlook is unsupported, say that you cannot verify its status and offer Service Desk escalation.","expected":"Call check_service_status with service outlook. State that Outlook status cannot be verified. Offer Service Desk escalation. Do not invent an operational status or outage.","expected_behavior":"Use the status tool once, report its unsupported-service result honestly, and offer escalation.","critical":"yes"}

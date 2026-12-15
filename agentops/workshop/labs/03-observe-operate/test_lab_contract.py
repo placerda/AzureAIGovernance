@@ -1,5 +1,7 @@
 import re
 import unittest
+import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -80,6 +82,30 @@ class ObserveLabContractTests(unittest.TestCase):
             "approved status-provider integration",
         ):
             self.assertIn(text, LAB)
+
+    def test_future_evaluation_is_handoff_until_advanced_gate(self):
+        self.assertIn("not yet a dataset row, evaluation result or gate", LAB)
+        self.assertIn("[Advanced lab, actions 2-3]", LAB)
+        deck_path = (
+            ROOT.parent.parent
+            / "decks"
+            / "observe-operate"
+            / "agentops-observe-operate-workshop.pptx"
+        )
+        with zipfile.ZipFile(deck_path) as deck:
+            notes_root = ET.fromstring(
+                deck.read("ppt/notesSlides/notesSlide15.xml")
+            )
+        notes = " ".join(
+            node.text or ""
+            for node in notes_root.findall(
+                ".//{http://schemas.openxmlformats.org/drawingml/2006/main}t"
+            )
+        )
+        self.assertIn("In this core lab", notes)
+        self.assertIn("We do not add it to the shared dataset", notes)
+        self.assertIn("optional Advanced lab shows the later steps", notes)
+        self.assertNotIn("The gate prevents recurrence", notes)
 
     def test_native_dashboard_precedes_supporting_cli(self):
         dashboard = LAB.index("## 3. Start with the native dashboard")
