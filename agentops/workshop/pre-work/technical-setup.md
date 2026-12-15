@@ -441,15 +441,21 @@ create and test an alert. There is nothing to package.
    **Monitoring Contributor** on the workshop resource group. Either ask the
    administrator to grant it to the participants, or create the alert yourself
    during [lab step 7](../labs/03-observe-operate/lab.md#7-create-and-fire-the-alert)
-   while they watch. Use no action group unless recipients agreed to receive
-   notifications.
-3. **Discover and save the current telemetry mapping.** Run the lab's
-   structured-attribute discovery query against the rehearsal response. Keep
-   the working agent, version, tool argument and tool result keys. Do not give
+   while they watch. Without a managed identity, the
+   [rule uses the last editor's permissions at the time of the edit](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule#configure-alert-rule-details).
+   Keep **Privileged Monitoring Data Reader** scoped to the assigned
+   Application Insights resource. Use no action group unless recipients
+   agreed to receive notifications.
+3. **Discover and save the current telemetry mapping.** In the assigned
+   Application Insights resource's **Logs** view, run the lab's discovery
+   query with the Trace ID correlated to the rehearsal Response ID. Keep the
+   working agent, version, tool argument and tool result keys. Do not give
    participants an unscoped query that searches the entire telemetry bag.
-4. **Fire the rehearsal alert.** Send the deterministic Outlook request and
-   retain the fired alert instance. Participants use this exact-version result
-   as the fallback if telemetry ingestion exceeds the class window.
+4. **Fire the rehearsal alert.** Use the account that will save the rule to
+   run the alert query in the same **Logs** view. Create the rule after the
+   query returns a recent rehearsal failure. Send the Outlook request again
+   and retain the fired alert instance. Participants use this exact-version
+   result as the fallback if telemetry ingestion exceeds the class window.
 5. **Run the lab yourself** with the test account: follow
    [the Observe and Operate lab](../labs/03-observe-operate/lab.md) with your
    `rehearsal` agent from Ship, or your baseline agent. Traces can take a few

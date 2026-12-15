@@ -50,9 +50,15 @@ class ObserveLabContractTests(unittest.TestCase):
         self.assertGreaterEqual(complete / len(actions), 0.8)
 
     def test_query_is_structured_and_version_scoped(self):
-        self.assertIn("AppGenAIContent", LAB)
-        self.assertIn("ToolCallResult", LAB)
-        self.assertIn("AgentName == SelectedAgent and VersionAttr == SelectedVersion", LAB)
+        discovery, scoped, alert = re.findall(r"^```kusto\n(.*?)^```", LAB, re.M | re.S)
+        for query in (discovery, scoped):
+            self.assertRegex(query, r"(?m)^genAIContent$")
+            self.assertNotIn("AppGenAIContent", query)
+            self.assertNotIn("TimeGenerated", query)
+        self.assertIn("operation_Id == SelectedTraceId", discovery)
+        self.assertIn("parse_json(toolCallResult)", scoped)
+        self.assertIn("agentName == SelectedAgent and VersionAttr == SelectedVersion", scoped)
+        self.assertIn("| project timestamp, operation_Id, id, agentName, VersionAttr", alert)
         self.assertIn("Privileged Monitoring Data Reader", LAB)
         self.assertNotIn('tostring(customDimensions) has "error"', LAB)
 

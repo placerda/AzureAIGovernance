@@ -213,37 +213,38 @@ one telemetry trace. They are correlated identifiers, not the same value.
 - **Navigation:** In the Azure portal, open the assigned Application Insights
   resource, select **Logs**, switch to **KQL mode**, paste the discovery query,
   replace the Trace ID, and select **Run**.
-- **Result:** `AppGenAIContent` shows the exact trace, `AgentName`, `AgentId`,
-  `ToolCallArguments` and `ToolCallResult`. The result contains the
+- **Result:** `genAIContent` shows the exact trace, `agentName`, `agentId`,
+  `toolCallArguments` and `toolCallResult`. The result contains the
   unsupported-service error.
-- **If it fails:** If access is denied, stop and ask the instructor to check
-  **Privileged Monitoring Data Reader** on the linked Application Insights
-  resource. If no row appears after five minutes, record
-  **protected trace content unavailable** and use the exact-version instructor
-  demonstration. Do not query another participant's content.
+- **If it fails:** If access is denied or no row appears after five minutes,
+  ask the instructor to check **Privileged Monitoring Data Reader** on the
+  assigned Application Insights resource. If the row remains unavailable,
+  record **protected trace content unavailable** and use the exact-version
+  instructor demonstration. Do not query another participant's content.
 - **Save:** Export the matching row or take a permitted screenshot. Record the
-  exact `AgentName`, `AgentId`, `TraceId`, `SpanId` and content-access source in
-  `observe-evidence.md`.
+  exact agent name, agent ID, Trace ID (`operation_Id`), span ID (`id`) and
+  content-access source in `observe-evidence.md`.
 - **Time:** 8 minutes.
 
-Tool arguments and results are generative AI content. For telemetry ingested
-after September 30, 2026, Application Insights stores their values in
-`AppGenAIContent`. The older telemetry tables retain pointers, not the content
-values. Access to a protected `AppGenAIContent` table requires
-**Privileged Monitoring Data Reader**.
+Tool arguments and results are generative AI content. In Application Insights
+Logs, query `genAIContent`. Log Analytics lists the same table as
+`AppGenAIContent` and uses different column names. Stay in the assigned
+Application Insights resource so you query only that application's telemetry.
+See [how Application Insights protects generative AI content](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content).
 
 **What this block does:** reads tool content for the exact Trace ID from the
 current protected table. It does not scan unrelated traces.
 
 ```kusto
 let SelectedTraceId = "<paste Trace ID>";
-AppGenAIContent
-| where TimeGenerated > ago(4h)
-| where TraceId == SelectedTraceId
-| project TimeGenerated, TraceId, SpanId, ParentSpanId,
-          AgentName, AgentId, ServiceName, ServiceInstanceId,
-          ToolCallArguments, ToolCallResult, Attributes
-| order by TimeGenerated asc
+genAIContent
+| where timestamp > ago(4h)
+| where operation_Id == SelectedTraceId
+| where isnotempty(toolCallArguments) or isnotempty(toolCallResult)
+| project timestamp, operation_Id, id, operation_ParentId,
+          agentName, agentId, serviceName, cloud_RoleInstance,
+          toolCallArguments, toolCallResult, customDimensions
+| order by timestamp asc
 ```
 
 ## 6. Measure one agent version
@@ -251,13 +252,15 @@ AppGenAIContent
 ### Action 6: Save and run the scoped tool-error query
 
 - **Purpose:** Count this business failure for only the assigned agent and version.
-- **Navigation:** Replace the agent name and version below with the exact values
-  from Action 5. Run the query.
-- **Result:** The table includes the Outlook call and excludes other agents and
-  versions. `toolErrors` is at least `1`.
-- **If it fails:** Reopen the correlated row and compare `AgentName`, `AgentId`
-  and `Attributes`. Correct the version expression for the prepared hosting
-  version. Do not remove the agent or version predicates to force a result.
+- **Navigation:** In the same Application Insights **Logs** view, use the
+  `agentName` from Action 5 and the released version verified in Action 2.
+  Run the query.
+- **Result:** `toolErrors` is at least `1` for the assigned agent and version.
+  The query does not count calls from other agents or versions.
+- **If it fails:** Reopen the correlated row and compare `agentName`, `agentId`
+  and `customDimensions`. Use the version expression that the instructor
+  verified for this environment. Do not remove the agent or version predicates
+  to force a result.
 - **Save:** Save the final text as `tool-errors.kql` and also save the query in
   Application Insights as `helpdesk-<alias>-released-version-tool-errors`.
 - **Time:** 6 minutes.
@@ -266,47 +269,59 @@ AppGenAIContent
 unsupported Outlook error for one agent version.
 
 ```kusto
-let SelectedAgent = "<exact AgentName>";
+let SelectedAgent = "<exact agentName>";
 let SelectedVersion = "<exact released version>";
-AppGenAIContent
-| where TimeGenerated > ago(24h)
+genAIContent
+| where timestamp > ago(24h)
 | extend VersionAttr = coalesce(
-    tostring(Attributes["gen_ai.agent.version"]),
-    extract(@":([^:]+)$", 1, AgentId),
-    ServiceInstanceId)
-| where AgentName == SelectedAgent and VersionAttr == SelectedVersion
-| extend ToolArgumentsJson = parse_json(ToolCallArguments)
-| extend ToolResultJson = parse_json(ToolCallResult)
+    tostring(customDimensions["gen_ai.agent.version"]),
+    extract(@":([^:]+)$", 1, agentId),
+    cloud_RoleInstance)
+| where agentName == SelectedAgent and VersionAttr == SelectedVersion
+| extend ToolArgumentsJson = parse_json(toolCallArguments)
+| extend ToolResultJson = parse_json(toolCallResult)
 | where tostring(ToolArgumentsJson.service) =~ "outlook"
 | summarize checks = count(),
             toolErrors = countif(
                 tostring(ToolResultJson.error) ==
                 "Only the simulated VPN service is supported.")
-            by bin(TimeGenerated, 5m), AgentName, VersionAttr
-| order by TimeGenerated desc
+            by bin(timestamp, 5m), agentName, VersionAttr
+| order by timestamp desc
 ```
 
-If Action 5 shows the version in another `Attributes` field, replace only the
-`VersionAttr` expression. Keep the exact agent and version predicates.
+If Action 5 shows the version in another `customDimensions` field, replace only
+the `VersionAttr` expression. Keep the exact agent and version predicates.
 
 ## 7. Create and fire the alert
 
 ### Action 7: Create a version-scoped log alert
 
 - **Purpose:** Detect the same business failure without watching the query.
-- **Navigation:** Run the saved query with the final `summarize` replaced by
-  `where tostring(ToolResultJson.error) == "Only the simulated VPN service is supported." | project TimeGenerated,
-  TraceId, SpanId, AgentName, VersionAttr`. Select
-  **New alert rule**. Use **Table rows**, **Count**, **Greater than 0**, a
-  five-minute evaluation frequency and a five-minute lookback. Name the rule
-  `helpdesk-<alias>-<version>-tool-errors`. Use severity 3. Add no action group
-  unless the workshop organizer approved recipients.
+- **Navigation:** In a copy of the saved query, change `ago(24h)` to `ago(5m)`.
+  Replace everything from `| summarize` onward with the block below. Run the
+  query and select **New alert rule**. Under **Scope**, keep the assigned
+  Application Insights resource. Use **Table rows**, **Count**,
+  **Greater than 0**, a five-minute evaluation frequency and a five-minute
+  lookback. Under **Split by dimensions**, select `agentName` and `VersionAttr`
+  with the assigned agent and released version. Use **Add custom value** if
+  either value is missing. In **Details**, set **Identity** to **None** so the
+  rule uses the access of the person who saves it. Name the rule
+  `helpdesk-<alias>-<version>-tool-errors`, use severity 3 and add no action
+  group unless the workshop organizer approved recipients.
 - **Result:** The rule is enabled and retains the exact agent and version predicates.
 - **If it fails:** If creation is denied, the instructor creates the same
   exact-version rule on screen. Record the evidence source and rule resource ID.
 - **Save:** Add the rule name, resource ID and creation time to
   `observe-evidence.md`.
 - **Time:** 5 minutes of active work.
+
+**What this block does:** returns one row per matching failure, with trace and
+version identifiers but no tool arguments or results in the alert output.
+
+```kusto
+| where tostring(ToolResultJson.error) == "Only the simulated VPN service is supported."
+| project timestamp, operation_Id, id, agentName, VersionAttr
+```
 
 ### Action 8: Trigger and inspect the fired alert
 

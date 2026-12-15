@@ -36,9 +36,10 @@ the [participant lab](../labs/03-observe-operate/lab.md), and
 ### Action 2: Prove the telemetry mapping
 
 - **Purpose:** Prepare a runnable query without assuming attribute names.
-- **Navigation:** Use the lab's discovery query against the rehearsal Response
-  ID. Record the actual agent identity, version, response, tool name, arguments
-  and result keys exported by the prepared hosting version.
+- **Navigation:** In the assigned Application Insights resource's **Logs**
+  view, use the lab's discovery query with the Trace ID correlated to the
+  rehearsal Response ID. Record the actual agent identity, version, response,
+  tool name, arguments and result keys exported by the prepared hosting version.
 - **Result:** The final KQL filters one exact agent and version and reads the
   error from the structured tool-result field.
 - **If it fails:** Repair tracing or use a prepared environment whose telemetry
