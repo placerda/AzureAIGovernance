@@ -407,9 +407,14 @@ not proof that the tool executed.
 - **Purpose:** Give Ship a reviewable decision instead of an informal discussion.
 - **Navigation:** Open `$RunsRoot\decision.md`. Fill every placeholder using
   `targets.txt`, `target-proof.txt`, both run folders, and the trace evidence.
+  In **Practice: compare quality, cost, and latency**, fill the scorecard from
+  the synthetic example. Recommend or do not recommend that hypothetical
+  candidate for a limited pilot, then reconsider with missing latency.
+  This comparison needs no additional evaluation run.
 - **Result:** The record states one decision: `SHIP`, `NO-SHIP`, or
   `NO-SHIP: INSUFFICIENT EVIDENCE`. For this deliberate candidate, the expected
-  decision is **NO-SHIP** because both action defects are critical.
+  decision is **NO-SHIP** because both action defects are critical. Keep the
+  practice recommendation separate: it is not evidence for the Ship decision.
 - **If it fails:** Leave no blank as an implied pass. Write `not assessed`, name
   the missing evidence, owner, and required follow-up.
 - **Save:** Keep `decision.md` beside the immutable run folders. Do not place

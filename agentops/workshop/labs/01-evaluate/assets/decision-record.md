@@ -53,3 +53,64 @@ in this table requires **NO-SHIP**.
 - Ship handoff location:
 
 Passing averages do not override the critical-case policy.
+
+## Practice: compare quality, cost, and latency
+
+Use this scorecard to recommend or not recommend a hypothetical candidate for
+a limited pilot. **Synthetic practice data only.** Neither version below is
+the lab's evaluated agent. Assume both hypothetical versions passed all
+required critical checks. An average gain cannot offset an actual critical
+failure or missing required evidence.
+
+Both hypothetical versions handled the same eight fictional requests once,
+with no errors, using the same evaluator settings, environment and load. A
+pilot would be for the support team to reduce answer rewrites, while it also
+needs to keep response times and spending manageable. No numeric policy limit
+is assumed.
+
+| Metric and evidence type | Baseline example | Candidate example |
+| --- | ---: | ---: |
+| Mean coherence (points on a 1 to 5 scale, eight scores) | 3.5 | 4.0 |
+| Estimated model cost (USD per 1,000 requests) | 2.00 | 2.50 |
+| Median end-to-end response latency (ms, eight requests) | 1,200 | 1,500 |
+
+In a real comparison, quality comes from scored responses and latency from
+measured request times, from sending the request to receiving the final
+response. Compare the same requests, evaluator settings and timing conditions
+for both versions and report the sample size. Model cost is an **estimate**:
+multiply observed input and output token counts by their respective rates,
+then normalize to 1,000 requests. Use the same rate date and cost scope for
+both versions. This example excludes infrastructure and non-model tool costs.
+It is not a bill. None of the example values were observed or billed.
+
+1. Copy the example values into the scorecard. Subtract baseline from candidate
+   for each row and keep the units. A positive cost or latency change means
+   more spending or a longer wait.
+
+   | Metric (unit) | Baseline | Candidate | Change (candidate minus baseline) |
+   | --- | --- | --- | --- |
+   | Mean coherence (points) | ___ | ___ | ___ |
+   | Estimated model cost (USD per 1,000 requests) | ___ | ___ | ___ |
+   | Median response latency (ms) | ___ | ___ | ___ |
+
+2. Would you recommend the hypothetical candidate for the pilot? Use the
+   quality gain and both trade-offs to explain your recommendation. Eight
+   requests are enough for this exercise, not proof of production performance.
+
+   **Recommendation and reason:** ___
+
+   **Illustrative response:** Do not recommend yet. The higher coherence
+   score does not show whether the team will do fewer rewrites, and the
+   candidate costs more and takes longer. Check rewrite rates on a larger,
+   matched sample before recommending it.
+
+3. Suppose the candidate latency is missing. Change that value and its delta
+   to `not assessed`, not zero. Defer the pilot recommendation until you can
+   compare both versions under the same conditions. Name the missing metric
+   and what you would collect. Use the same rule if another scorecard metric
+   is missing or not comparable.
+
+   **Missing metric and evidence to collect:** ___
+
+This practice scorecard supports a human decision. It does not change the
+release policy, add a pipeline gate, or require new runner output.
