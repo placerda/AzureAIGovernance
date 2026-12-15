@@ -34,9 +34,10 @@ Rename-Item .azuredevops\pipelines\agentops-deploy-dev.yml "ship-$Alias.yml"
 Replace the renamed file with the pipeline below.
 
 **What this block does:** keeps production pinned to its current version,
-deploys and evaluates an exact candidate under the same identity, waits for
-approval, selects that version at 100 percent, invokes it, and publishes the
-release manifest and rollback selector.
+deploys and evaluates an exact candidate under the same identity, smoke-tests
+that candidate after approval but before promotion, selects it at 100 percent,
+tests the unpinned production route, and publishes the release manifest and
+rollback selector.
 
 ```yaml
 trigger:
@@ -141,6 +142,21 @@ stages:
                 - download: current
                   artifact: ship-candidate
                 - task: AzureCLI@2
+                  displayName: Smoke-test the exact candidate before promotion
+                  inputs:
+                    azureSubscription: $(AZURE_SERVICE_CONNECTION)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      curl -fsSL https://aka.ms/install-azd.sh | bash
+                      azd ext install azure.ai.agents --version "$(AZD_AI_AGENTS_EXTENSION_VERSION)"
+                      azd ai agent version
+                      azd config set auth.useAzCliAuth true
+                      bash scripts/configure-azd.sh
+                      candidate_version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                      bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version"
+                - task: AzureCLI@2
                   displayName: Promote the approved candidate
                   inputs:
                     azureSubscription: $(AZURE_SERVICE_CONNECTION)
@@ -169,7 +185,7 @@ stages:
           - download: current
             artifact: ship-candidate
           - task: AzureCLI@2
-            displayName: Invoke exact version and write manifest
+            displayName: Smoke-test production route and write manifest
             inputs:
               azureSubscription: $(AZURE_SERVICE_CONNECTION)
               scriptType: bash
@@ -182,7 +198,7 @@ stages:
                 azd config set auth.useAzCliAuth true
                 bash scripts/configure-azd.sh
                 candidate_version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
-                bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version"
+                bash scripts/smoke-test.sh helpdesk-ALIAS "$candidate_version" --production-route
                 mkdir -p ship-release
                 RELEASE_PIPELINE_URL="$(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)" \
                   bash scripts/write-release-manifest.sh \

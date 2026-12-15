@@ -33,6 +33,7 @@ class ShipReleaseTests(unittest.TestCase):
         fake_azd.write_text(
             """#!/usr/bin/env bash
 set -euo pipefail
+printf '%s\\n' "$*" >> "${AZD_ARGUMENTS_FILE:-/dev/null}"
 if [ "$1 $2" = "env get-value" ]; then
   printf '%s\n' "${FAKE_VERSION:-7}"
 elif [ "$1 $2 $3" = "ai agent show" ]; then
@@ -67,16 +68,42 @@ fi
             check=False,
         )
 
-    def test_smoke_test_pins_version_and_checks_tool_evidence(self):
+    def test_candidate_smoke_test_pins_version_without_changing_production(self):
+        self.env["AZD_ARGUMENTS_FILE"] = str(self.work / "candidate-azd-arguments.txt")
         result = self.run_script("smoke-test.sh", "helpdesk-test", "7")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("exact target: helpdesk-test version 7", result.stdout)
+        self.assertIn("exact candidate: helpdesk-test version 7", result.stdout)
         self.assertIn("Smoke test passed", result.stdout)
+        calls = Path(self.env["AZD_ARGUMENTS_FILE"]).read_text(encoding="utf-8").splitlines()
+        invoke = next(call for call in calls if "ai agent invoke" in call)
+        self.assertIn("ai agent invoke helpdesk-test --version 7", invoke)
+        self.assertNotIn("ai agent endpoint show", "\n".join(calls))
 
-    def test_smoke_test_rejects_version_drift(self):
-        result = self.run_script("smoke-test.sh", "helpdesk-test", "6")
+    def test_production_route_smoke_test_does_not_pin_invocation(self):
+        self.env["AZD_ARGUMENTS_FILE"] = str(self.work / "azd-arguments.txt")
+        result = self.run_script(
+            "smoke-test.sh", "helpdesk-test", "7", "--production-route"
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("production route: helpdesk-test version 7", result.stdout)
+        calls = Path(self.env["AZD_ARGUMENTS_FILE"]).read_text(encoding="utf-8").splitlines()
+        invoke = next(call for call in calls if "ai agent invoke" in call)
+        self.assertIn("ai agent invoke helpdesk-test --protocol", invoke)
+        self.assertNotIn("--version", invoke)
+
+    def test_production_route_smoke_test_rejects_selector_mismatch(self):
+        env = dict(
+            self.env,
+            AZD_ARGUMENTS_FILE=str(self.work / "azd-arguments-mismatch.txt"),
+            FAKE_SELECTED_VERSION="6",
+        )
+        result = self.run_script(
+            "smoke-test.sh", "helpdesk-test", "7", "--production-route", env=env
+        )
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("not expected version 6", result.stderr)
+        self.assertIn("production route selects version 6", result.stderr)
+        calls = Path(env["AZD_ARGUMENTS_FILE"]).read_text(encoding="utf-8")
+        self.assertNotIn("ai agent invoke", calls)
 
     def test_smoke_test_rejects_missing_tool_result(self):
         env = dict(self.env, FAKE_REPLY="Network Support replied")
@@ -154,6 +181,21 @@ fi
             self.assertIn("write-release-manifest.sh", text)
             self.assertIn("smoke-test.sh", text)
             self.assertIn("promote-version.sh", text)
+            self.assertLess(
+                text.index("Smoke-test the exact candidate before promotion"),
+                text.index("Promote the approved candidate"),
+            )
+            self.assertLess(
+                text.index("Smoke-test the exact candidate before promotion"),
+                text.index("Promote the approved candidate"),
+            )
+            self.assertLess(
+                text.index("Promote the approved candidate"),
+                text.index("Smoke-test the production route")
+                if "Smoke-test the production route" in text
+                else text.index("Smoke-test production route and write manifest"),
+            )
+            self.assertIn("--production-route", text)
 
     def test_self_service_clone_and_github_oidc_environment_are_guarded(self):
         lab = (ROOT.parent / "lab.md").read_text(encoding="utf-8")

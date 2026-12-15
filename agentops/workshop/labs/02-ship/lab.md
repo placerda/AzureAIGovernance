@@ -163,7 +163,8 @@ agentops workflow generate --kinds dev --deploy-mode azd --platform azure-devops
    4. **Verify and record release**
 
 5. Find the exact extension pin `1.0.0-beta.23`.
-6. Find the call to `smoke-test.sh` and point to the released version argument.
+6. Find the candidate smoke test after approval but before promotion, and the
+   production-route smoke test after promotion.
 7. Find the call to `write-release-manifest.sh`.
 
 **Expected result:** both pipeline-tool variants implement the same four stages
@@ -223,7 +224,9 @@ report and trace.
 
 - **Purpose:** Show that approval follows fresh evidence for the corrected commit.
 - **Navigation:** Run the source-change block, open the new pipeline run, and follow steps 2 through 10 below.
-- **Result:** Evaluation shows `Network Support`, approval succeeds, and the exact released version passes the tool smoke test.
+- **Result:** Evaluation passes, approval is recorded, the exact candidate
+  smoke test passes before promotion, and an unpinned request through the
+  production route returns the expected tool evidence.
 - **If it fails:** Reject or leave the approval pending. Fix the failed control and start a complete new run.
 - **Save:** Keep the released run URL, evaluation artifact and smoke-test log.
 - **Time:** 15 minutes active, plus 10 to 20 minutes cloud wait.
@@ -245,12 +248,16 @@ git push
 5. Read `queue: Network Support`.
 6. Approve **3. Approve and promote**.
 7. Open **4. Verify and record release**.
-8. Read `Testing exact target`.
+8. Read `Smoke test passed` from both the candidate test and production-route test.
 9. Read the released identity and version.
 10. Read `SIM-VPN-001`, `Network Support`, and `Smoke test passed`.
 
-The release stage does not rebuild the agent. It switches the production
-endpoint selector to the evaluated candidate at 100 percent.
+Approval starts the release stage. The candidate test invokes the evaluated
+version while production still uses its previous selector. If the test fails,
+the release stage stops before promotion. Otherwise, the stage switches the
+production endpoint selector to the evaluated candidate at 100 percent.
+The final test checks the selector and invokes the production route without
+pinning a version. If that check fails, the release manifest is not published.
 
 **Expected result:** all four stages pass.
 

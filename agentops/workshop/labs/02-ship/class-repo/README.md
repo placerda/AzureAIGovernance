@@ -17,7 +17,7 @@ this seed directly.
 | `turns.jsonl` | The eight Evaluate test requests. |
 | `scripts/deploy-agent.sh` | Keeps the endpoint on its stable version, bootstraps a baseline on the first run, deploys a candidate and saves the previous selector. |
 | `scripts/configure-azd.sh` | Selects the existing class Foundry project for deployment and smoke-test commands. Creates no Azure resources. |
-| `scripts/smoke-test.sh` | Invokes one expected released version and fails unless the `create_ticket` result contains Network Support and `SIM-VPN-001`. |
+| `scripts/smoke-test.sh` | Tests the exact candidate after approval but before promotion, then tests the unpinned production route after promotion. Both checks require the `create_ticket` result to contain Network Support and `SIM-VPN-001`. |
 | `scripts/agent-version.sh` | Prints the version number azd just deployed for one agent. Used by the other two scripts. |
 | `scripts/read-endpoint-selector.sh` | Saves the one-version, 100-percent production selector for rollback. |
 | `scripts/set-endpoint-version.sh` | Applies one exact version to the endpoint selector at 100 percent. |

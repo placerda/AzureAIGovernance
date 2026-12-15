@@ -25,9 +25,10 @@ Reference: [install the Azure Developer CLI Foundry extensions](https://learn.mi
 and [review hosted-agent deployment permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
 
 **What this block does:** keeps production pinned to its current version,
-deploys and evaluates an exact candidate under the same identity, waits for
-approval, selects that version at 100 percent, invokes it, and publishes the
-release manifest and rollback selector.
+deploys and evaluates an exact candidate under the same identity, smoke-tests
+that candidate after approval but before promotion, selects it at 100 percent,
+tests the unpinned production route, and publishes the release manifest and
+rollback selector.
 
 ```yaml
 name: Ship ALIAS
@@ -150,9 +151,11 @@ jobs:
           azd ext install azure.ai.agents --version "$AZD_AI_AGENTS_EXTENSION_VERSION"
           azd ai agent version
           azd config set auth.useAzCliAuth true
+          bash scripts/configure-azd.sh
+      - name: Smoke-test the exact candidate before promotion
+        run: bash scripts/smoke-test.sh helpdesk-ALIAS "${{ needs.candidate.outputs.version }}"
       - name: Promote the approved candidate
         run: |
-          bash scripts/configure-azd.sh
           bash scripts/promote-version.sh \
             helpdesk-ALIAS "${{ needs.candidate.outputs.version }}"
           echo "Production identity: helpdesk-ALIAS; version: ${{ needs.candidate.outputs.version }}"
@@ -179,8 +182,8 @@ jobs:
           azd ai agent version
           azd config set auth.useAzCliAuth true
           bash scripts/configure-azd.sh
-      - name: Invoke the exact released version
-        run: bash scripts/smoke-test.sh helpdesk-ALIAS "${{ needs.candidate.outputs.version }}"
+      - name: Smoke-test the production route
+        run: bash scripts/smoke-test.sh helpdesk-ALIAS "${{ needs.candidate.outputs.version }}" --production-route
       - name: Write release manifest
         env:
           RELEASE_PIPELINE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
