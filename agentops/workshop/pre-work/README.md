@@ -213,7 +213,17 @@ You will create your own release pipeline in the class repository and use it to
 release your own copy of the help desk agent. The instructor has already set up
 the repository, its Azure sign-in and its approval step.
 
-1. **Tell Git who you are.** Your commits carry this name. Run the block once.
+For GitHub Actions, you need a GitHub.com account with write access to the
+class repository. Give your GitHub username to the instructor before the
+session. The GitHub username is separate from the workshop sign-in account.
+The standard GitHub class repository is public, so its files and workflow run
+information can be visible outside the class. Do not commit credentials or
+personal data.
+
+1. **Tell Git who you are.** Your commits carry this name and email. Use details
+   approved for publication. For GitHub, you can use your
+   [GitHub-provided no-reply email address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+   Run the block once.
 
    **What this block does:** sets the name and email on your commits. Local only.
 
