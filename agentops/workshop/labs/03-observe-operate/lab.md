@@ -59,7 +59,7 @@ evaluation case. You do not change the agent or its dataset here.
 
 | Tool | Role in this lab |
 | --- | --- |
-| Microsoft Foundry Agent Monitoring Dashboard (preview) | First operational view for traffic, latency, token use, success and evaluation signals |
+| Microsoft Foundry Agent Monitoring Dashboard | First operational view for traffic, latency, token use, success and evaluation signals |
 | Microsoft Foundry Tracing | Exact request, response, spans, Response ID and Trace ID |
 | Application Insights Logs | Structured telemetry discovery and version-scoped KQL |
 | Azure Monitor log alerts (generally available) | Scheduled detection and a retained fired-alert record |

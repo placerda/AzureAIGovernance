@@ -54,9 +54,9 @@ commercial scope, a Definition of Use, or a detailed product runbook.
 
 | Area | Guidance |
 | --- | --- |
-| Native operational view | Foundry traces and the preview Agent Monitoring Dashboard connected to Azure Monitor Application Insights |
+| Native operational view | Foundry traces and the Agent Monitoring Dashboard connected to Azure Monitor Application Insights |
 | Extended telemetry | OpenTelemetry and Application Insights for application, model, tool, dependency, and custom operational signals |
-| Quality in production | Preview recurring evaluation where supported, correlated with traces and agent versions |
+| Quality in production | Recurring evaluation where supported, correlated with traces and agent versions |
 | Incident learning | Reviewed trace and evaluation evidence promoted into regression coverage |
 | AgentOps Accelerator | Foundry-specific reference for reading Foundry and Application Insights signals, readiness findings, and evidence packaging |
 
@@ -437,7 +437,7 @@ controls, and operating practice.
 7. Compare telemetry ingestion, retention, and query cost with the approved
    limits. Record any sampling, retention, or access change and its expected
    diagnostic impact.
-8. For each platform, preview, model, connector, or policy change, record the
+8. For each platform, model, connector, or policy change, record the
    affected agent capability, required test, owner, and target date.
 9. In each service review, record decisions, accepted risks, owners, due dates,
    and the evidence that triggered each improvement.

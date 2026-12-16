@@ -42,9 +42,7 @@ python -m unittest discover agentops\workshop\labs\02-ship\class-repo\tests -v
 11. Test the invitation with participant-level repository and project access.
 
 The lab pins the beta `azure.ai.agents` extension at `1.0.0-beta.23`. The
-endpoint-selector production-promotion guidance is preview. Do not describe
-all hosted-agent capabilities as preview. The pipeline prints
-`azd ai agent version` in the pipeline. Rehearse again before delivery if the
+pipeline prints `azd ai agent version`. Rehearse again before delivery if the
 pinned version is no longer available.
 
 ## Present the module

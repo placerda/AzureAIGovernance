@@ -226,8 +226,8 @@ before applying release criteria.
    agent version or configuration it validates.
 6. Keep a small smoke set for fast feedback and a broader regression set for
    release confidence.
-7. In Microsoft Foundry, traces can be converted into an evaluation dataset
-   where the preview capability is available. Review, redact, label, and approve
+7. In Microsoft Foundry, traces can be converted into an evaluation dataset.
+   Review, redact, label, and approve
    the generated cases before adding them to a maintained test set.
 
 **Implementation resources**
@@ -320,7 +320,7 @@ feedback loop.
 
 ### Activities
 
-1. Define triggers for recurring evaluation where the preview capability is available:
+1. Define triggers for recurring evaluation:
    - prompt, instruction, model, knowledge, tool, connector, or policy change;
    - pull request or release candidate;
    - scheduled regression run;
@@ -350,8 +350,7 @@ feedback loop.
 - Use scheduled or continuous evaluation where supported and appropriate.
 - Enable tracing and retain the identifiers needed to connect agent behavior,
   evaluation results, and active versions.
-- Use reviewed traces to generate or refresh evaluation datasets where the
-  preview capability is available.
+- Use reviewed traces to generate or refresh evaluation datasets.
 - Correlate evaluation results with traces to investigate agent, model, tool, and
   retrieval behavior.
 - Use Application Insights and the Foundry monitoring dashboard for production

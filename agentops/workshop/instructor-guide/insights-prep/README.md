@@ -28,14 +28,14 @@ In your workshop clone, open PowerShell in
 `agentops\workshop\instructor-guide\insights-prep`, beside
 [`Seed-InsightsDemo.ps1`](Seed-InsightsDemo.ps1).
 
-Preview the fixed batch for the exact training version without sending requests:
+Do a dry run of the fixed batch for the exact training version without sending requests:
 
 ```powershell
 $TrainingVersion = Read-Host 'Exact Foundry agent version URL from the workshop version record'
 pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion
 ```
 
-The preview shows the fixed batch: 12 copies of the lab's Outlook case and
+The dry run shows the fixed batch: 12 copies of the lab's Outlook case and
 4 supported VPN controls, interleaved in the same order each time. It does not
 call Azure or write evidence. Confirm the printed target before sending:
 

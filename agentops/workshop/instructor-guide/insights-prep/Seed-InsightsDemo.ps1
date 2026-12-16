@@ -36,7 +36,7 @@ $cases = @(foreach ($block in 1..4) {
 Write-Host "Target: $($target.Value)"
 Write-Host "Plan: $($cases.Count) synthetic requests (12 Outlook, 4 VPN)."
 if (-not $Submit) {
-    Write-Host 'Preview only. No Azure calls or files written.'
+    Write-Host 'Dry run only. No Azure calls or files written.'
     $cases | ForEach-Object { [pscustomobject]$_ }
     return
 }

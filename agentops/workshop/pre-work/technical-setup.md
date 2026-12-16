@@ -452,7 +452,7 @@ create and test an alert. There is nothing to package.
    already gives participants **Monitoring Reader**, **Log Analytics Reader**
    and **Privileged Monitoring Data Reader** for the protected generative AI
    content used in this workshop.
-   **Set the trace data rules.** Protected tables are in preview, and
+   **Set the trace data rules.** For protected tables,
    protection applies only to `AppGenAIContent`, not to copies in other tables,
    exports or datasets. In the connected Log Analytics workspace, open
    **Settings > Tables**, find `AppGenAIContent` and note its retention
