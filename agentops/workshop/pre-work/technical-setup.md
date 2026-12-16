@@ -45,14 +45,14 @@ Run one block at a time. If a command fails, stop before running the next one.
 
 #### Set the course folder
 
-For a new clone, use a short path in your home folder:
+For a new clone, open PowerShell in the folder where you want to keep the
+course files. Git will create an `agentops` subfolder there when you clone:
 
 ```powershell
-$RepoRoot = "$HOME\agentops"
+$RepoRoot = Join-Path $PWD.Path 'agentops'
 ```
 
-If you already cloned the course, keep that copy. Open PowerShell in the
-existing repository folder and run this instead:
+If you are already inside the course clone, run this instead:
 
 ```powershell
 $RepoRoot = $PWD.Path
