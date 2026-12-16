@@ -36,12 +36,21 @@ evaluates and requires approval of a candidate before promotion. This is
 **continuous improvement**: each problem found in production can become a
 proposed test for the next release.
 
-The core ends with the proposed test. In the optional **Advanced AgentOps
-workshop lab**, participants use Foundry Insights evidence to prioritize the
-Outlook issue, then turn their own trace into a dataset row in Foundry. They
-add the reviewed case to the versioned Git dataset, test the release gate and
-verify recovery on the released agent. The workshop does not enable recurring
-quality evaluation or use Agent Optimizer.
+The core ends with the proposed test. The problem found in Observe and
+Operate is the **Outlook status gap**. A user asks whether Outlook is down.
+The agent's status tool supports only VPN, so the agent cannot check Outlook.
+The released agent says so honestly and offers Service Desk escalation. The
+request succeeds, but the user still does not learn whether Outlook is down,
+and a request-error chart stays healthy.
+
+In the optional **Advanced AgentOps workshop lab**, participants turn that
+gap into a release control. Prepared Foundry Insights evidence shows several
+Outlook requests ending in the same fallback, which tells them the gap is
+worth a test. They add their
+own Outlook trace to a Foundry dataset, add the reviewed case to the
+versioned Git dataset, and prove that the release gate blocks a version that
+falsely reports Outlook as operational. Then they verify recovery on the
+released agent.
 
 The **AgentOps workshop labs** page is the starting point for
 participants. It brings together links to pre-work and each module's lab.
