@@ -48,7 +48,7 @@ Run one block at a time. If a command fails, stop before running the next one.
 For a new clone, use a short path in your home folder:
 
 ```powershell
-$RepoRoot = "$HOME\agentops-workshop"
+$RepoRoot = "$HOME\agentops"
 ```
 
 If you already cloned the course, keep that copy. Open PowerShell in the
