@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import sysconfig
+import tempfile
 import unittest
 from unittest.mock import patch
 import uuid
@@ -277,33 +278,48 @@ $BaselineAgent = '{TARGET}'
 class TeachingAssetTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
     def test_instructor_source_setup_accepts_complete_and_rejects_missing_files(self):
-        repo = LAB.parents[3]
         guide = LAB.parents[1] / "pre-work" / "technical-setup.md"
         setup = next(
             block for block in re.findall(
                 r"```powershell\n(.*?)\n```", guide.read_text(encoding="utf-8"), re.S,
             )
-            if "Read-Host" in block and "Repository:" in block
+            if "Open-InstructorWorkspace.ps1" in block
         )
-        incomplete = LAB / ".local" / f"incomplete-source-{uuid.uuid4().hex}"
-        incomplete.mkdir(parents=True)
-        self.addCleanup(shutil.rmtree, incomplete)
-        for root, expected in ((repo, 0), (incomplete, 1)):
-            with self.subTest(complete=expected == 0):
+        for complete in (True, False):
+            with self.subTest(complete=complete), tempfile.TemporaryDirectory() as work:
+                root = Path(work).resolve() / "Course checkout"
+                workshop = root / "agentops" / "workshop"
+                prework = workshop / "pre-work"
+                prework.mkdir(parents=True)
+                script = "Open-InstructorWorkspace.ps1"
+                shutil.copyfile(guide.with_name(script), prework / script)
+                evaluate = workshop / "labs" / "01-evaluate"
+                for file in (
+                    prework / "foundry-environment.md",
+                    workshop / "labs" / "shared" / "helpdesk-agent" / "main.py",
+                    evaluate / "requirements.txt",
+                    evaluate / "assets" / "agentops.yaml",
+                    evaluate / "assets" / "turns.jsonl",
+                ):
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.touch()
+                if not complete:
+                    (evaluate / "assets" / "turns.jsonl").unlink()
                 path = str(root).replace("'", "''")
                 result = subprocess.run(
                     ["pwsh", "-NoProfile", "-Command",
-                     f"function Read-Host {{ '{path}' }}\n{setup}"],
+                     f"$RepoRoot = '{path}'\n{setup}"],
                     capture_output=True, text=True, encoding="utf-8",
                     timeout=30, check=False,
                 )
-                self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
-                if expected == 0:
-                    self.assertIn(f"Repository: {repo}", result.stdout)
-                    self.assertIn(f"Local work: {LAB / '.local'}", result.stdout)
+                self.assertEqual(result.returncode, 0 if complete else 1,
+                                 result.stdout + result.stderr)
+                self.assertEqual((evaluate / ".local").is_dir(), complete)
+                if complete:
+                    self.assertIn(f"Repository: {root}", result.stdout)
+                    self.assertIn(f"Local work: {evaluate / '.local'}", result.stdout)
                 else:
-                    self.assertIn("Course file missing:", result.stderr)
-                    self.assertEqual(list(incomplete.iterdir()), [])
+                    self.assertIn(r"Course file missing: assets\turns.jsonl", result.stderr)
 
     def test_main_dataset_is_eight_live_agent_inputs(self):
         rows = [

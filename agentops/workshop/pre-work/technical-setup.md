@@ -39,82 +39,75 @@ and Operate, or Advanced.
 
 ### A. Get the course files and open PowerShell
 
-You rehearse with the same repository that participants clone.
+Open PowerShell and run `git --version`. If Git is missing, use the
+[Git installation instructions](README.md#use-a-prepared-machine-or-install-only-missing-tools).
+Run one block at a time. If a command fails, stop before running the next one.
 
-**What this block does:** checks Git and the commit identity needed later, then
-downloads or resumes the canonical course repository.
+#### Set the course folder
 
-```powershell
-$ErrorActionPreference = 'Stop'
-git --version
-if ($LASTEXITCODE -ne 0) { throw 'Git is unavailable. Install Git for Windows, reopen PowerShell, and retry.' }
-$GitName = [string](git config --global user.name)
-$GitEmail = [string](git config --global user.email)
-$GitName = $GitName.Trim()
-$GitEmail = $GitEmail.Trim()
-if (-not $GitName -or -not $GitEmail) {
-    throw 'Set git config --global user.name and user.email before cloning or creating the class repository.'
-}
-$Root = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'AgentOps-workshop'
-New-Item -ItemType Directory -Force $Root | Out-Null
-$Repo = Join-Path $Root 'AzureAIGovernance'
-$ExpectedRemote = 'https://github.com/placerda/AzureAIGovernance.git'
-if (-not (Test-Path $Repo)) {
-    git clone $ExpectedRemote $Repo
-} else {
-    $ActualRemote = [string](git -C $Repo remote get-url origin)
-    $ActualRemote = $ActualRemote.Trim()
-    if ($LASTEXITCODE -ne 0 -or $ActualRemote -ne $ExpectedRemote) {
-        throw "Existing repository origin '$ActualRemote' does not match '$ExpectedRemote'."
-    }
-    $Changes = git -C $Repo status --short --untracked-files=no
-    if ($LASTEXITCODE -ne 0) { throw 'Could not check the existing course repository.' }
-    if ($Changes) {
-        $Changes | Write-Host
-        throw "Local changes in '$Repo'. See the recovery steps below before updating."
-    }
-    git -C $Repo switch main
-    if ($LASTEXITCODE -ne 0) { throw 'Could not switch the course repository to main.' }
-    git -C $Repo pull --ff-only origin main
-}
-if ($LASTEXITCODE -ne 0) { throw 'Course repository preparation failed.' }
-$Repo
-```
-
-If the block lists local changes, save or commit them before trying again.
-If only the one-pager PDF changed, save that file in a Git stash and rerun the
-block. This leaves other files alone:
+This is the same folder the participants use. If you cloned elsewhere, set
+`$RepoRoot` to the full path of that clone instead.
 
 ```powershell
-git -C $Repo stash push -m "Save local workshop one-pager" -- agentops/workshop/one-pager/agentops-vbd-one-pager.pdf
+$Docs = [Environment]::GetFolderPath('MyDocuments')
+$RepoRoot = Join-Path $Docs 'AgentOps-workshop\AzureAIGovernance'
 ```
 
-Keep the stash if you need your local PDF later. Do not apply it over the
-updated course files before rehearsing.
+#### Download or update the files
 
-**What this block does:** asks for that path, checks the course files and sets it for the next commands.
+**First time?** Download the course files:
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$RepoRoot = (Resolve-Path (Read-Host 'Repository folder path')).Path
-$EvaluateRoot = Join-Path $RepoRoot 'agentops\workshop\labs\01-evaluate'
-$LocalRoot = Join-Path $EvaluateRoot '.local'
-foreach ($file in @(
-    'requirements.txt', 'assets\agentops.yaml', 'assets\turns.jsonl',
-    '..\shared\helpdesk-agent\main.py', '..\..\pre-work\foundry-environment.md'
-)) {
-    if (-not (Test-Path (Join-Path $EvaluateRoot $file))) {
-        throw "Course file missing: $file. Ask the maintainer to publish the complete source before proceeding."
-    }
-}
-Set-Location $RepoRoot
-"Repository: $RepoRoot"
-"Evaluate lab: $EvaluateRoot"
-"Local work: $LocalRoot"
+git clone --branch main https://github.com/placerda/AzureAIGovernance.git $RepoRoot
 ```
 
-If it stops with `Course file missing`, paste the clone path, not a subfolder.
-Keep this window open; if you close it, run the block again.
+**Already have the clone?** Check its remote and the branch before updating:
+
+```powershell
+git -C $RepoRoot remote get-url origin
+git -C $RepoRoot status --short --branch
+```
+
+The remote must be `https://github.com/placerda/AzureAIGovernance.git` (the
+`.git` suffix is optional). If Git lists changed files, save or commit them
+before updating. If it only lists the one-pager PDF, use the recovery below.
+Once the working tree is clean, run `git -C $RepoRoot switch main` if you are
+on a different branch. Then update:
+
+```powershell
+git -C $RepoRoot pull --ff-only origin main
+```
+
+<details>
+<summary>Save a locally modified one-pager before updating</summary>
+
+Save only the PDF in a Git stash so the update can replace the working copy
+without losing your version:
+
+```powershell
+$Pdf = 'agentops/workshop/one-pager/agentops-vbd-one-pager.pdf'
+git -C $RepoRoot stash push -m 'Save local one-pager' -- $Pdf
+```
+
+Check `git -C $RepoRoot status --short --branch` again, then run the update.
+Leave the saved PDF in the stash while you rehearse with the updated files.
+
+</details>
+
+#### Open the course folder
+
+The [workspace script](Open-InstructorWorkspace.ps1) checks the required
+course files and opens the clone. It also prepares the local folder where
+you'll save the agent version references.
+
+```powershell
+. "$RepoRoot\agentops\workshop\pre-work\Open-InstructorWorkspace.ps1"
+```
+
+It prints the repository path. Keep this PowerShell window open. If you
+close it, repeat [Set the course folder](#set-the-course-folder) and
+[Open the course folder](#open-the-course-folder) in a new window. You do not
+need to clone or update again.
 
 If you change course files, push them to `main` before the class.
 
@@ -122,28 +115,26 @@ If you change course files, push them to `main` before the class.
 
 ### B. Install the deployment tools
 
-1. Follow [Python 3.11 and Azure CLI installation](README.md#use-a-prepared-machine-or-install-only-missing-tools).
-2. Run `azd version`. If it is not recognized, run `winget install microsoft.azd`
-   (without `winget`, use the [Windows azd installer](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd?pivots=os-windows)).
-3. After installation, reopen PowerShell and repeat step A's folder block.
-4. Run the following commands to enable Foundry deployment:
+Follow the [Python 3.11 and Azure CLI tool checks](README.md#use-a-prepared-machine-or-install-only-missing-tools).
+Then run `azd version`. If it is not recognized, run `winget install microsoft.azd`
+or use the [Windows azd installer](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd?pivots=os-windows).
+If you install a tool, reopen PowerShell and follow the two folder steps at
+the end of section A before continuing.
 
-**What this block does:** adds the Foundry agent extension to the Azure Developer CLI.
+Check that Azure Developer CLI can deploy Foundry agents:
 
 ```powershell
-azd version
-if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI is unavailable. Contact the software administrator.' }
-azd extension install microsoft.foundry
-if ($LASTEXITCODE -ne 0) { throw 'Foundry extension installation failed. Contact the software administrator.' }
 azd ai agent --help
-if ($LASTEXITCODE -ne 0) { throw 'Foundry agent commands are unavailable.' }
 ```
 
-The tools are ready when the block ends without an error and shows the help
-for `azd ai agent`.
+If the agent commands are missing, install the extension and run the help
+command again. Continue when it shows the available agent commands.
 
-You don't need VS Code or any extension: any text editor works, and the
-workshop uses the agent running in Foundry, not a copy on your computer.
+```powershell
+azd extension install microsoft.foundry
+```
+
+Any text editor works. You don't need VS Code or a VS Code extension.
 
 <a id="prepare-and-check-the-evaluation-tools"></a>
 
@@ -154,47 +145,40 @@ sends the test requests to Foundry and brings back the scores. Install it now,
 before creating anything in Azure, so that a package problem shows up early.
 Keep using the PowerShell window from step A.
 
-Start by setting the tool paths. Run this on every machine:
-
-**What this block does:** lets you type `agentops` in this PowerShell window and creates your `.local` work folder.
+Open the Evaluate lab folder, which contains the package list:
 
 ```powershell
-$EvalPython = Join-Path $EvaluateRoot '.venv\Scripts\python.exe'
-$env:Path = (Join-Path $EvaluateRoot '.venv\Scripts') + ';' + $env:Path
-New-Item -ItemType Directory -Force $LocalRoot | Out-Null
+Set-Location -LiteralPath $EvaluateRoot -ErrorAction Stop
 ```
 
-On a new machine, install the tool. On a prepared machine, skip this block.
-
-**What this block does:** installs the AgentOps Accelerator CLI in its own Python environment.
+If the tool is not installed yet, create its Python environment and install
+the pinned packages. Run one line at a time. If `.venv` already exists, skip
+the first line.
 
 ```powershell
-if (-not (Test-Path $EvalPython)) {
-    py -3.11 -m venv (Join-Path $EvaluateRoot '.venv')
-    if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed.' }
-}
-& $EvalPython -m pip install -r (Join-Path $EvaluateRoot 'requirements.txt')
-if ($LASTEXITCODE -ne 0) { throw 'Evaluation packages unavailable. See the installation failure guidance below.' }
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Then, on any machine, confirm that the installation works:
-
-**What this block does:** checks that the AgentOps Accelerator CLI is installed correctly.
+On any machine, check that the packages are compatible and that the CLI
+prints its version:
 
 ```powershell
-& $EvalPython -m pip check
-if ($LASTEXITCODE -ne 0) { throw 'Evaluation dependencies conflict. Contact the package administrator.' }
-agentops --version
-if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable.' }
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\agentops.exe --version
 ```
-
-The installation works when the block ends by printing the CLI version.
 
 If a package fails to install, send the package name and `requirements.txt` to
 your software administrator. Ask them to publish those exact versions in your
 approved package source, or to give you a prepared machine. Don't switch to
 older versions or another package source, because participants must use the
 same versions.
+
+When both checks pass, return to the course folder:
+
+```powershell
+Set-Location -LiteralPath $RepoRoot
+```
 
 <a id="c-obtain-approved-values-and-authenticate"></a>
 
@@ -301,6 +285,9 @@ If it closed, repeat both.
 The starting files are already in the workshop files you downloaded in
 step 1, in the [class repository seed](../labs/02-ship/class-repo/README.md).
 You only copy that folder and push it.
+
+Before your first commit, follow **Tell Git who you are** in the
+[Ship pre-work](README.md#ship) if you have not set a Git name and email.
 
 **a) Copy the starting files.**
 

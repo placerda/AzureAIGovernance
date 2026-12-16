@@ -304,9 +304,10 @@ address or Azure OpenAI endpoint.
 The [resource lookup command](https://learn.microsoft.com/cli/azure/resource#az-resource-show)
 must return the existing project; constructing its path is not proof that it exists.
 
-Keep the window open for deployment. If it closes, repeat the
-[machine guide's folder block](technical-setup.md#a-download-the-workshop-source-and-open-powershell)
-and this section; neither recreates resources.
+Keep the window open for deployment. If it closes, repeat
+[Set the course folder](technical-setup.md#set-the-course-folder),
+[Open the course folder](technical-setup.md#open-the-course-folder), and
+this section. None of those steps creates resources.
 Keep the project browser link, names and model versions with the instructor's files,
 not in the public repository.
 
