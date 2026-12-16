@@ -45,12 +45,17 @@ Run one block at a time. If a command fails, stop before running the next one.
 
 #### Set the course folder
 
-This is the same folder the participants use. If you cloned elsewhere, set
-`$RepoRoot` to the full path of that clone instead.
+For a new clone, use a short path in your home folder:
 
 ```powershell
-$Docs = [Environment]::GetFolderPath('MyDocuments')
-$RepoRoot = Join-Path $Docs 'AgentOps-workshop\AzureAIGovernance'
+$RepoRoot = "$HOME\agentops-workshop"
+```
+
+If you already cloned the course, keep that copy. Open PowerShell in the
+existing repository folder and run this instead:
+
+```powershell
+$RepoRoot = $PWD.Path
 ```
 
 #### Download or update the files
