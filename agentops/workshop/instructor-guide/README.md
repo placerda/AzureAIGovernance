@@ -148,9 +148,10 @@ Follow **deck, lab or demo, then discussion**. Use the module guide for
 facilitation and the participant lab for execution steps. Focus on what the
 results mean, not just whether a command finished.
 
-When you show your own results instead of a participant's, say so.
-If a live activity is blocked, use the rehearsed alternative and explain the
-limitation.
+If a participant's run fails or times out, show the results from your
+rehearsal instead. Tell the class that these results come from your rehearsal,
+not from the live run, so nobody thinks the live run succeeded. If a live
+activity is blocked, use the rehearsed alternative and explain the limitation.
 
 Close by asking what participants would apply first in their own projects.
 Capture their questions, takeaways and open gaps, and point them to the
