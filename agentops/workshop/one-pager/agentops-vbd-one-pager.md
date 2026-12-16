@@ -25,11 +25,10 @@ AI agents. Familiarity with Azure and agent development is recommended.
 
 - Apply AgentOps practices to your own project.
 - Choose evaluation metrics and acceptance criteria.
-- Configure tracing to capture agent behavior.
 - Evaluate agent responses and actions.
+- Use traces to investigate agent behavior.
 - Automate evaluation and deployment.
 - Monitor agent quality and performance.
-- Plan preview recurring evaluation.
 - Respond to failures and improve the agent.
 
 ## Methodology
@@ -42,9 +41,9 @@ AI agents. Familiarity with Azure and agent development is recommended.
 
 | Module | Topics |
 | --- | --- |
-| **Evaluate** | Evaluators, datasets, rubrics, preview red-team scans. |
+| **Evaluate** | Evaluators, datasets, acceptance criteria, traces. |
 | **Ship** | Versioning, CI/CD, release gates and approvals, rollback. |
-| **Observe<br/>and Operate** | Traces, preview dashboard and recurring evaluation, Azure Monitor alerts, incidents. |
+| **Observe<br/>and Operate** | Agent Monitoring Dashboard, traces, log queries, Azure Monitor alerts. |
 
 Observe and Operate are distinct practices taught together.
 
@@ -85,7 +84,7 @@ to its own projects.
 
 ## Optional advanced module
 
-**Additional 2h 20m hands-on (level 400).**
+**Additional 3h 5m hands-on (level 400).**
 
 Turn one incident into a regression gate, prove containment, restore production,
 and retain recovery evidence and a tested runbook.
