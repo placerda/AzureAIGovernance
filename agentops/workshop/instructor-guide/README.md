@@ -121,8 +121,11 @@ new version is the subject of Ship, where participants run the release pipeline.
 
 ### 3. Rehearse and invite the participants
 
-Do what participants will do, using a fresh clone of the repository and the
-test account the Azure administrator created with participant permissions. Follow the same
+Do what participants will do, using a fresh clone of the repository and a
+separate test account that has only the participant roles. The Azure
+administrator creates this account when [giving people access](../pre-work/foundry-environment.md#4-give-people-access).
+Do not rehearse with your own account: its extra permissions can hide access
+problems that participants will have. Follow the same
 **participant pre-work** and the selected lab, then practise explaining the results and the closing decision.
 Keep your own rehearsal results: you show them on screen if a participant's
 run fails or times out.
