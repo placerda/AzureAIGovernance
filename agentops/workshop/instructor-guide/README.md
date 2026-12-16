@@ -36,12 +36,13 @@ evaluates and requires approval of a candidate before promotion. This is
 **continuous improvement**: each problem found in production can become a
 proposed test for the next release.
 
-The core ends with the proposed test. The problem found in Observe and
-Operate is the **Outlook status gap**. A user asks whether Outlook is down.
+In the three core modules, the problem found in Observe and Operate is the
+**Outlook status gap**. A user asks whether Outlook is down.
 The agent's status tool supports only VPN, so the agent cannot check Outlook.
 The released agent says so honestly and offers Service Desk escalation. The
 request succeeds, but the user still does not learn whether Outlook is down,
-and a request-error chart stays healthy.
+and a request-error chart stays healthy. Participants record a proposed test
+for this gap, and the core modules end there.
 
 In the optional **Advanced AgentOps workshop lab**, participants turn that
 gap into a release control. Prepared Foundry Insights evidence shows several
