@@ -88,8 +88,7 @@ the session; they teach the same release decisions.
 ### 2. Prepare the environment
 
 Participants work in a shared **sandbox**: a Microsoft Foundry project where
-the sample help desk agent is deployed. They generate their own results there,
-as a team would in daily work; nothing is copied from an earlier delivery.
+the sample help desk agent is deployed.
 
 Ask the workshop organizer whether such a project already exists. You can reuse
 it if both agent versions used in the lab, the **baseline** and the
