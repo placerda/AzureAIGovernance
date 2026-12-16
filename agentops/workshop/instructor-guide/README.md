@@ -238,9 +238,8 @@ modules.
 **4. Teach and discuss the decision**
 
 - Go back to your module guide and teach the session.
-- For the discussion, use
-  [Continuous improvement in Microsoft Foundry at Ignite](https://azure.microsoft.com/en-us/blog/continuous-improvement-comes-to-microsoft-foundry/#how-continuous-improvement-works)
-  to connect the workshop decisions to Foundry's improvement cycle.
+- Ask which production finding the team would turn into a test and what
+  evidence would justify shipping the next version.
 
 ## Find the material
 
