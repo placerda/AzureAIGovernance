@@ -67,14 +67,30 @@ if (-not (Test-Path $Repo)) {
     if ($LASTEXITCODE -ne 0 -or $ActualRemote -ne $ExpectedRemote) {
         throw "Existing repository origin '$ActualRemote' does not match '$ExpectedRemote'."
     }
+    $Changes = git -C $Repo status --short --untracked-files=no
+    if ($LASTEXITCODE -ne 0) { throw 'Could not check the existing course repository.' }
+    if ($Changes) {
+        $Changes | Write-Host
+        throw "Local changes in '$Repo'. See the recovery steps below before updating."
+    }
     git -C $Repo switch main
+    if ($LASTEXITCODE -ne 0) { throw 'Could not switch the course repository to main.' }
     git -C $Repo pull --ff-only origin main
 }
 if ($LASTEXITCODE -ne 0) { throw 'Course repository preparation failed.' }
 $Repo
 ```
 
-If the folder already exists, run `git -C <path> pull` instead.
+If the block lists local changes, save or commit them before trying again.
+If only the one-pager PDF changed, save that file in a Git stash and rerun the
+block. This leaves other files alone:
+
+```powershell
+git -C $Repo stash push -m "Save local workshop one-pager" -- agentops/workshop/one-pager/agentops-vbd-one-pager.pdf
+```
+
+Keep the stash if you need your local PDF later. Do not apply it over the
+updated course files before rehearsing.
 
 **What this block does:** asks for that path, checks the course files and sets it for the next commands.
 
