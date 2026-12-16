@@ -33,8 +33,8 @@ Observe and Operate are distinct practices taught together.
 Evaluate establishes a baseline for agent quality. Observe and Operate uses
 runtime evidence to identify a problem and record a proposed test. Ship
 evaluates and requires approval of a candidate before promotion. This is
-**continuous improvement**: every problem found in production becomes a test
-for the next release.
+**continuous improvement**: each problem found in production can become a
+proposed test for the next release.
 
 The core ends with the proposed test. In the optional **Advanced AgentOps
 workshop lab**, participants use Foundry Insights evidence to prioritize the
