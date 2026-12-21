@@ -73,11 +73,24 @@ git -C $RepoRoot remote get-url origin
 git -C $RepoRoot status --short --branch
 ```
 
-The remote must be `https://github.com/placerda/AzureAIGovernance.git` (the
-`.git` suffix is optional). If Git lists changed files, save or commit them
-before updating.
-Once the working tree is clean, run `git -C $RepoRoot switch main` if you are
-on a different branch. Then update:
+**Expected result:**
+
+```text
+https://github.com/placerda/AzureAIGovernance.git
+## main...origin/main
+```
+
+The first line is the course repository (the `.git` suffix is optional).
+`## main` means you are on the `main` branch, and no lines below it means you
+have no local changes. If the output differs:
+
+- **Another URL:** this folder is not the course clone. Set the course folder
+  again, or make a new clone in an empty folder.
+- **Another branch name after `##`:** run `git -C $RepoRoot switch main`.
+- **File lines below `##`:** you changed course files. Commit or save them
+  elsewhere first.
+
+Then update:
 
 ```powershell
 git -C $RepoRoot pull --ff-only origin main
