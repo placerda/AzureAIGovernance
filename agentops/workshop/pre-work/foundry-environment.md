@@ -40,6 +40,32 @@ instructions. Do not disable network restrictions to follow the course.
 
 ## 1. Create or reuse the project
 
+<a id="choose-the-region"></a>
+
+### Choose the region
+
+**Why this matters:** not every Azure region offers everything the workshop
+uses. Pick one region and use it for the resource group, the Foundry project
+and Application Insights. The region must support all of these:
+
+- [hosted agents (Agent Service)](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions), to run the help desk agent;
+- [batch evaluation](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-batch-evaluations), for the Evaluate and Ship labs;
+- [trace-to-dataset generation](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-data-generation), for the Advanced lab;
+- `gpt-5.4-mini` and `gpt-5-mini` with the **Global Standard** deployment type ([step 2](#2-deploy-the-two-models)).
+
+**Recommended:** East US 2. Regions that also met all four conditions when
+this guide was checked (December 2026): East US, Central US, North Central US,
+South Central US, West US, West US 3 and Sweden Central.
+
+**Avoid:** West US 2, which does not support hosted agents or trace-to-dataset
+generation. Regions change: if you pick one not listed here, check it against
+the four links above first.
+
+A supported region does not guarantee model capacity. If a model deployment
+fails for quota in [step 2](#2-deploy-the-two-models), ask the administrator
+for more quota, or choose another region from the list before creating
+anything else.
+
 ### Have a workshop resource group ready
 
 A **resource group** holds the Azure resources the owner will manage together.
@@ -48,7 +74,7 @@ If none exists, the subscription administrator follows these steps:
 
 1. In [Azure portal](https://portal.azure.com), open **Resource groups > Create**.
 2. Select the approved subscription and enter `rg-agentops-YYYYMMDD-initials`.
-3. Choose the approved region, then **Review + create > Create**.
+3. Choose the region from [Choose the region](#choose-the-region), then **Review + create > Create**.
 4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-resource-access-in-azure-portal).
 
 Use the workshop date and initials in the name. This creates the container for
@@ -64,13 +90,8 @@ evaluations. Creating it also creates its parent Foundry resource.
 3. Open the project selector at the upper left and select **Create new project**.
 4. Enter `agentops-YYYYMMDD-initials`, using your workshop date and initials.
 5. Open **Advanced options** and select the approved subscription and resource group.
-6. Select **East US 2** if the owner approved that region, then select **Create**.
-
-East US 2 supports hosted agents and cloud batch evaluation; it does not
-guarantee model capacity. If it is unavailable or prohibited, stop and have the
-administrator select a region in both the
-[hosted-agent list](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents#supported-regions)
-and [evaluation list](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network).
+6. Select the same region as the resource group (see
+   [Choose the region](#choose-the-region)), then select **Create**.
 
 **Expected:** resource creation completes and the new project's **Home** opens.
 For a failed creation, retain the error and ask the administrator to resolve it;
@@ -141,7 +162,8 @@ its Log Analytics workspace stores the underlying telemetry.
 **No Application Insights resource yet?**
 
 1. Open [Azure portal](https://portal.azure.com), search for **Application Insights**, then select **Create**.
-2. Select the approved subscription, workshop resource group and region.
+2. Select the approved subscription and workshop resource group, and the same
+   region as the Foundry project.
 3. Enter `appi-agentops-YYYYMMDD-initials`, using the same date and initials.
 4. Select the approved Log Analytics workspace, or keep the automatic new-workspace selection if its creation is approved.
 5. Select **Review + create**, then **Create**; wait for deployment to complete.
