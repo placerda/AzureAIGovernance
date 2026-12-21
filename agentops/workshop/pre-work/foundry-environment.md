@@ -57,9 +57,8 @@ and Application Insights. The region must support all of these:
 this guide was checked (December 2026): East US, Central US, North Central US,
 South Central US, West US, West US 3 and Sweden Central.
 
-**Avoid:** West US 2, which does not support hosted agents or trace-to-dataset
-generation. Regions change: if you pick one not listed here, check it against
-the four links above first.
+Regions change: if you pick one not listed here, check it against the four
+links above first.
 
 A supported region does not guarantee model capacity. If a model deployment
 fails for quota in [step 2](#2-deploy-the-two-models), ask the administrator
