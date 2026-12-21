@@ -24,9 +24,12 @@ Variables it sets in your window:
   $LocalRoot     Local work folder for files you create during setup.
 
 .OUTPUTS
-Two lines, for example:
-    Repository: C:\courses\agentops
-    Local work: C:\courses\agentops\agentops\workshop\labs\01-evaluate\.local
+A short summary, for example:
+    Workspace ready. All course files were found.
+      Repository: C:\courses\agentops
+      Local work: C:\courses\agentops\agentops\workshop\labs\01-evaluate\.local
+    Variables set in this window: $RepoRoot, $EvaluateRoot, $LocalRoot
+    Keep this window open. Next: B. Install the deployment tools.
 #>
 
 # The script lives in agentops\workshop\pre-work, three levels below the clone root.
@@ -49,5 +52,9 @@ foreach ($File in @(
 # Safe to run again: -Force keeps an existing folder and its contents.
 New-Item -ItemType Directory -Force -Path $LocalRoot -ErrorAction Stop | Out-Null
 Set-Location -LiteralPath $RepoRoot -ErrorAction Stop
-"Repository: $RepoRoot"
-"Local work: $LocalRoot"
+Write-Host ''
+Write-Host 'Workspace ready. All course files were found.' -ForegroundColor Green
+Write-Host "  Repository: $RepoRoot"
+Write-Host "  Local work: $LocalRoot"
+Write-Host 'Variables set in this window: $RepoRoot, $EvaluateRoot, $LocalRoot'
+Write-Host 'Keep this window open. Next: B. Install the deployment tools.' -ForegroundColor Cyan

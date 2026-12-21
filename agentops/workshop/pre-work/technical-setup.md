@@ -113,9 +113,9 @@ Keep the dot and space at the start: they keep the variables in your window.
 . "$RepoRoot\agentops\workshop\pre-work\Open-InstructorWorkspace.ps1"
 ```
 
-**Expected result:** two lines that start with `Repository:` and
-`Local work:`. If it reports `Course file missing`, your clone is incomplete:
-clone again in an empty folder. Keep this PowerShell window open. If you
+**Expected result:** `Workspace ready. All course files were found.`, followed
+by the repository and local work paths. If it reports `Course file missing`,
+your clone is incomplete: clone again in an empty folder. Keep this PowerShell window open. If you
 close it, repeat [Set the course folder](#set-the-course-folder) and
 [Open the course folder](#open-the-course-folder) in a new window. You do not
 need to clone or update again.
