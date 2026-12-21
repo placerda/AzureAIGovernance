@@ -47,7 +47,8 @@ Resource group  rg-agentops-YYYYMMDD-initials      <- you create it in Azure por
 ├── Foundry resource                               <- created for you with the project (1c)
 │   ├── Project  agentops-YYYYMMDD-initials        <- you create it in the Foundry portal (1c)
 │   └── Model deployments  agentops-agent, agentops-eval   (step 2)
-└── Application Insights  appi-agentops-...        (step 3)
+├── Application Insights                          (step 3; may already be created in 1c)
+└── Log Analytics workspace                        (created with Application Insights)
 ```
 
 You use two portals: **Azure portal** for the resource group, then the
@@ -120,8 +121,11 @@ inside that group.
 > to delete that new group, and create the project again.
 
 **Expected:** resource creation completes and the new project's **Home** opens.
-Back in Azure portal, the resource group from 1b now holds the Foundry resource
-(type **Foundry**) and its project.
+Back in Azure portal, the resource group from 1b lists the Foundry resource
+(type **Foundry**). The project is inside it, so it does not appear as a
+separate line. If the creation wizard offered to include typical resources,
+the group may also list an Application Insights resource and a Log Analytics
+workspace: keep them, step 3 uses them.
 For a failed creation, retain the error and ask the administrator to resolve it;
 do not create several replacement projects.
 
@@ -185,11 +189,21 @@ for quota and deployment details.
 agent's final answer. Application Insights stores the execution records;
 its Log Analytics workspace stores the underlying telemetry.
 
-1. In the project, select **Agents** in the left navigation, then **Traces**.
-2. Select **Connect** and choose the owner's existing Application Insights resource.
-3. Select **Connect** again and wait for the success message.
+**First check whether monitoring already exists.** Depending on the options
+chosen in 1c, the portal may already have created Application Insights and
+connected it to the project. In the project, select **Agents** in the left
+navigation, then **Traces**:
 
-**No Application Insights resource yet?**
+- **No Connect button, traces page opens:** monitoring is already connected.
+  Confirm it in **Manage > Project details > Connected resources** (see
+  below) and go to the expected result.
+- **Connect button shown, and the resource group already has an Application
+  Insights resource:** select **Connect**, choose that resource, select
+  **Connect** again and wait for the success message.
+- **Connect button shown, and no Application Insights resource exists:** create
+  one first, as below.
+
+**Create Application Insights:**
 
 1. Open [Azure portal](https://portal.azure.com), search for **Application Insights**, then select **Create**.
 2. Select the approved subscription and workshop resource group, and the same
