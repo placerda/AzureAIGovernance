@@ -75,29 +75,13 @@ git -C $RepoRoot status --short --branch
 
 The remote must be `https://github.com/placerda/AzureAIGovernance.git` (the
 `.git` suffix is optional). If Git lists changed files, save or commit them
-before updating. If it only lists the one-pager PDF, use the recovery below.
+before updating.
 Once the working tree is clean, run `git -C $RepoRoot switch main` if you are
 on a different branch. Then update:
 
 ```powershell
 git -C $RepoRoot pull --ff-only origin main
 ```
-
-<details>
-<summary>Save a locally modified one-pager before updating</summary>
-
-Save only the PDF in a Git stash so the update can replace the working copy
-without losing your version:
-
-```powershell
-$Pdf = 'agentops/workshop/one-pager/agentops-vbd-one-pager.pdf'
-git -C $RepoRoot stash push -m 'Save local one-pager' -- $Pdf
-```
-
-Check `git -C $RepoRoot status --short --branch` again, then run the update.
-Leave the saved PDF in the stash while you rehearse with the updated files.
-
-</details>
 
 #### Open the course folder
 
