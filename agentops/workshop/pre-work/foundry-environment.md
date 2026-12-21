@@ -76,23 +76,33 @@ If none exists, the subscription administrator follows these steps:
 3. Choose the region from [Choose the region](#choose-the-region), then **Review + create > Create**.
 4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-resource-access-in-azure-portal).
 
-Use the workshop date and initials in the name. This creates the container for
-the resources, not a Foundry project. Keep permission scoped to this group.
+Use the workshop date and initials in the name. The group is only a container:
+it is empty until the next step puts the Foundry resource and project in it.
+Keep permission scoped to this group.
 
 ### Create a new workshop project
 
 **Why this step:** the project is where Foundry will run the agent and keep
-evaluations. Creating it also creates its parent Foundry resource.
+evaluations.
+
+A project always lives inside a **Foundry resource**, which holds the model
+deployments. You do not create the Foundry resource separately: when you create
+the project from the Foundry portal, the portal creates the Foundry resource
+for you, in the resource group and region you select under **Advanced
+options**.
 
 1. Open [Microsoft Foundry](https://ai.azure.com) and sign in with the approved account.
 2. Turn on **New Foundry** if the portal offers that switch.
 3. Open the project selector at the upper left and select **Create new project**.
 4. Enter `agentops-YYYYMMDD-initials`, using your workshop date and initials.
-5. Open **Advanced options** and select the approved subscription and resource group.
-6. Select the same region as the resource group (see
+5. Open **Advanced options**. Select the approved subscription and the resource
+   group you just created.
+6. In **Location**, select the same region as the resource group (see
    [Choose the region](#choose-the-region)), then select **Create**.
 
 **Expected:** resource creation completes and the new project's **Home** opens.
+In Azure portal, the resource group now holds the Foundry resource and its
+project.
 For a failed creation, retain the error and ask the administrator to resolve it;
 do not create several replacement projects.
 
