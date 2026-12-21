@@ -40,9 +40,23 @@ instructions. Do not disable network restrictions to follow the course.
 
 ## 1. Create or reuse the project
 
+**What you will have at the end of steps 1 to 3:**
+
+```text
+Resource group  rg-agentops-YYYYMMDD-initials      <- you create it in Azure portal (1b)
+├── Foundry resource                               <- created for you with the project (1c)
+│   ├── Project  agentops-YYYYMMDD-initials        <- you create it in the Foundry portal (1c)
+│   └── Model deployments  agentops-agent, agentops-eval   (step 2)
+└── Application Insights  appi-agentops-...        (step 3)
+```
+
+You use two portals: **Azure portal** for the resource group, then the
+**Foundry portal** for the project. You never create the Foundry resource by
+hand: the Foundry portal creates it when you create the project.
+
 <a id="choose-the-region"></a>
 
-### Choose the region
+### 1a. Choose the region
 
 **Why this matters:** not every Azure region offers everything the workshop
 uses. Pick one region and use it for the resource group, the Foundry project
@@ -65,48 +79,55 @@ fails for quota in [step 2](#2-deploy-the-two-models), ask the administrator
 for more quota, or choose another region from the list before creating
 anything else.
 
-### Have a workshop resource group ready
+### 1b. Create the resource group (Azure portal)
 
-A **resource group** holds the Azure resources the owner will manage together.
-Use an existing, approved workshop resource group.
-If none exists, the subscription administrator follows these steps:
+A **resource group** is the folder in Azure that will hold everything the
+workshop creates, so you can manage and later delete it together. If the
+organizer already gave you an approved workshop resource group, skip to 1c.
+Otherwise, the subscription administrator creates it:
 
 1. In [Azure portal](https://portal.azure.com), open **Resource groups > Create**.
 2. Select the approved subscription and enter `rg-agentops-YYYYMMDD-initials`.
-3. Choose the region from [Choose the region](#choose-the-region), then **Review + create > Create**.
+3. Choose the region from [1a](#choose-the-region), then **Review + create > Create**.
 4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-resource-access-in-azure-portal).
 
-Use the workshop date and initials in the name. The group is only a container:
-it is empty until the next step puts the Foundry resource and project in it.
-Keep permission scoped to this group.
+**Expected:** the group exists and is empty. Keep permissions scoped to this
+group.
 
-### Create a new workshop project
+### 1c. Create the project (Foundry portal)
 
-**Why this step:** the project is where Foundry will run the agent and keep
-evaluations.
-
-A project always lives inside a **Foundry resource**, which holds the model
-deployments. You do not create the Foundry resource separately: when you create
-the project from the Foundry portal, the portal creates the Foundry resource
-for you, in the resource group and region you select under **Advanced
-options**.
+**Why this step:** the project is where the agent runs and where evaluations
+and traces are kept. Now switch from Azure portal to the Foundry portal. The
+**Advanced options** below are where you link the project to the resource
+group from 1b; the portal then creates the Foundry resource and the project
+inside that group.
 
 1. Open [Microsoft Foundry](https://ai.azure.com) and sign in with the approved account.
 2. Turn on **New Foundry** if the portal offers that switch.
 3. Open the project selector at the upper left and select **Create new project**.
 4. Enter `agentops-YYYYMMDD-initials`, using your workshop date and initials.
-5. Open **Advanced options**. Select the approved subscription and the resource
-   group you just created.
-6. In **Location**, select the same region as the resource group (see
-   [Choose the region](#choose-the-region)), then select **Create**.
+   **Do not select Create yet.**
+5. Open **Advanced options**. Select the approved subscription and, in
+   **Resource group**, the group you created in 1b.
+6. In **Location**, select the same region as the resource group
+   ([1a](#choose-the-region)). Check both fields again, then select **Create**.
+
+> [!WARNING]
+> If you select **Create** without opening **Advanced options**, the portal
+> creates a **new** resource group with a default name and region, and puts the
+> Foundry resource there. The project would then be outside your workshop group
+> and possibly in an unsupported region. If that happens, ask the administrator
+> to delete that new group, and create the project again.
 
 **Expected:** resource creation completes and the new project's **Home** opens.
-In Azure portal, the resource group now holds the Foundry resource and its
-project.
+Back in Azure portal, the resource group from 1b now holds the Foundry resource
+(type **Foundry**) and its project.
 For a failed creation, retain the error and ask the administrator to resolve it;
 do not create several replacement projects.
 
-### Reuse an existing Foundry project
+### Or: reuse an existing Foundry project
+
+Instead of 1b and 1c:
 
 1. Open its owner-approved browser link and compare the project name with the owner's assignment.
 2. Open **Home** and find the project endpoint.
