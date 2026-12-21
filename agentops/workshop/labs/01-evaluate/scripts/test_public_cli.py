@@ -139,6 +139,144 @@ class PublicCliTests(unittest.TestCase):
         self.assertFalse((self.workspace / ".agentops" / "results").exists())
 
     @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
+    def test_documented_learner_startup_preserves_prepared_files(self):
+        root = self.workspace / "learner"
+        prepared = root / ".local" / "workspace"
+        (prepared / ".agentops").mkdir(parents=True)
+        (prepared / "agentops.yaml").write_text(self.config, encoding="utf-8")
+        shutil.copyfile(ASSETS / "turns.jsonl", prepared / "turns.jsonl")
+        env_file = prepared / ".agentops" / ".env"
+        env_file.write_text(
+            "AZURE_AI_FOUNDRY_PROJECT_ENDPOINT="
+            "https://offline-fixture.services.ai.azure.com/api/projects/offline-fixture\n"
+            "AZURE_OPENAI_DEPLOYMENT=offline-judge\n", encoding="utf-8",
+        )
+        prepared_files = (prepared / "agentops.yaml", prepared / "turns.jsonl", env_file)
+        before = {path.name: path.read_bytes() for path in prepared_files}
+        startup = (LAB / "scripts" / "Initialize-Evaluate.ps1").read_text(encoding="utf-8")
+        # Reuse the tested CLI installation, not a second package install.
+        commands = {
+            "agentops.exe": Path(sysconfig.get_path("scripts")) / "agentops.exe",
+            "python.exe": Path(sys.executable),
+        }
+        for name, path in commands.items():
+            quoted = str(path).replace("'", "''")
+            startup = startup.replace(f"Join-Path $EvaluateRoot '.venv\\Scripts\\{name}'", f"'{quoted}'")
+        startup = startup.replace(
+            "& $Python -m pip check",
+            "Write-Output 'No broken requirements found.'; $global:LASTEXITCODE = 0",
+        )
+        env = dict(self.env, AZURE_AI_FOUNDRY_PROJECT_ENDPOINT="https://stale.invalid")
+        result = subprocess.run(
+            ["pwsh", "-NoProfile", "-Command", startup],
+            cwd=root, env=env, capture_output=True, text=True, encoding="utf-8",
+            input=f"{TARGET.split('/agents/')[0]}\n{TARGET[:-1]}2\n{TARGET}\noffline-judge\n",
+            timeout=90, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("offline-fixture", result.stdout)
+        self.assertIn("offline-judge", result.stdout)
+        self.assertNotIn("stale.invalid", result.stdout)
+        self.assertIn(f"candidate={TARGET}", (prepared / "targets.txt").read_text())
+        for path in prepared_files:
+            self.assertEqual(path.read_bytes(), before[path.name])
+        self.assertFalse((root / ".local" / "runs").exists())
+
+    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
+    def test_candidate_runner_rejects_missing_or_wrong_baseline_before_invoking_cli(self):
+        runner = LAB / "scripts" / "Invoke-LabEvaluation.ps1"
+        baseline = self.workspace / "runner-baseline"
+        baseline.mkdir()
+        command = f"""
+$ErrorActionPreference = 'Stop'
+function Invoke-TestCli {{ throw 'The CLI must not be invoked' }}
+$AgentOps = 'Invoke-TestCli'
+$Workspace = (Get-Location).Path
+$BaselineRun = Join-Path $Workspace 'runner-baseline'
+$BaselineAgent = '{TARGET}'
+. '{runner}' candidate
+"""
+        for target, expected in (
+            (None, "Baseline results are missing"),
+            (f"{TARGET[:-1]}9", "Baseline result target does not match"),
+        ):
+            with self.subTest(target=target):
+                if target is not None:
+                    (baseline / "results.json").write_text(
+                        json.dumps({"target": {"raw": target}}), encoding="utf-8"
+                    )
+                result = subprocess.run(
+                    ["pwsh", "-NoProfile", "-Command", command],
+                    cwd=self.workspace, env=self.env, capture_output=True,
+                    text=True, encoding="utf-8", timeout=30, check=False,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+
+    def test_missing_baseline_rejected_before_cloud_submission(self):
+        result = self.cli(
+            "eval", "run", "--config", "agentops.yaml",
+            "--baseline", "does-not-exist.json",
+            "--output", str(self.workspace / "not-produced"),
+        )
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("baseline file not found", result.stdout)
+        self.assertFalse((self.workspace / "not-produced" / "results.json").exists())
+
+    def test_report_renders_recorded_pass_fail_and_error_without_mutation(self):
+        fixture = json.loads(
+            (Path(__file__).parent / "fixtures" / "offline-results.json")
+            .read_text(encoding="utf-8")
+        )
+        for state in ("pass", "fail", "error"):
+            with self.subTest(state=state):
+                payload = json.loads(json.dumps(fixture))
+                if state != "pass":
+                    payload["summary"]["overall_passed"] = False
+                    payload["summary"]["thresholds_passed"] = 0
+                    payload["summary"]["threshold_pass_rate"] = 0
+                    payload["thresholds"][0]["passed"] = False
+                    payload["thresholds"][0]["actual"] = "2"
+                    payload["aggregate_metrics"]["coherence"] = 2
+                    payload["rows"][0]["metrics"][0]["value"] = 2
+                if state == "error":
+                    payload["rows"][0]["error"] = "OFFLINE FIXTURE invocation error"
+                    payload["rows"][0]["metrics"][0].update(
+                        value=None, error="OFFLINE FIXTURE grader error"
+                    )
+                    payload["aggregate_metrics"] = {}
+                    payload["thresholds"][0]["actual"] = "missing"
+                    payload["summary"].update(items_passed_all=0, items_pass_rate=0)
+                source = self.workspace / f"{state}.json"
+                output = self.workspace / f"{state}.md"
+                source.write_text(json.dumps(payload), encoding="utf-8")
+                original = source.read_bytes()
+                result = self.cli(
+                    "report", "generate", "--in", str(source), "--out", str(output)
+                )
+                self.assertEqual(result.returncode, 0, result.stdout)
+                report = output.read_text(encoding="utf-8")
+                self.assertIn("OFFLINE FIXTURE", report)
+                self.assertIn("PASS" if state == "pass" else "FAIL", report)
+                self.assertIn("coherence", report)
+                self.assertEqual(source.read_bytes(), original)
+                if state == "error":
+                    self.assertIn("Failed Invocations", report)
+                    self.assertIn("coherence=ERR", report)
+
+    def test_corrupt_report_input_is_rejected(self):
+        source = self.workspace / "corrupt.json"
+        source.write_text('{"version": 1}', encoding="utf-8")
+        result = self.cli(
+            "report", "generate", "--in", str(source),
+            "--out", str(self.workspace / "corrupt.md"),
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertFalse((self.workspace / "corrupt.md").exists())
+
+
+class TeachingAssetTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
     def test_instructor_working_folders_require_the_course_clone(self):
         guide = LAB.parents[1] / "pre-work" / "technical-setup.md"
         setup = next(
