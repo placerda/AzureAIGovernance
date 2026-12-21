@@ -306,7 +306,7 @@ must return the existing project; constructing its path is not proof that it exi
 
 Keep the window open for deployment. If it closes, repeat
 [Set the course folder](technical-setup.md#set-the-course-folder),
-[Open the course folder](technical-setup.md#open-the-course-folder), and
+[Set the working folders](technical-setup.md#open-the-course-folder), and
 this section. None of those steps creates resources.
 Keep the project browser link, names and model versions with the instructor's files,
 not in the public repository.

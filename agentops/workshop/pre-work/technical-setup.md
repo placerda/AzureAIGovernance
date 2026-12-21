@@ -96,28 +96,29 @@ Then update:
 git -C $RepoRoot pull --ff-only origin main
 ```
 
-#### Open the course folder
+<a id="open-the-course-folder"></a>
 
-The [workspace script](Open-InstructorWorkspace.ps1) prepares this PowerShell
-window for the next steps. It does not install anything or touch Azure. It:
+#### Set the working folders
 
-- checks that the course files the setup needs are in the clone;
-- creates the `.local` folder in the Evaluate lab, where you'll save the agent
-  version references (Git ignores it);
-- sets `$RepoRoot`, `$EvaluateRoot` and `$LocalRoot`, used by later commands;
-- moves PowerShell to the root of the clone.
-
-Keep the dot and space at the start: they keep the variables in your window.
+Later commands use two folders inside the clone: the Evaluate lab, where you
+install the AgentOps CLI, and its `.local` folder, where you save the agent
+version references. Git ignores `.local`.
 
 ```powershell
-. "$RepoRoot\agentops\workshop\pre-work\Open-InstructorWorkspace.ps1"
+$EvaluateRoot = Join-Path $RepoRoot 'agentops\workshop\labs\01-evaluate'
+if (-not (Test-Path (Join-Path $EvaluateRoot 'requirements.txt'))) { throw "Course files not found in $RepoRoot. Set the course folder again." }
+$LocalRoot = (New-Item -ItemType Directory -Force -Path (Join-Path $EvaluateRoot '.local')).FullName
+$LocalRoot
 ```
 
-**Expected result:** `Workspace ready. All course files were found.`, followed
-by the repository and local work paths. If it reports `Course file missing`,
-your clone is incomplete: clone again in an empty folder. Keep this PowerShell window open. If you
-close it, repeat [Set the course folder](#set-the-course-folder) and
-[Open the course folder](#open-the-course-folder) in a new window. You do not
+**Expected result:** the path of the `.local` folder, ending in
+`agentops\workshop\labs\01-evaluate\.local`. If it reports
+`Course files not found`, `$RepoRoot` does not point to the course clone: go
+back to [Set the course folder](#set-the-course-folder).
+
+Keep this PowerShell window open. If you close it, repeat
+[Set the course folder](#set-the-course-folder) and
+[Set the working folders](#open-the-course-folder) in a new window. You do not
 need to clone or update again.
 
 If you change course files, push them to `main` before the class.
