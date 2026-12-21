@@ -54,7 +54,7 @@ The agent is named `agentops-helpdesk`. In a reused project, check
 for `azd`. Deploys nothing yet, and creates nothing in Azure.
 
 ```powershell
-Set-Location (Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent')
+Set-Location (Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent') -ErrorAction Stop
 $Location = az resource show --ids $ProjectId --query location --output tsv
 azd env new agentops-workshop --subscription $SubscriptionId --location $Location --no-prompt
 if ($LASTEXITCODE -ne 0) { azd env select agentops-workshop }
@@ -181,6 +181,14 @@ These are the deliberate bugs. A fluent answer alone does not show them.
 The AgentOps Accelerator CLI tests an exact version, so the evaluation settings
 need a reference that includes the version number.
 
+Run this in the same window as steps 2 and 3: it uses the version numbers
+they saved in `$BaselineVersion` and `$CandidateVersion`. If the window
+closed, do not redeploy. Restore `$RepoRoot` and `$ProjectEndpoint` as in
+[Foundry environment step 5](../../../pre-work/foundry-environment.md#5-copy-the-project-values-and-sign-in),
+then set both numbers from **Build > Agents > agentops-helpdesk** in the
+Foundry portal, for example `$BaselineVersion = '1'` and
+`$CandidateVersion = '2'`.
+
 **What this block does:** builds the two references and saves them in
 `versions.txt`. You use them in the Evaluate lab and in the class invitation.
 The file goes in the Evaluate lab's `.local` folder, which Git ignores, so your
@@ -188,7 +196,7 @@ project details are never committed to the public repository.
 
 ```powershell
 if (-not $BaselineVersion -or -not $CandidateVersion -or $BaselineVersion -eq $CandidateVersion) {
-    throw 'Deploy both versions before saving the references.'
+    throw 'Set $BaselineVersion and $CandidateVersion to two different version numbers first.'
 }
 $LocalRoot = "$RepoRoot\agentops\workshop\labs\01-evaluate\.local"
 New-Item -ItemType Directory -Force -Path $LocalRoot | Out-Null
@@ -199,8 +207,9 @@ Get-Content "$LocalRoot\versions.txt"
 ```
 
 **Expected result:** two lines, `Baseline: ...` and `Candidate: ...`, each
-ending in `/versions/` and a number. These are references for the CLI, not
-pages to open in a browser.
+ending in `/versions/` and a number. The file is
+`agentops\workshop\labs\01-evaluate\.local\versions.txt` inside your clone.
+These are references for the CLI, not pages to open in a browser.
 
 **Next:** [prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
 

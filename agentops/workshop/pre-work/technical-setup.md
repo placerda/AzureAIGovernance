@@ -45,18 +45,26 @@ Run one block at a time. If a command fails, stop before running the next one.
 
 #### Set the course folder
 
-For a new clone, open PowerShell in the folder where you want to keep the
-course files. Git will create an `agentops` subfolder there when you clone:
+Every command on these pages finds the course files through `$RepoRoot`, the
+folder that holds your clone. Set it first.
+
+**First time:** open PowerShell in the folder where you want to keep the
+course files. The clone will be created in an `agentops` subfolder there:
 
 ```powershell
 $RepoRoot = Join-Path $PWD.Path 'agentops'
 ```
 
-If you are already inside the course clone, run this instead:
+**Clone already exists** (an earlier workshop, or you reopened PowerShell):
+use the full path of that clone, wherever PowerShell is open, and check it:
 
 ```powershell
-$RepoRoot = $PWD.Path
+$RepoRoot = 'C:\full\path\to\agentops'
+Test-Path "$RepoRoot\agentops\workshop"
 ```
+
+**Expected result:** `True`. If you see `False`, the path is not the course
+clone: correct it before continuing.
 
 #### Download or update the files
 
@@ -65,6 +73,9 @@ $RepoRoot = $PWD.Path
 ```powershell
 git clone --branch main https://github.com/placerda/AzureAIGovernance.git $RepoRoot
 ```
+
+**Expected result:** Git finishes without an error, and `$RepoRoot` now holds
+the course files. Skip the rest of this section and go to step B.
 
 **Already have the clone?** Check its remote and the branch before updating:
 
@@ -96,9 +107,12 @@ Then update:
 git -C $RepoRoot pull --ff-only origin main
 ```
 
+**Expected result:** a list of updated files, or `Already up to date.`
+
 Keep this PowerShell window open: later steps use `$RepoRoot`. If you close
-it, repeat [Set the course folder](#set-the-course-folder) in a new window.
-You do not need to clone or update again.
+it, set `$RepoRoot` again with the **Clone already exists** block in
+[Set the course folder](#set-the-course-folder). You do not need to clone or
+update again.
 
 If you change course files, push them to `main` before the class.
 
@@ -109,8 +123,8 @@ If you change course files, push them to `main` before the class.
 Follow the [Python 3.11 and Azure CLI tool checks](README.md#use-a-prepared-machine-or-install-only-missing-tools).
 Then run `azd version`. If it is not recognized, run `winget install microsoft.azd`
 or use the [Windows azd installer](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd?pivots=os-windows).
-If you install a tool, reopen PowerShell and repeat
-[Set the course folder](#set-the-course-folder) before continuing.
+If you install a tool, reopen PowerShell and set `$RepoRoot` again with the
+**Clone already exists** block in [Set the course folder](#set-the-course-folder).
 
 Check that Azure Developer CLI can deploy Foundry agents:
 
@@ -140,8 +154,10 @@ The CLI is installed in the Evaluate lab folder, because that is where the
 evaluations run. Go to that folder:
 
 ```powershell
-Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
+Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate" -ErrorAction Stop
 ```
+
+If PowerShell cannot find the path, `$RepoRoot` is wrong: set it again.
 
 If the tool is not installed yet, create its Python environment and install
 the pinned packages. Run one line at a time. If `.venv` already exists, skip
@@ -159,6 +175,10 @@ prints its version:
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\agentops.exe --version
 ```
+
+**Expected result:** `No broken requirements found.` and `agentops 0.15.0`.
+The labs require exactly this version. If you see another version, run the
+install line again.
 
 If a package fails to install, send the package name and `requirements.txt` to
 your software administrator. Ask them to publish those exact versions in your
