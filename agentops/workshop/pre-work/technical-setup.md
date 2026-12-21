@@ -98,15 +98,24 @@ git -C $RepoRoot pull --ff-only origin main
 
 #### Open the course folder
 
-The [workspace script](Open-InstructorWorkspace.ps1) checks the required
-course files and opens the clone. It also prepares the local folder where
-you'll save the agent version references.
+The [workspace script](Open-InstructorWorkspace.ps1) prepares this PowerShell
+window for the next steps. It does not install anything or touch Azure. It:
+
+- checks that the course files the setup needs are in the clone;
+- creates the `.local` folder in the Evaluate lab, where you'll save the agent
+  version references (Git ignores it);
+- sets `$RepoRoot`, `$EvaluateRoot` and `$LocalRoot`, used by later commands;
+- moves PowerShell to the root of the clone.
+
+Keep the dot and space at the start: they keep the variables in your window.
 
 ```powershell
 . "$RepoRoot\agentops\workshop\pre-work\Open-InstructorWorkspace.ps1"
 ```
 
-It prints the repository path. Keep this PowerShell window open. If you
+**Expected result:** two lines that start with `Repository:` and
+`Local work:`. If it reports `Course file missing`, your clone is incomplete:
+clone again in an empty folder. Keep this PowerShell window open. If you
 close it, repeat [Set the course folder](#set-the-course-folder) and
 [Open the course folder](#open-the-course-folder) in a new window. You do not
 need to clone or update again.
