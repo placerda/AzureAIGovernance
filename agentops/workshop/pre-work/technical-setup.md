@@ -100,14 +100,27 @@ git -C $RepoRoot pull --ff-only origin main
 
 #### Set the working folders
 
-Later commands use two folders inside the clone: the Evaluate lab, where you
-install the AgentOps CLI, and its `.local` folder, where you save the agent
-version references. Git ignores `.local`.
+Two later steps work in specific folders of the clone:
+
+- **Step 1C** installs the AgentOps CLI, the tool that runs the evaluations,
+  in the Evaluate lab folder.
+- **Step 3** deploys two versions of the help desk agent and saves their
+  addresses in a `versions.txt` file. You need those addresses for the
+  Evaluate lab and for the class invitation. The file goes in a `.local`
+  folder that Git ignores, so your project details are never committed to
+  the public repository.
+
+The commands below save both folder paths in this PowerShell window, so the
+later steps can use them, and create the `.local` folder. The `if` line stops
+with a clear message if `$RepoRoot` does not point to the course clone.
 
 ```powershell
 $EvaluateRoot = Join-Path $RepoRoot 'agentops\workshop\labs\01-evaluate'
-if (-not (Test-Path (Join-Path $EvaluateRoot 'requirements.txt'))) { throw "Course files not found in $RepoRoot. Set the course folder again." }
-$LocalRoot = (New-Item -ItemType Directory -Force -Path (Join-Path $EvaluateRoot '.local')).FullName
+if (-not (Test-Path (Join-Path $EvaluateRoot 'requirements.txt'))) {
+    throw "Course files not found in $RepoRoot. Set the course folder again."
+}
+$LocalRoot = Join-Path $EvaluateRoot '.local'
+New-Item -ItemType Directory -Force -Path $LocalRoot | Out-Null
 $LocalRoot
 ```
 
