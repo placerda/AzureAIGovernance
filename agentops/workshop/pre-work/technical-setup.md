@@ -96,43 +96,9 @@ Then update:
 git -C $RepoRoot pull --ff-only origin main
 ```
 
-<a id="open-the-course-folder"></a>
-
-#### Set the working folders
-
-Two later steps work in specific folders of the clone:
-
-- **Step 1C** installs the AgentOps CLI, the tool that runs the evaluations,
-  in the Evaluate lab folder.
-- **Step 3** deploys two versions of the help desk agent and saves their
-  addresses in a `versions.txt` file. You need those addresses for the
-  Evaluate lab and for the class invitation. The file goes in a `.local`
-  folder that Git ignores, so your project details are never committed to
-  the public repository.
-
-The commands below save both folder paths in this PowerShell window, so the
-later steps can use them, and create the `.local` folder. The `if` line stops
-with a clear message if `$RepoRoot` does not point to the course clone.
-
-```powershell
-$EvaluateRoot = Join-Path $RepoRoot 'agentops\workshop\labs\01-evaluate'
-if (-not (Test-Path (Join-Path $EvaluateRoot 'requirements.txt'))) {
-    throw "Course files not found in $RepoRoot. Set the course folder again."
-}
-$LocalRoot = Join-Path $EvaluateRoot '.local'
-New-Item -ItemType Directory -Force -Path $LocalRoot | Out-Null
-$LocalRoot
-```
-
-**Expected result:** the path of the `.local` folder, ending in
-`agentops\workshop\labs\01-evaluate\.local`. If it reports
-`Course files not found`, `$RepoRoot` does not point to the course clone: go
-back to [Set the course folder](#set-the-course-folder).
-
-Keep this PowerShell window open. If you close it, repeat
-[Set the course folder](#set-the-course-folder) and
-[Set the working folders](#open-the-course-folder) in a new window. You do not
-need to clone or update again.
+Keep this PowerShell window open: later steps use `$RepoRoot`. If you close
+it, repeat [Set the course folder](#set-the-course-folder) in a new window.
+You do not need to clone or update again.
 
 If you change course files, push them to `main` before the class.
 
@@ -143,8 +109,8 @@ If you change course files, push them to `main` before the class.
 Follow the [Python 3.11 and Azure CLI tool checks](README.md#use-a-prepared-machine-or-install-only-missing-tools).
 Then run `azd version`. If it is not recognized, run `winget install microsoft.azd`
 or use the [Windows azd installer](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd?pivots=os-windows).
-If you install a tool, reopen PowerShell and follow the two folder steps at
-the end of section A before continuing.
+If you install a tool, reopen PowerShell and repeat
+[Set the course folder](#set-the-course-folder) before continuing.
 
 Check that Azure Developer CLI can deploy Foundry agents:
 
@@ -170,10 +136,11 @@ sends the test requests to Foundry and brings back the scores. Install it now,
 before creating anything in Azure, so that a package problem shows up early.
 Keep using the PowerShell window from step A.
 
-Open the Evaluate lab folder, which contains the package list:
+The CLI is installed in the Evaluate lab folder, because that is where the
+evaluations run. Go to that folder:
 
 ```powershell
-Set-Location -LiteralPath $EvaluateRoot -ErrorAction Stop
+Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
 ```
 
 If the tool is not installed yet, create its Python environment and install

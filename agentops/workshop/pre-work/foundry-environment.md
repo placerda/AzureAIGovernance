@@ -305,9 +305,8 @@ The [resource lookup command](https://learn.microsoft.com/cli/azure/resource#az-
 must return the existing project; constructing its path is not proof that it exists.
 
 Keep the window open for deployment. If it closes, repeat
-[Set the course folder](technical-setup.md#set-the-course-folder),
-[Set the working folders](technical-setup.md#open-the-course-folder), and
-this section. None of those steps creates resources.
+[Set the course folder](technical-setup.md#set-the-course-folder) and this
+section. None of those steps creates resources.
 Keep the project browser link, names and model versions with the instructor's files,
 not in the public repository.
 

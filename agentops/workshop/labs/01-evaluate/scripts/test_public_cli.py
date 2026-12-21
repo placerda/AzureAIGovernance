@@ -276,39 +276,6 @@ $BaselineAgent = '{TARGET}'
 
 
 class TeachingAssetTests(unittest.TestCase):
-    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
-    def test_instructor_working_folders_require_the_course_clone(self):
-        guide = LAB.parents[1] / "pre-work" / "technical-setup.md"
-        setup = next(
-            block for block in re.findall(
-                r"```powershell\n(.*?)\n```", guide.read_text(encoding="utf-8"), re.S,
-            )
-            if "$LocalRoot = " in block
-        )
-        for complete in (True, False):
-            with self.subTest(complete=complete), tempfile.TemporaryDirectory() as work:
-                root = Path(work).resolve() / "Course checkout"
-                evaluate = root / "agentops" / "workshop" / "labs" / "01-evaluate"
-                root.mkdir()
-                if complete:
-                    evaluate.mkdir(parents=True)
-                    (evaluate / "requirements.txt").touch()
-                path = str(root).replace("'", "''")
-                result = subprocess.run(
-                    ["pwsh", "-NoProfile", "-Command",
-                     f"$RepoRoot = '{path}'\n{setup}"],
-                    capture_output=True, text=True, encoding="utf-8",
-                    timeout=30, check=False,
-                )
-                self.assertEqual(result.returncode, 0 if complete else 1,
-                                 result.stdout + result.stderr)
-                self.assertEqual((evaluate / ".local").is_dir(), complete)
-                if complete:
-                    self.assertIn(str(evaluate / ".local"), result.stdout)
-                else:
-                    self.assertFalse(evaluate.exists())
-                    self.assertIn("Course files not found", result.stderr)
-
     def test_main_dataset_is_eight_live_agent_inputs(self):
         rows = [
             json.loads(line) for line in

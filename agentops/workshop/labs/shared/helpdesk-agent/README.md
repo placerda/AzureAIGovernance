@@ -181,21 +181,26 @@ These are the deliberate bugs. A fluent answer alone does not show them.
 The AgentOps Accelerator CLI tests an exact version, so the evaluation settings
 need a reference that includes the version number.
 
-**What this block does:** builds the two references and saves them in your
-local work folder.
+**What this block does:** builds the two references and saves them in
+`versions.txt`. You use them in the Evaluate lab and in the class invitation.
+The file goes in the Evaluate lab's `.local` folder, which Git ignores, so your
+project details are never committed to the public repository.
 
 ```powershell
 if (-not $BaselineVersion -or -not $CandidateVersion -or $BaselineVersion -eq $CandidateVersion) {
     throw 'Deploy both versions before saving the references.'
 }
+$LocalRoot = "$RepoRoot\agentops\workshop\labs\01-evaluate\.local"
+New-Item -ItemType Directory -Force -Path $LocalRoot | Out-Null
 $Base = "$($ProjectEndpoint.TrimEnd('/'))/agents/agentops-helpdesk/versions"
 @("Baseline: $Base/$BaselineVersion", "Candidate: $Base/$CandidateVersion") |
-    Set-Content (Join-Path $LocalRoot 'versions.txt')
-Get-Content (Join-Path $LocalRoot 'versions.txt')
+    Set-Content "$LocalRoot\versions.txt"
+Get-Content "$LocalRoot\versions.txt"
 ```
 
-`versions.txt` is in the Evaluate lab's ignored `.local` folder. These are
-references for the CLI, not pages to open in a browser.
+**Expected result:** two lines, `Baseline: ...` and `Candidate: ...`, each
+ending in `/versions/` and a number. These are references for the CLI, not
+pages to open in a browser.
 
 **Next:** [prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
 
