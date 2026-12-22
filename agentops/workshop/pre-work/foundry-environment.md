@@ -360,16 +360,17 @@ See [hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/
 evaluation needs the HTTPS project endpoint. They are different values.
 Signing in to the browser does not sign in either command-line tool.
 
-Copy these values from the screens, not from an example. All but the
-deployment names are on one page: in Foundry, **Manage > Project details**.
+Copy these values from your own screens. The examples only show the format;
+do not paste them. All but the deployment names are on one page: in Foundry,
+**Manage > Project details**.
 
-| Value | Where to copy it |
-| --- | --- |
-| Tenant ID | **Manage > Project details** > **Tenant ID** |
-| Project ID | **Manage > Project details** > **Project ID**. It also contains the subscription, resource group, parent resource and project names |
-| Project endpoint | **Manage > Project details** > **Project endpoint**. It ends in `/api/projects/<project name>` |
-| Agent model deployment name | **Build > Models** > **Deployments** tab > the deployment of `gpt-5.4-mini` from [step 2](#2-deploy-the-two-models), normally `agentops-agent` |
-| Scoring deployment name | Same tab > the deployment of `gpt-5-mini`, normally `agentops-eval` |
+| Value | Where to copy it | Example format |
+| --- | --- | --- |
+| Tenant ID | **Manage > Project details** > **Tenant ID** | `11111111-2222-3333-4444-555555555555` |
+| Project ID | **Manage > Project details** > **Project ID**. It also contains the subscription, resource group, parent resource and project names | `/subscriptions/66666666-7777-8888-9999-000000000000/resourceGroups/rg-agentops-contoso/providers/Microsoft.CognitiveServices/accounts/agentops-contoso-resource/projects/agentops-contoso` |
+| Project endpoint | **Manage > Project details** > **Project endpoint**. Not the resource endpoint: it must end in `/api/projects/<project name>` | `https://agentops-contoso-resource.services.ai.azure.com/api/projects/agentops-contoso` |
+| Agent model deployment name | **Build > Models** > **Deployments** tab > the deployment of `gpt-5.4-mini` from [step 2](#2-deploy-the-two-models) | `agentops-agent` |
+| Scoring deployment name | Same tab > the deployment of `gpt-5-mini` | `agentops-eval` |
 
 In the PowerShell window from machine preparation:
 
@@ -391,6 +392,9 @@ $SubscriptionId = $Parts[1]
 $ResourceGroup = $Parts[3]
 $FoundryResource = $Parts[7]
 $ProjectName = $Parts[9]
+if ($ProjectEndpoint -notmatch "/api/projects/$([regex]::Escape($ProjectName))$") {
+    throw 'Wrong Project endpoint. Copy Project endpoint from Manage > Project details; it ends in /api/projects/<project name>.'
+}
 az login --tenant $TenantId --output none
 if ($LASTEXITCODE -ne 0) { throw 'Azure CLI sign-in failed.' }
 az account set --subscription $SubscriptionId
