@@ -90,7 +90,10 @@ Otherwise, the subscription administrator creates it:
 1. In [Azure portal](https://portal.azure.com), open **Resource groups > Create**.
 2. Select the approved subscription and enter `rg-agentops-YYYYMMDD-initials`.
 3. Choose the region from [1a](#1a-choose-the-region), then **Review + create > Create**.
-4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-monitoring-access-in-azure-portal).
+4. If the setup administrator is someone else, open the group, select
+   **Access control (IAM) > Add > Add role assignment**, choose **Owner**, select
+   the setup administrator under **Members**, then **Review + assign**. This is
+   the access used to create the project and deploy the models in steps 1c and 2.
 
 **Expected:** the group exists and is empty. Keep permissions scoped to this
 group.
@@ -262,7 +265,6 @@ organization allows it, and assign the roles to the group.
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
 | Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
-| Person deploying the models, if not already an owner | Contributor | Parent Foundry resource | Create the two model deployments in step 2. |
 | Class group, only when the class includes **Advanced** | Foundry Project Manager | Project | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
 
 1. In Foundry, open **Manage > Resource details**, select the **Users** tab,
