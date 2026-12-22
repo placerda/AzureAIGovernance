@@ -16,8 +16,9 @@ their own Outlook trace into a regression case. Seed and scan before class.
 - Follow [Foundry Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites).
   Check region, connected Application Insights, approved judge deployment,
   permissions for the correct identity, and capture of the training agent's tool
-  arguments and results. The instructor needs Foundry Project Manager for
-  the hosted-agent Insights workflow. Do not expand participant permissions
+  arguments and results. The instructor needs Foundry Project Manager on the
+  project for the hosted-agent Insights workflow, as described in
+  [Foundry environment step 4](../../pre-work/foundry-environment.md#4-give-people-access). Do not expand participant permissions
   or content capture to make the exercise work. Keep scheduled analysis off.
 - Use PowerShell 7 and complete [Instructor technical setup](../../pre-work/technical-setup.md)
   for the Azure Developer CLI, Foundry agents extension and workshop sign-in.

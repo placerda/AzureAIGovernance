@@ -257,22 +257,36 @@ Foundry's **Add user** creates the same Azure role assignment as the Azure
 portal, and shows what each role can and cannot do. Assign every Foundry role
 here; only monitoring roles need the Azure portal.
 
-**On the parent resource.** A role here also applies to the project and to the
-models deployed on the resource, including the scoring model.
+**Why most roles go on the parent resource.** The model deployments belong to
+the parent Foundry resource; the project only uses them. A role assigned on the
+resource also applies to the project, so one **Foundry User** assignment covers
+everything a participant or instructor does: use the agent, run evaluations
+with the scoring model and open traces in the portal. This workshop uses a
+resource dedicated to the class, so a resource-wide role reaches nothing else.
+In a resource shared with other teams, assign roles on each project instead.
+
+**On the parent resource:**
 
 1. Open **Manage > Resource details**, select the **Users** tab, then **Add user**.
-2. Add the attendees, or their approved class group, with **Foundry User**. It
-   lets them work in the project, run evaluations and read the resource, so no
+2. Add the instructor and the attendees, or their approved class group, with
+   **Foundry User**. It also includes read access to the resource, so no
    separate **Reader** role is needed.
-3. Add a test account for the instructor with **Foundry User** only, so the
-   instructor can rehearse with participant permissions.
+3. Add a test account with **Foundry User** only, so the instructor can
+   rehearse with participant permissions.
 4. If the person deploying the models is not already an owner, add them with
    **Contributor**.
 
-**On the project.**
+**On the project, only when needed:** add the instructor with **Foundry Project
+Manager** in **Manage > Project details**, **Users** tab, **Add user**. It adds
+two things to Foundry User, limited to this project:
 
-1. Open **Manage > Project details**, select the **Users** tab, then **Add user**.
-2. Add the instructor with **Foundry Project Manager**.
+- **Required to teach Advanced:** running Foundry Insights on a hosted agent,
+  like the help desk agent, requires this role
+  ([Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites)).
+- **Optional for any module:** it lets the instructor add or remove people with
+  **Foundry User**, for example a late attendee, without the administrator.
+
+It does not allow deploying models or changing the parent resource.
 
 **Expected:** each **Users** tab lists those names and roles. On the project,
 people added on the parent resource appear with **Inherited access**.
