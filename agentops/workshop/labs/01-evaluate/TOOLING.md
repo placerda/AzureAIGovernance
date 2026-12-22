@@ -223,14 +223,26 @@ Scratch output stays under ignored `.local/` and is removed after tests.
 ## Host compatibility and installation
 
 The [host requirements](../shared/helpdesk-agent/requirements.txt) pin
-`agent-framework-foundry==1.12.0` and
-`agent-framework-foundry-hosting==1.0.0b261112`. The earlier hosting pin,
-`1.0.0b260903`, duplicated the response text and tool-call arguments in every
-Responses output ([agent-framework issue #9980](https://github.com/microsoft/agent-framework/issues/9980)).
-Published PyPI metadata for both permits Python >=3.10; the retained official direct-code sample selects
-the Python 3.13 hosted runtime, so the documented local host uses 3.13 too.
-The Foundry client requires `azure-ai-projects>=2.2.0,<2.4.0`, while Evaluate
-pins 2.5.0. Install them in separate environments, not together.
+`agent-framework-foundry==2.1.0` and
+`agent-framework-foundry-hosting-responses==1.0.0rc2`. These resolve
+`agent-framework-core` 1.29.0, the shared `agent-framework-foundry-hosting`
+1.0.0rc1 and `azure-ai-agentserver-responses` 2.5.0. Agent Framework Python
+1.28.0 split Foundry hosting into shared infrastructure and protocol packages,
+so `ResponsesHostServer` now ships in the Responses package and is imported
+from `agent_framework.foundry`
+([hosting migration guide](https://github.com/microsoft/agent-framework/blob/6d73938f84f1e5ad0fee6fa404bee2e3956fdd35/python/packages/foundry_hosting/MIGRATION.md)).
+The host passes a ready agent instance with no request parser, so no other
+code change was needed. The older hosting pin `1.0.0b260903` duplicated the
+response text and tool-call arguments in every Responses output
+([agent-framework issue #9980](https://github.com/microsoft/agent-framework/issues/9980)).
+On December 22 the new pins were checked locally with Python 3.13 against the
+course model deployment. Streamed and final output held a single answer, and
+the tool arguments arrived once with their `Literal` enums intact.
+The official Responses samples select the Python 3.13 hosted runtime, so the
+documented local host uses 3.13 too.
+The Foundry client now accepts `azure-ai-projects>=2.2.0,<3`, which includes
+the 2.5.0 that Evaluate pins. Still install them in separate environments,
+because the host resolves a newer release.
 
 On September 8 the host dry-resolution check against the authoring machine's
 configured package feed failed because that feed did not expose the pinned
@@ -281,8 +293,8 @@ The inner `default_options={"store": False}` controls downstream model storage,
 not the hosting server's response persistence or Application Insights.
 It stays unchanged. Sources:
 [hosted telemetry configuration](https://learn.microsoft.com/azure/foundry/agents/how-to/configure-hosted-agent-telemetry),
-[Responses adapter](https://github.com/microsoft/agent-framework/blob/main/python/packages/foundry_hosting/agent_framework_foundry_hosting/_responses.py)
-and [Responses adapter tests](https://github.com/microsoft/agent-framework/blob/main/python/packages/foundry_hosting/tests/test_responses.py).
+[Responses adapter](https://github.com/microsoft/agent-framework/blob/main/python/packages/foundry_hosting_responses/agent_framework_foundry_hosting_responses/_responses_agent.py)
+and [Responses adapter tests](https://github.com/microsoft/agent-framework/blob/main/python/packages/foundry_hosting_responses/tests/test_responses.py).
 
 ## Validation evidence
 

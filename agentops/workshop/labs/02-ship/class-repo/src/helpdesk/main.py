@@ -4,8 +4,7 @@ import os
 from pathlib import Path
 
 from agent_framework import Agent, tool
-from agent_framework.foundry import FoundryChatClient
-from agent_framework_foundry_hosting import ResponsesHostServer
+from agent_framework.foundry import FoundryChatClient, ResponsesHostServer
 from azure.identity import DefaultAzureCredential
 
 from tools import check_service_status, create_ticket, lookup_article
