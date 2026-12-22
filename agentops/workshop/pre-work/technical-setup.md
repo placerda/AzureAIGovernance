@@ -286,8 +286,23 @@ fallback you show if a participant's run fails.
    **Expected:** the package check passes and the workspace shows your project,
    candidate and scoring model. The participants receive the same four values
    in the invitation.
-2. **Run both evaluations (lab steps 2 to 4).** **Expected:** all eight
-   requests have an answer and both scores, for the baseline and the candidate.
+2. **Run both evaluations (lab step 4).** In the same window, run the
+   baseline, wait for it to finish, then run the candidate. Each takes up to
+   11 minutes and uses paid Azure services. Lab steps 2 and 3 only read the
+   files the script created; you can skip them in the rehearsal.
+
+   ```powershell
+   . "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" baseline
+   ```
+
+   ```powershell
+   . "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" candidate
+   ```
+
+   **Expected:** each run ends with exit `0` or `2` and prints its results
+   folder. `2` only means an average fell below its threshold, which the
+   candidate is meant to do. All eight requests have an answer and both
+   scores. Exit `1` or a timeout: do not run again; see the recovery note below.
 3. **Open the traces (lab step 5, actions 10 to 12).** **Expected:** the
    traces for `password-basic` and `vpn-ticket` open and show the same request
    and response. If they do not, fix monitoring before class
