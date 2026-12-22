@@ -280,27 +280,29 @@ appear with **Inherited access**. Some screens still show the previous
 
 ### Assign monitoring access in Azure portal
 
-The traces live in Application Insights and its Log Analytics workspace, which
-Foundry's **Add user** does not cover. Assigning on the workshop resource group
-covers both resources at once.
+The traces live in Application Insights, and Application Insights stores them
+in its Log Analytics workspace. Foundry's **Add user** does not cover these
+resources, so assign each role in the Azure portal, on the resource it
+protects. Use the exact names created or connected in step 3.
 
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
-| Class group | Monitoring Contributor | Workshop resource group | Open Application Insights, read traces and create the alert in Observe and Operate. |
-| Class group | Log Analytics Reader | Workshop resource group | Run the lab's queries in **Logs**, and let the instructor check table retention in the workspace. |
-| Class group | Privileged Monitoring Data Reader | Workshop resource group | Read the tool arguments and results, which Azure keeps in the protected `AppGenAIContent` table. Without it, those fields stay hidden. |
+| Class group | Monitoring Reader | Connected Application Insights | Open Application Insights, read traces and run the lab's queries in its **Logs**. |
+| Class group | Privileged Monitoring Data Reader | Connected Application Insights | Read the tool arguments and results, which Azure keeps in the protected `AppGenAIContent` table. Without it, those fields stay hidden. |
+| Class group | Log Analytics Reader | Its Log Analytics workspace | Check how long each trace table is kept (**Settings > Tables**), the retention topic of this workshop. |
+| Class group | Monitoring Contributor | Workshop resource group | Create the alert in Observe and Operate. An alert rule is a new Azure resource saved in the resource group, so this is the one role that needs the group. |
 
-1. In the [Azure portal](https://portal.azure.com), open the workshop resource
-   group, then **Access control (IAM)**.
+1. In the [Azure portal](https://portal.azure.com), open the resource in the
+   **Where** column, then **Access control (IAM)**.
 2. Select **Add > Add role assignment** and choose the role.
 3. Under **Members**, select **User, group, or service principal**, then
    **Select members**, and select the class group.
 4. Finish with **Review + assign**. Repeat for each row.
 
-**Expected:** **Access control (IAM) > Role assignments** lists the three roles
-for the class group. If **Add role assignment** is disabled, the resource
-group's access administrator must do it. Keep `AppGenAIContent` protection
-enabled; the third role is what lets the class read it.
+**Expected:** each resource's **Access control (IAM) > Role assignments** lists
+its role for the class group. If **Add role assignment** is disabled, the
+resource group's access administrator must do it. Keep `AppGenAIContent`
+protection enabled; the second role is what lets the class read it.
 
 ### Let the project use its models
 
