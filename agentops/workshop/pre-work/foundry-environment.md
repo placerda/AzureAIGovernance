@@ -360,32 +360,46 @@ See [hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/
 evaluation needs the HTTPS project endpoint. They are different values.
 Signing in to the browser does not sign in either command-line tool.
 
-Collect these values from the existing screens, not from an example:
+Copy these values from the screens, not from an example. All but the
+deployment names are on one page: in Foundry, **Manage > Project details**.
 
 | Value | Where to copy it |
 | --- | --- |
-| Tenant ID | Azure portal > Microsoft Entra ID > Overview > Tenant ID |
-| Subscription ID and resource group | Parent Foundry resource > Overview |
-| Parent resource name | Title of that Foundry resource in Azure portal |
-| Project name and endpoint | Foundry project > Home |
-| Agent and scoring deployment names | Foundry > Build > Models |
+| Tenant ID | **Manage > Project details** > **Tenant ID** |
+| Project ID | **Manage > Project details** > **Project ID**. It also contains the subscription, resource group, parent resource and project names |
+| Project endpoint | **Manage > Project details** > **Project endpoint** |
+| Agent and scoring deployment names | **Build > Models** |
 
-In the PowerShell window from machine preparation, sign in:
+In the PowerShell window from machine preparation:
 
-**What this block does:** signs you in to Azure and selects the subscription.
+**What this block does:** reads the copied values, takes the subscription,
+resource group, parent resource and project names from the Project ID, and
+signs you in to Azure.
 
 ```powershell
-$TenantId = Read-Host 'Tenant ID from Microsoft Entra ID'
-$SubscriptionId = Read-Host 'Subscription ID from the Foundry resource'
+$TenantId = (Read-Host 'Tenant ID').Trim()
+$ProjectId = (Read-Host 'Project ID').Trim()
+$ProjectEndpoint = (Read-Host 'Project endpoint').Trim().TrimEnd('/')
+$ModelDeployment = Read-Host 'Agent model deployment name (normally agentops-agent)'
+$JudgeDeployment = Read-Host 'Scoring deployment name (normally agentops-eval)'
+$Parts = $ProjectId.Trim('/').Split('/')
+if ($Parts.Count -ne 10 -or $Parts[6] -ne 'accounts' -or $Parts[8] -ne 'projects') {
+    throw 'Copy the full Project ID from Manage > Project details.'
+}
+$SubscriptionId = $Parts[1]
+$ResourceGroup = $Parts[3]
+$FoundryResource = $Parts[7]
+$ProjectName = $Parts[9]
 az login --tenant $TenantId --output none
 if ($LASTEXITCODE -ne 0) { throw 'Azure CLI sign-in failed.' }
 az account set --subscription $SubscriptionId
 if ($LASTEXITCODE -ne 0) { throw 'Approved subscription unavailable.' }
 az account show --query '{tenantId:tenantId,id:id,name:name}' --output table
-if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the selected account.' }
 ```
 
-Compare `TenantId` and `Id` with the two copied IDs. Stop if either differs.
+**Expected:** the table shows the copied Tenant ID and the subscription from the
+Project ID. Stop if either differs.
+
 Then sign in to the deployment tool with the same account:
 
 **What this block does:** signs the Azure Developer CLI in with the same account.
@@ -395,28 +409,18 @@ azd auth login --tenant-id $TenantId
 if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI sign-in failed.' }
 ```
 
-**What this block does:** looks up the project's resource ID and endpoint. Read-only.
+**What this block does:** confirms that the project exists. Read-only.
 
 ```powershell
-$ResourceGroup = Read-Host 'Resource group from the Foundry resource Overview'
-$FoundryResource = Read-Host 'Parent Foundry resource name'
-$ProjectName = Read-Host 'Project name from Foundry Home'
-$ProjectEndpoint = (Read-Host 'Project endpoint from Foundry Home').Trim().TrimEnd('/')
-$ModelDeployment = Read-Host 'Agent model deployment name (normally agentops-agent)'
-$JudgeDeployment = Read-Host 'Scoring deployment name (normally agentops-eval)'
-$ProjectResourcePath = "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.CognitiveServices/accounts/$FoundryResource/projects/$ProjectName"
-$ProjectId = az resource show --ids $ProjectResourcePath --query id --output tsv
-if ($LASTEXITCODE -ne 0 -or -not $ProjectId) { throw 'Project lookup failed. Check the names and account with the administrator.' }
-"Project resource ID: $ProjectId"
+az resource show --ids $ProjectId --query id --output tsv
+if ($LASTEXITCODE -ne 0) { throw 'Project lookup failed. Check the Project ID and account with the administrator.' }
+"Resource group: $ResourceGroup | Parent resource: $FoundryResource | Project: $ProjectName"
 "Project endpoint: $ProjectEndpoint"
 ```
 
-The resource ID must start with `/subscriptions/` and end with
-`/accounts/RESOURCE/projects/PROJECT`, matching your selected resource and project.
-The endpoint must be the `/api/projects/PROJECT` URL from **Home**, not a browser
-address or Azure OpenAI endpoint.
-The [resource lookup command](https://learn.microsoft.com/cli/azure/resource#az-resource-show)
-must return the existing project; constructing its path is not proof that it exists.
+**Expected:** the command prints the same Project ID, then the three names,
+which must match **Manage > Project details**. The endpoint ends in
+`/api/projects/PROJECT`; it is not a browser address or an Azure OpenAI endpoint.
 
 Keep the window open for deployment. If it closes, set `$RepoRoot` again with
 the **Clone already exists** block in
