@@ -213,7 +213,7 @@ ending in `/versions/` and a number. The file is
 `agentops\workshop\.local\versions.txt` inside your clone.
 These are references for the CLI, not pages to open in a browser.
 
-**Next:** [prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
+**Next:** back to the instructor technical setup, [step 4: prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
 
 <a id="4-configure-and-start-locally"></a>
 

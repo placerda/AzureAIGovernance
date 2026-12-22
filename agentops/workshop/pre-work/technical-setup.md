@@ -7,15 +7,19 @@ versions, run the evaluations yourself and invite the class.
 Participants do not use this page; they follow [participant pre-work](README.md).
 How to teach each module is in the [instructor guide](../instructor-guide/README.md).
 
-**On this page**
+**Your route.** This page is the start and the end. Steps 2 and 3 happen on
+other pages; each ends with a **Next** link that brings you to the following
+step. Keep the same PowerShell window open from step 1 to step 3.
 
-1. [Get the files and tools](#1-get-the-files-and-tools): clone the course repository and prepare your computer
-2. [Create or reuse the Foundry environment](#2-create-or-reuse-the-foundry-environment): project, models, monitoring and access
-3. [Deploy the help desk agent](#3-deploy-the-help-desk-agent): working baseline and candidate versions
-4. [Prepare your module](#4-prepare-your-module): run each lab yourself; for Ship, set up the class repository
-5. [Invite and rehearse](#5-invite-and-rehearse): a participant-tested invitation
-6. [Final check before the workshop](#final-check-before-the-workshop): decide whether each module runs as a lab or a demo
-7. [Retention and cleanup](#retention-and-cleanup): remove workshop resources after the retention date
+| Step | Where you do it | What you get |
+| --- | --- | --- |
+| 1. [Get the files and tools](#1-get-the-files-and-tools) | This page | The course files and the tools on your computer |
+| 2. [Create or reuse the Foundry environment](#2-create-or-reuse-the-foundry-environment) | [Foundry environment setup](foundry-environment.md) | Project, models, monitoring, access and sign-in |
+| 3. [Deploy the help desk agent](#3-deploy-the-help-desk-agent) | [Help desk deployment](../labs/shared/helpdesk-agent/README.md) | Baseline and candidate versions, saved in `versions.txt` |
+| 4. [Prepare your module](#4-prepare-your-module) | Back on this page | Each lab run once by you; for Ship, the class repository |
+| 5. [Invite and rehearse](#5-invite-and-rehearse) | This page | A participant-tested invitation |
+| 6. [Final check before the workshop](#final-check-before-the-workshop) | This page | A lab or demo decision for each module |
+| 7. [Retention and cleanup](#retention-and-cleanup) | This page | Workshop resources removed after the retention date |
 
 **Project and agent already deployed for an earlier workshop?** Reuse them. Start with [access and rehearsal](#rehearse-with-participant-access).
 Do not redeploy agents just to teach again.
@@ -197,12 +201,12 @@ Set-Location -LiteralPath $RepoRoot
 
 ## 2. Create or reuse the Foundry environment
 
-The help desk agent needs a Foundry project with two model deployments. Follow
-[Foundry environment setup](foundry-environment.md) to create them, or to reuse
-a project your organization already approved.
+**Done on another page.** Open [Foundry environment setup](foundry-environment.md)
+and follow it to the end. It creates the Foundry project with its two model
+deployments, or reuses a project your organization already approved. Its last
+**Next** link takes you to step 3.
 
-Finish that page before step 3. The tools from step 1 do not create any Azure
-resources.
+The tools from step 1 do not create any Azure resources.
 
 <a id="instructoradmin-prepare-the-shared-help-desk-agent"></a>
 
@@ -211,10 +215,11 @@ resources.
 The **baseline** is the earlier version used for comparison. The **candidate**
 is the version participants will test.
 
-**Agent not deployed yet?** Follow [help desk deployment, steps 1-4](../labs/shared/helpdesk-agent/README.md).
-You deploy straight from your clone: the folder already holds the agent code
-and its deployment settings. It deploys the baseline and the candidate and
-sends test requests.
+**Done on another page.** Open [help desk deployment](../labs/shared/helpdesk-agent/README.md)
+and follow steps 1 to 4. You deploy straight from your clone: the folder
+already holds the agent code and its deployment settings. It deploys the
+baseline and the candidate and sends test requests. Its last **Next** link
+brings you back here, to step 4.
 
 **Agent already deployed for an earlier workshop?** Skip the deployment and
 keep the `versions.txt` saved then.

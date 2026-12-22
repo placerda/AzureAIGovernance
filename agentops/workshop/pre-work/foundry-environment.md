@@ -434,7 +434,7 @@ this section. None of those steps creates resources.
 Keep the project browser link, names and model versions with the instructor's files,
 not in the public repository.
 
-**Next:** [deploy and test the baseline and candidate](../labs/shared/helpdesk-agent/README.md).
+**Next:** step 3 of the instructor technical setup, [deploy and test the baseline and candidate](../labs/shared/helpdesk-agent/README.md), in the same PowerShell window.
 The environment is prepared, but the help desk agent is not installed yet.
 The later [participant rehearsal](technical-setup.md#rehearse-with-participant-access)
 must demonstrate that the deployed agent and scoring model work together.
