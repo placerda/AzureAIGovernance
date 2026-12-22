@@ -276,17 +276,14 @@ In a resource shared with other teams, assign roles on each project instead.
 4. If the person deploying the models is not already an owner, add them with
    **Contributor**.
 
-**On the project, only when needed:** add the instructor with **Foundry Project
-Manager** in **Manage > Project details**, **Users** tab, **Add user**. It adds
-two things to Foundry User, limited to this project:
-
-- **Required to teach Advanced:** running Foundry Insights on a hosted agent,
-  like the help desk agent, requires this role
-  ([Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites)).
-- **Optional for any module:** it lets the instructor add or remove people with
-  **Foundry User**, for example a late attendee, without the administrator.
-
-It does not allow deploying models or changing the parent resource.
+**On the project, optional: Foundry Project Manager for the instructor.** The
+instructor's **Foundry User** on the parent resource already covers the
+rehearsal and the class. Add **Foundry Project Manager** only if the instructor
+must add participants on their own, for example a late attendee, without
+waiting for the administrator: open **Manage > Project details**, select the
+**Users** tab, then **Add user**. Compared with Foundry User, it lets the
+instructor add or remove people with **Foundry User** in this project only. It
+does not allow deploying models or changing the parent resource.
 
 **Expected:** each **Users** tab lists those names and roles. On the project,
 people added on the parent resource appear with **Inherited access**.
