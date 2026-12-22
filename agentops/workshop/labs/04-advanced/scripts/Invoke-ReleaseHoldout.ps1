@@ -1,8 +1,9 @@
 $ErrorActionPreference = 'Stop'
 $AdvancedRoot = Split-Path -Parent $PSScriptRoot
 $EvaluateRoot = Join-Path (Split-Path -Parent $AdvancedRoot) '01-evaluate'
-$AgentOps = Join-Path $EvaluateRoot '.venv\Scripts\agentops.exe'
-$Python = Join-Path $EvaluateRoot '.venv\Scripts\python.exe'
+$WorkshopRoot = Split-Path -Parent (Split-Path -Parent $AdvancedRoot)
+$AgentOps = Join-Path $WorkshopRoot '.venv\Scripts\agentops.exe'
+$Python = Join-Path $WorkshopRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $AgentOps) -or -not (Test-Path -LiteralPath $Python)) {
     throw 'Complete the CLI setup in participant pre-work before running the holdout.'
 }

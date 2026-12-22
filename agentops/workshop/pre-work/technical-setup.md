@@ -150,11 +150,11 @@ sends the test requests to Foundry and brings back the scores. Install it now,
 before creating anything in Azure, so that a package problem shows up early.
 Keep using the PowerShell window from step A.
 
-The CLI is installed in the Evaluate lab folder, because that is where the
-evaluations run. Go to that folder:
+The CLI is installed once in the workshop folder, and every lab uses it from
+there. Go to that folder:
 
 ```powershell
-Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate" -ErrorAction Stop
+Set-Location "$RepoRoot\agentops\workshop" -ErrorAction Stop
 ```
 
 If PowerShell cannot find the path, `$RepoRoot` is wrong: set it again.

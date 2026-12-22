@@ -1,4 +1,4 @@
-$AgentOps = Join-Path (Split-Path -Parent $PWD.Path) '01-evaluate\.venv\Scripts\agentops.exe'
+$AgentOps = Join-Path (Split-Path -Parent (Split-Path -Parent $PWD.Path)) '.venv\Scripts\agentops.exe'
 if (-not (Test-Path -LiteralPath $AgentOps -PathType Leaf)) {
     throw "CLI not found at $AgentOps. Complete the CLI installation in participant pre-work."
 }

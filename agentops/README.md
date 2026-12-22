@@ -80,7 +80,7 @@ Complete one, not both.
 | Workshop pre-work | Essential participant setup and technical class preparation, including the instructor workspace check | [Participants start here](workshop/pre-work/README.md), [technical setup](workshop/pre-work/technical-setup.md) |
 | Foundry environment setup | Create or reuse the project, deploy models and arrange access | [Instructor/admin environment steps](workshop/pre-work/foundry-environment.md) |
 | Hosted agent setup | Create/update course versions; local debugging is optional | [Help desk deployment](workshop/labs/shared/helpdesk-agent/README.md) |
-| Evaluation tooling | Evaluate versions, rationale, capability boundaries and authoring status | [Tooling notes](workshop/labs/01-evaluate/TOOLING.md), [pinned dependencies](workshop/labs/01-evaluate/requirements.txt) |
+| Evaluation tooling | Evaluate versions, rationale, capability boundaries and authoring status | [Tooling notes](workshop/labs/01-evaluate/TOOLING.md), [pinned dependencies](workshop/requirements.txt) |
 | Evaluation workflow | Evaluate | [Public Accelerator CLI config](workshop/labs/01-evaluate/assets/agentops.yaml), [offline public CLI tests](workshop/labs/01-evaluate/scripts/test_public_cli.py) |
 | Evaluation inputs | Evaluate | [Turn cases](workshop/labs/01-evaluate/assets/turns.jsonl) |
 | Evaluation assignment and evidence | Evaluate | [Receive the prepared workspace](workshop/pre-work/README.md#create-your-workspace), [technical setup](workshop/pre-work/technical-setup.md#evaluate), [closing discussion](workshop/labs/01-evaluate/lab.md#6-record-the-decision), [required instructor evidence](workshop/labs/01-evaluate/assets/evidence/README.md) |

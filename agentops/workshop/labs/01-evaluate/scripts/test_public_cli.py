@@ -161,7 +161,7 @@ class PublicCliTests(unittest.TestCase):
         }
         for name, path in commands.items():
             quoted = str(path).replace("'", "''")
-            startup = startup.replace(f"Join-Path $EvaluateRoot '.venv\\Scripts\\{name}'", f"'{quoted}'")
+            startup = startup.replace(f"Join-Path $WorkshopRoot '.venv\\Scripts\\{name}'", f"'{quoted}'")
         startup = startup.replace(
             "& $Python -m pip check",
             "Write-Output 'No broken requirements found.'; $global:LASTEXITCODE = 0",

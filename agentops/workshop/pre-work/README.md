@@ -158,7 +158,7 @@ with another account.
 **What this gives you:** Evaluate, Observe and the optional Advanced holdout
 use this local CLI. Ship installs its own copy in the pipeline.
 
-In File Explorer, open `agentops\workshop\labs\01-evaluate` inside the repository.
+In File Explorer, open `agentops\workshop` inside the repository.
 Type `powershell` in its address bar and press Enter.
 On a prepared machine, skip the installation block. Otherwise, run the complete
 block:

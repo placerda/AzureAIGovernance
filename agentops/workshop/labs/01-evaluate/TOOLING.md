@@ -207,7 +207,7 @@ From the repository root, with the pinned environment installed:
 **What this block does:** runs the tool's automated tests locally, without calling Foundry.
 
 ```powershell
-agentops\workshop\labs\01-evaluate\.venv\Scripts\python.exe -m unittest discover `
+agentops\workshop\.venv\Scripts\python.exe -m unittest discover `
   -s agentops\workshop\labs\01-evaluate\scripts -p test_public_cli.py -v
 ```
 
