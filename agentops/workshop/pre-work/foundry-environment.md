@@ -323,21 +323,31 @@ its role for the class group. If **Add role assignment** is disabled, the
 resource group's access administrator must do it. Keep `AppGenAIContent`
 protection enabled; the second role is what lets the class read it.
 
-### Let the project use its models
+### Give the project's identity access
 
-The **project managed identity** is the project's Azure account, not the
-instructor or the agent. Foundry uses it to access the parent resource's models,
-including the scoring model.
+The **project managed identity** is the project's own Azure account, separate
+from people and from the agent. Some Foundry features run as this identity
+instead of as the signed-in user, and it has no access until you assign it;
+being a child of the parent resource does not give it any.
 
-1. On the **parent Foundry resource**, open **Access control (IAM) > Role assignments**.
-2. Find the workshop project's managed identity and look for **Foundry User**.
-3. If absent, select **Add role assignment > Foundry User**.
-4. Under **Members**, choose **Managed identity > Select members** and select the workshop project's identity.
-5. Finish with **Review + assign**.
+| Assign to | Role | Where | Why |
+| --- | --- | --- | --- |
+| Project managed identity | Foundry User | Parent Foundry resource | Foundry Insights calls the analysis model as this identity. |
+| Project managed identity | Reader | Connected Application Insights | Foundry Insights and **Add to dataset** read the traces as this identity. |
+| Project managed identity | Privileged Monitoring Data Reader | Connected Application Insights | The same features need the tool arguments and results in the protected `AppGenAIContent` table. |
 
-Select the **project's** identity, not the parent resource's similarly named
-identity. Portal project creation can add this assignment automatically;
-the role list must still show it.
+These features are used in **Advanced**. Assign the three roles anyway, so the
+environment is ready for every module.
+
+1. In the [Azure portal](https://portal.azure.com), open the resource in the
+   **Where** column, then **Access control (IAM) > Add > Add role assignment**.
+2. Choose the role. Under **Members**, select **Managed identity**, then
+   **Select members**, and choose the workshop **project**, not the parent
+   resource with a similar name.
+3. Finish with **Review + assign**. Repeat for each row.
+
+**Expected:** **Access control (IAM) > Check access** for the project's
+identity shows the role on each resource.
 
 The help desk agent uses the project endpoint and local simulated tools.
 Its own agent identity receives the default access for that path; do not
