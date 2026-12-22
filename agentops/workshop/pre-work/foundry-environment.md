@@ -204,13 +204,14 @@ long they are kept.
 **First check whether monitoring is already connected.** Depending on the
 options chosen in 1c, the portal may already have created Application Insights
 and connected it to the project. No agent is needed for this check. In the
-project, open **Manage > Project details > Connected resources**:
+project, select **Manage** at the top, then **Project details** in the left
+navigation, and open the **Connections** tab:
 
-- **An Application Insights connection is listed:** confirm it points to the
-  resource in your workshop resource group, for example
-  `<foundry-resource>-appinsights`, and go to the expected result.
+- **A row with Category `AppInsights` is listed:** monitoring is connected.
+  Its **Target** shows the resource it points to; confirm it is in your
+  workshop resource group, then go to the expected result.
 - **No connection, but the resource group has an Application Insights
-  resource:** select **Add connection > Application Insights**, choose that
+  resource:** select **Add connection**, choose Application Insights, select that
   resource and connect it.
 - **No connection and no Application Insights resource:** create one first, as
   below.
@@ -223,8 +224,8 @@ project, open **Manage > Project details > Connected resources**:
 3. Enter `appi-agentops-YYYYMMDD-initials`, using the same date and initials.
 4. Select the approved Log Analytics workspace, or keep the automatic new-workspace selection if its creation is approved.
 5. Select **Review + create**, then **Create**; wait for deployment to complete.
-6. Return to Foundry **Manage > Project details > Connected resources**, select
-   **Add connection > Application Insights** and connect that resource.
+6. Return to Foundry **Manage > Project details > Connections**, select
+   **Add connection**, choose Application Insights and select that resource.
 
 After creation, open Application Insights **Overview** and follow its
 **Workspace** link. Keep that workspace name for the access assignments below.
