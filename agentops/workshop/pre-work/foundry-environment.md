@@ -367,8 +367,9 @@ deployment names are on one page: in Foundry, **Manage > Project details**.
 | --- | --- |
 | Tenant ID | **Manage > Project details** > **Tenant ID** |
 | Project ID | **Manage > Project details** > **Project ID**. It also contains the subscription, resource group, parent resource and project names |
-| Project endpoint | **Manage > Project details** > **Project endpoint** |
-| Agent and scoring deployment names | **Build > Models** |
+| Project endpoint | **Manage > Project details** > **Project endpoint**. It ends in `/api/projects/<project name>` |
+| Agent model deployment name | **Build > Models** > **Deployments** tab > the deployment of `gpt-5.4-mini` from [step 2](#2-deploy-the-two-models), normally `agentops-agent` |
+| Scoring deployment name | Same tab > the deployment of `gpt-5-mini`, normally `agentops-eval` |
 
 In the PowerShell window from machine preparation:
 
