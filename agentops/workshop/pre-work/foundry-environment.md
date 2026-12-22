@@ -260,38 +260,50 @@ group, so the instructor, the attendees and the instructor's test account all
 get the same roles. Create one class group with all of them, if your
 organization allows it, and assign the roles to the group.
 
-### Assign Foundry access in Foundry
+### Assign Foundry access
 
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
-| Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
+| Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource, in Foundry | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
 | Class group, only when the class includes **Advanced** | Foundry Project Manager | Project, in the Azure portal | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
 
-**Foundry User on the parent resource:**
+**Why two places.** Foundry has two **Users** tabs, and they behave
+differently:
 
-1. In Foundry, open **Manage > Resource details**, select the **Users** tab,
-   then **Add user**.
-2. Select the class group, choose **Foundry User** in **Role**, then
+| Foundry page | What **Add user** does | Use it here? |
+| --- | --- | --- |
+| **Manage > Resource details > Users** | Lets you choose the role | Yes, for **Foundry User** |
+| **Manage > Project details > Users** | Always assigns **Foundry User** and **Reader** on the project, with no role choice | No. The class group already inherits Foundry User from the resource |
+
+So the only way to give **Foundry Project Manager** on the project is the
+project's **Access control (IAM)** in the Azure portal.
+
+**1. Foundry User on the parent resource (in Foundry)**
+
+1. Open **Manage > Resource details**, select the **Users** tab, then
    **Add user**.
+2. In **Add people**, select the class group. In **Role**, choose
+   **Foundry User**. Select **Add user**.
 
-Rows marked **View only** are inherited from the subscription or resource group
-and cannot be edited here; **Add user** creates a separate assignment.
+**Expected:** the **Users** tab lists the class group with **Foundry User**. In
+**Manage > Project details > Users**, the same group appears with
+**Inherited access**. Rows marked **View only** come from the subscription or
+resource group and cannot be edited in Foundry.
 
-**Foundry Project Manager on the project:** the project's **Add user** has no
-role choice; it always assigns **Foundry User** and **Reader**. Use the Azure
-portal instead:
+**2. Foundry Project Manager on the project (in the Azure portal, Advanced only)**
 
 1. In Foundry, open **Manage > Project details** and select **Open in Azure
-   portal**.
+   portal**. The Azure portal opens on the project itself, not on the parent
+   resource.
 2. Select **Access control (IAM) > Add > Add role assignment**.
-3. Choose **Foundry Project Manager**. Some screens still show **Azure AI
-   Project Manager**.
-4. Under **Members**, select the class group, then **Review + assign**.
+3. Search for **Foundry Project Manager** and select it. Some screens still
+   show its previous name, **Azure AI Project Manager**.
+4. Under **Members**, select **Select members**, choose the class group, then
+   **Review + assign**.
 
-**Expected:** **Manage > Resource details > Users** lists the class group with
-**Foundry User**. In **Manage > Project details > Users**, it appears with
-**Inherited access**, and with **Foundry Project Manager** when assigned. Some screens still show the previous
-**Azure AI** role names; see
+**Expected:** back in **Manage > Project details > Users**, the class group has
+a row with **Foundry Project Manager**, next to its inherited **Foundry User**
+row. Some screens still show the previous **Azure AI** role names; see
 [Foundry roles](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry).
 
 ### Assign monitoring access in Azure portal
