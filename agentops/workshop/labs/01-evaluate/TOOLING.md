@@ -66,7 +66,7 @@ The public CLI is the learner interface: no custom lab runner, internal imports,
 result importer, execution backend or unpublished azd evaluation extension.
 
 The native Foundry equivalents remain visible in the lab: the project's
-Evaluation page runs and reviews evaluations, and the Tracing page exposes
+**Evaluations** page runs and reviews evaluations, and the **Traces** page exposes
 executed tool spans. The CLI provides repeatable submission, local retention,
 threshold reporting and baseline comparison. It does not replace those product
 surfaces or define their contract.

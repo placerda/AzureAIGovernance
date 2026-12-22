@@ -123,7 +123,9 @@ Both requests must return an answer. Then check what the tools did.
 
 ### Find the tool results
 
-1. In the Foundry project, select **Agents**, then **Traces**.
+1. In the Foundry project, select **Traces** in the left navigation, under
+   **Observe**, or open **Agents**, select `agentops-helpdesk` and select its
+   **Traces** tab.
 2. Set the time range to include your two requests and open each one.
 3. Open `execute_tool lookup_article` or `execute_tool create_ticket`.
 4. Read the tool arguments and result in the details panel.

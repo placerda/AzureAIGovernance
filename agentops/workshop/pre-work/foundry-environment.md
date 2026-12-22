@@ -165,9 +165,19 @@ For each row in the table:
 1. In the project, select **Catalog** in the left navigation and search for the model name.
 2. Open its card, then select **Deploy > Custom settings**.
 3. Enter the deployment name from the table.
-4. Select **Global Standard**, only if the owner approves global processing.
-5. Have the owner approve the displayed model version and capacity, then select **Deploy**.
-6. Open **Build > Models** and wait for the deployment to show **Succeeded**.
+4. In **Deployment type**, select **Global Standard**, only if the owner approves
+   global processing.
+5. Expand **Model version settings**. Keep the displayed **Model version** and
+   set **Model version upgrade policy** to **Once the current version expires**,
+   so the model does not change between your rehearsal and the class.
+6. Set **Tokens per Minute Rate Limit**. For your own rehearsal, the default
+   value is enough. For the class, plan about 50,000 tokens per minute for each
+   participant running a lab at the same time, on both deployments, up to the
+   quota the portal shows. Confirm the estimate with your rehearsal in the
+   [capacity check](technical-setup.md#plan-model-capacity-for-simultaneous-runs).
+7. Keep the default **Guardrails** unless the owner requires another policy.
+   Have the owner approve the model version and capacity, then select **Deploy**.
+8. Open **Build > Models** and wait for the deployment to show **Succeeded**.
 
 Do not choose **Batch**. If the model, approved deployment type or quota is
 unavailable, send the displayed error to the administrator before continuing.
@@ -192,7 +202,8 @@ its Log Analytics workspace stores the underlying telemetry.
 **First check whether monitoring already exists.** Depending on the options
 chosen in 1c, the portal may already have created Application Insights and
 connected it to the project. In the project, select **Traces** in the left
-navigation, under **Observe**:
+navigation, under **Observe**. If no **Connect** button or traces page appears
+there, open **Agents**, select any agent and select its **Traces** tab:
 
 - **No Connect button, traces page opens:** monitoring is already connected.
   Confirm it in **Manage > Project details > Connected resources** (see
@@ -253,8 +264,8 @@ are unchanged. See [Foundry roles](https://learn.microsoft.com/azure/foundry/con
 
 ### Assign resource access in Azure portal
 
-Open the parent resource through Foundry **Manage > Project details**:
-select the parent resource, then **Open in Azure portal**.
+Open the parent resource through Foundry **Manage > Resource details**: under
+**View resource**, select **Manage this resource in the Azure portal**.
 For monitoring resources, use Azure portal search and select the exact names
 created or connected in step 3.
 

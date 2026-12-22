@@ -116,8 +116,8 @@ identifier, version and time go into the evidence file.
 ### Action 3: Read the Agent Monitoring Dashboard
 
 - **Purpose:** Start with the native operational view before opening individual traces.
-- **Navigation:** In Foundry, select **Build**, open the assigned agent, and
-  select **Monitor**. Set the range to include `$ComplaintUtc`. Filter to the
+- **Navigation:** In Foundry, open **Build > Agents**, select the assigned agent,
+  and select its **Monitor** tab. Set the range to include `$ComplaintUtc`. Filter to the
   released version when the version filter is available.
 - **Result:** The new request appears. Record the request count, latency,
   success rate and token usage. The success rate can remain healthy because the
@@ -233,7 +233,8 @@ the `VersionAttr` expression. Keep the exact agent and version predicates.
 - **Purpose:** Detect the same business failure without watching the query.
 - **Navigation:** Run [tool-error-alert.kql](queries/tool-error-alert.kql)
   with the same agent and version as Action 7. Use the same `VersionAttr`
-  expression if you changed it. Select **New alert rule** and use the settings below.
+  expression if you changed it. From the **...** menu above the query, select
+  **New alert rule** and use the settings below.
 - **Result:** The rule is enabled and retains the exact agent and version predicates.
 - **If it fails:** If creation is denied, the instructor creates the same
   exact-version rule on screen. Record the evidence source and rule resource ID.

@@ -60,13 +60,13 @@ and resolve the problem before planning another batch. Do not blindly retry.
    `service="outlook"` and the message `Only the simulated VPN service is supported.`
    The VPN control should show `service="vpn"` and a supported result.
    A completed response alone does not prove that the correct tool ran.
-2. After those traces are visible, open **Insights**. In the approved training
-   monitor, use the configured judge and include **Tool call failures** as a
+2. After those traces are visible, select the agent's **Insights** tab. Under
+   **Settings > Monitor settings > Insights**, use the configured judge and include **Tool call failures** as a
    priority. If needed, use this fixed guidance: “Look for repeated service
    status lookups that prevent the user from verifying the status. Distinguish
    unsupported services from an outage or an incorrect answer.” Keep
    scheduling off and select **Run now** once.
-3. Use **History** to check the scan outcome. Review the insight and highlighted
+3. Use the **History** icon next to **Run now** to check the scan outcome. Review the insight and highlighted
    traces against the seeded batch. Save the version, scan time, insight link
    and three verified Response ID / Trace ID pairs (two Outlook and one VPN)
    in the instructor's private evidence folder. Retain them only for the

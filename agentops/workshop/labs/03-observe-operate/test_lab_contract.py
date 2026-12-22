@@ -113,7 +113,7 @@ function azd {{
         self.assertIn("correlated identifiers, not the same value", LAB)
         self.assertIn("monitor condition\n  **Fired**", LAB)
         self.assertIn("does not save the raw response", LAB)
-        self.assertIn("Agents > Traces", LAB)
+        self.assertIn("**Traces** in the left navigation, under **Observe**", LAB)
 
     def test_artifacts_retention_case_and_follow_ons_exist(self):
         for text in (
