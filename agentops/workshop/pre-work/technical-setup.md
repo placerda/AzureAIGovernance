@@ -277,10 +277,11 @@ slow down or time out. Your rehearsal tells you how much one person uses.
 5. Multiply each value by the number of participants who will run the lab at
    the same time. This is the limit each deployment needs.
 6. Compare it with the deployment's limit: in Foundry, open **Build > Models**,
-   open the deployment and check **Tokens per Minute Rate Limit**.
+   open the deployment, select the **Details** tab and check **Tokens per Minute
+   Rate Limit**.
 
-**Expected:** both limits are at least the required value. If not, edit the
-deployment and raise the limit, up to the quota the portal shows. If the quota
+**Expected:** both limits are at least the required value. If not, select **Edit** on
+the same tab and raise the limit, up to the quota the portal shows. If the quota
 is not enough, ask the Azure administrator for more quota, or start the class
 in groups a few minutes apart. Without measurement, plan about 50,000 tokens
 per minute for each participant running at the same time.

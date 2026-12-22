@@ -162,14 +162,17 @@ Similarity uses a judge here, not an embedding model.
 
 For each row in the table:
 
-1. In the project, select **Catalog** in the left navigation and search for the model name.
-2. Open its card, then select **Deploy > Custom settings**.
+1. In the project, select **Catalog** in the left navigation, open the **Models**
+   tab and search for the model name.
+2. Open its card, then select **Custom deploy > Custom settings**.
 3. Enter the deployment name from the table.
 4. In **Deployment type**, select **Global Standard**, only if the owner approves
    global processing.
-5. Expand **Model version settings**. Keep the displayed **Model version** and
-   set **Model version upgrade policy** to **Once the current version expires**,
-   so the model does not change between your rehearsal and the class.
+5. Expand **Model version settings**. Keep the displayed **Model version**. In
+   **Model version upgrade policy**, replace the default, **Upgrade once new
+   default version becomes available**, with the option that upgrades only when
+   the current version expires, so the model does not change between your
+   rehearsal and the class.
 6. Set **Tokens per Minute Rate Limit**. For your own rehearsal, the default
    value is enough. For the class, plan about 50,000 tokens per minute for each
    participant running a lab at the same time, on both deployments, up to the
