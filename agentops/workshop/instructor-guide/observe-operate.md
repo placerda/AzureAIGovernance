@@ -63,9 +63,9 @@ the [participant lab](../labs/03-observe-operate/lab.md), and
 ### Action 4: Set retention and permissions
 
 - **Purpose:** Make evidence handling and cleanup explicit.
-- **Navigation:** Set the invitation's **Keep your work until** date. Decide
-  whether participants have Monitoring Contributor or whether you create the
-  alert on screen. Use no action group unless recipients agreed.
+- **Navigation:** Set the invitation's **Keep your work until** date.
+  Participants create the alert with the Monitoring Contributor role from
+  setup. Use no action group unless recipients agreed.
 - **Result:** Participants can read traces and logs. One named person can create
   the rule. The workshop organizer owns cloud cleanup after the retention date.
 - **If it fails:** Use instructor demonstration mode for alert creation. Do not

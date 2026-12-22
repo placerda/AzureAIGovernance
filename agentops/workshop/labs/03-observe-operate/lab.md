@@ -165,7 +165,7 @@ one telemetry trace. They are correlated identifiers, not the same value.
   unsupported-service error.
 - **If it fails:** If access is denied or no row appears after five minutes,
   ask the instructor to check **Privileged Monitoring Data Reader** on the
-  assigned Application Insights resource. If the row remains unavailable,
+  workshop resource group. If the row remains unavailable,
   record **protected trace content unavailable** and use the exact-version
   instructor demonstration. Do not query another participant's content.
 - **Save:** Do not export or capture the row yet. Record the exact agent name,

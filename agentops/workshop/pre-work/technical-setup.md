@@ -501,9 +501,8 @@ if they skip Ship. They read its traces, query them, run the health check and
 create and test an alert. There is nothing to package.
 
 1. **Check trace access.** [Environment setup step 4](foundry-environment.md#4-give-people-access)
-   already gives participants **Monitoring Reader**, **Log Analytics Reader**
-   and **Privileged Monitoring Data Reader** for the protected generative AI
-   content used in this workshop.
+   already gives everyone the monitoring roles, including **Privileged
+   Monitoring Data Reader** for the protected generative AI content.
    **Set the trace data rules.** For protected tables,
    protection applies only to `AppGenAIContent`, not to copies in other tables,
    exports or datasets. In the connected Log Analytics workspace, open
@@ -514,14 +513,11 @@ create and test an alert. There is nothing to package.
    [lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields).
    See [protect generative AI content](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)
    and [table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure).
-2. **Prepare alert creation.** Creating an alert rule needs
-   **Monitoring Contributor** on the workshop resource group. Either ask the
-   administrator to grant it to the participants, or create the alert yourself
-   during [lab step 7](../labs/03-observe-operate/lab.md#7-create-and-fire-the-alert)
-   while they watch. Without a managed identity, the
+2. **Prepare alert creation.** Participants create the alert in
+   [lab step 7](../labs/03-observe-operate/lab.md#7-create-and-fire-the-alert)
+   with the **Monitoring Contributor** role from environment setup. Without a managed identity, the
    [rule uses the last editor's permissions at the time of the edit](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule#configure-alert-rule-details).
-   Keep **Privileged Monitoring Data Reader** scoped to the assigned
-   Application Insights resource. Use no action group unless recipients
+   Use no action group unless recipients
    agreed to receive notifications.
 3. **Discover and save the current telemetry mapping.** In the assigned
    Application Insights resource's **Logs** view, run the lab's discovery

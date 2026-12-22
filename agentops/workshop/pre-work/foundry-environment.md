@@ -247,80 +247,58 @@ enables the tool-content capture required by this fictional exercise.
 
 ## 4. Give people access
 
-**ADMIN. Why this step:** the instructor deploys agents, participants submit
-evaluations, and both need to read results. Permission to open the project
-does not automatically grant permission to read its telemetry.
+**ADMIN. Why this step:** participants and the instructor use the agent, run
+evaluations and read traces. Opening the project does not grant access to the
+traces, so there are two places to assign roles: Foundry for the agent and
+models, and the Azure portal for the traces.
+
+**One set of roles for everyone.** This is a workshop on a dedicated resource
+group, so the instructor, the attendees and the instructor's test account all
+get the same roles. Create one class group with all of them, if your
+organization allows it, and assign the roles to the group.
 
 ### Assign Foundry access in Foundry
 
-Foundry's **Add user** creates the same Azure role assignment as the Azure
-portal, and shows what each role can and cannot do. Assign every Foundry role
-here; only monitoring roles need the Azure portal.
+| Assign to | Role | Where | Why |
+| --- | --- | --- | --- |
+| Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
+| Person deploying the models, if not already an owner | Contributor | Parent Foundry resource | Create the two model deployments in step 2. |
+| Instructor, only when teaching **Advanced** | Foundry Project Manager | Project | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). |
 
-**Why most roles go on the parent resource.** The model deployments belong to
-the parent Foundry resource; the project only uses them. A role assigned on the
-resource also applies to the project, so one **Foundry User** assignment covers
-everything a participant or instructor does: use the agent, run evaluations
-with the scoring model and open traces in the portal. This workshop uses a
-resource dedicated to the class, so a resource-wide role reaches nothing else.
-In a resource shared with other teams, assign roles on each project instead.
+1. In Foundry, open **Manage > Resource details**, select the **Users** tab,
+   then **Add user**. For the project row, open **Manage > Project details**
+   instead.
+2. Select the group or person and the role from the table, then **Add user**.
 
-**On the parent resource:**
-
-1. Open **Manage > Resource details**, select the **Users** tab, then **Add user**.
-2. Add the instructor and the attendees, or their approved class group, with
-   **Foundry User**. It also includes read access to the resource, so no
-   separate **Reader** role is needed.
-3. Add a test account with **Foundry User** only, so the instructor can
-   rehearse with participant permissions.
-4. If the person deploying the models is not already an owner, add them with
-   **Contributor**.
-
-**On the project, optional: Foundry Project Manager for the instructor.** The
-instructor's **Foundry User** on the parent resource already covers the
-rehearsal and the class. Add **Foundry Project Manager** only if the instructor
-must add participants on their own, for example a late attendee, without
-waiting for the administrator: open **Manage > Project details**, select the
-**Users** tab, then **Add user**. Compared with Foundry User, it lets the
-instructor add or remove people with **Foundry User** in this project only. It
-does not allow deploying models or changing the parent resource.
-
-**Expected:** each **Users** tab lists those names and roles. On the project,
-people added on the parent resource appear with **Inherited access**.
-
-Some screens still show the previous **Azure AI** role names. Their role IDs
-are unchanged. See [Foundry roles](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry).
+**Expected:** the **Users** tab lists each group or name with its role. In
+**Manage > Project details > Users**, people added on the parent resource
+appear with **Inherited access**. Some screens still show the previous
+**Azure AI** role names; see
+[Foundry roles](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry).
 
 ### Assign monitoring access in Azure portal
 
-Foundry's **Add user** covers only the Foundry resource and project. The trace
-data lives in Application Insights and its Log Analytics workspace, so assign
-these roles in the Azure portal. Use Azure portal search and select the exact
-names created or connected in step 3.
+The traces live in Application Insights and its Log Analytics workspace, which
+Foundry's **Add user** does not cover. Assigning on the workshop resource group
+covers both resources at once.
 
-| Assign to | Role | Open this resource |
-| --- | --- | --- |
-| Instructor and attendees inspecting traces | Monitoring Reader | Connected Application Insights |
-| Instructor and attendees reading protected prompts, responses and tool content | Privileged Monitoring Data Reader | Connected Application Insights |
-| Instructor and attendees querying trace logs | Log Analytics Reader | Connected Application Insights and its Log Analytics workspace |
-| Attendees creating their own alert in Observe and Operate (optional) | Monitoring Contributor | Workshop resource group |
+| Assign to | Role | Where | Why |
+| --- | --- | --- | --- |
+| Class group | Monitoring Contributor | Workshop resource group | Open Application Insights, read traces and create the alert in Observe and Operate. |
+| Class group | Log Analytics Reader | Workshop resource group | Run the lab's queries in **Logs**, and let the instructor check table retention in the workspace. |
+| Class group | Privileged Monitoring Data Reader | Workshop resource group | Read the tool arguments and results, which Azure keeps in the protected `AppGenAIContent` table. Without it, those fields stay hidden. |
 
-For each required assignment:
+1. In the [Azure portal](https://portal.azure.com), open the workshop resource
+   group, then **Access control (IAM)**.
+2. Select **Add > Add role assignment** and choose the role.
+3. Under **Members**, select **User, group, or service principal**, then
+   **Select members**, and select the class group.
+4. Finish with **Review + assign**. Repeat for each row.
 
-1. Open **Access control (IAM) > Check access** and search for the person or class group.
-2. If the role is absent, select **Add > Add role assignment** and choose the role.
-3. Under **Members**, select **User, group, or service principal**, then **Select members**.
-4. Select the approved person/group and finish with **Review + assign**.
-
-Existing equivalent or inherited permissions need no duplicate assignment.
-If **Add role assignment** is disabled, the resource's access administrator
-must perform it. Do not broaden access to the subscription to clear an error.
-The workshop reads tool arguments and results from the protected
-`AppGenAIContent` table. Keep its protection enabled and grant
-**Privileged Monitoring Data Reader** only to the approved class group and
-instructor on the connected Application Insights resource, which is the query
-scope used by the lab. Do not assign the protected-content role at an unrelated
-workspace or remove protection to clear an access error.
+**Expected:** **Access control (IAM) > Role assignments** lists the three roles
+for the class group. If **Add role assignment** is disabled, the resource
+group's access administrator must do it. Keep `AppGenAIContent` protection
+enabled; the third role is what lets the class read it.
 
 ### Let the project use its models
 
