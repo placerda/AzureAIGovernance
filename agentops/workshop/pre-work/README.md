@@ -101,7 +101,9 @@ New-Item -ItemType Directory -Force $Root | Out-Null
 $Repo = Join-Path $Root 'AzureAIGovernance'
 $ExpectedRemote = 'https://github.com/placerda/AzureAIGovernance.git'
 if (-not (Test-Path $Repo)) {
-    git clone $ExpectedRemote $Repo
+    git clone --filter=blob:none --sparse $ExpectedRemote $Repo
+    if ($LASTEXITCODE -ne 0) { throw 'Download failed. Contact the instructor.' }
+    git -C $Repo sparse-checkout set agentops
     if ($LASTEXITCODE -ne 0) { throw 'Download failed. Contact the instructor.' }
 } else {
     $ActualRemote = [string](git -C $Repo remote get-url origin)
@@ -117,8 +119,9 @@ if (-not (Test-Path $Repo)) {
 }
 ```
 
-This creates **Documents > AgentOps-workshop > AzureAIGovernance**. Instructions
-call this folder the **repository root**. If it already exists from an earlier
+This creates **Documents > AgentOps-workshop > AzureAIGovernance** with only
+the workshop's `agentops` folder, not the repository's other projects.
+Instructions call this folder the **repository root**. If it already exists from an earlier
 attempt, keep it and continue.
 
 On a prepared machine, this folder is already in place; skip this block.

@@ -75,12 +75,16 @@ clone: correct it before continuing.
 
 **First time?** Download the course files:
 
+**What this block does:** downloads only the `agentops` folder. The repository
+also holds other, unrelated projects that the workshop does not use.
+
 ```powershell
-git clone --branch main https://github.com/placerda/AzureAIGovernance.git $RepoRoot
+git clone --filter=blob:none --sparse --branch main https://github.com/placerda/AzureAIGovernance.git $RepoRoot
+git -C $RepoRoot sparse-checkout set agentops
 ```
 
-**Expected result:** Git finishes without an error, and `$RepoRoot` now holds
-the course files. Skip the rest of this section and go to step B.
+**Expected result:** Git finishes without an error, and `$RepoRoot` holds the
+`agentops` folder plus a few repository files such as `README.md`. Skip the rest of this section and go to step B.
 
 **Already have the clone?** Check its remote and the branch before updating:
 
