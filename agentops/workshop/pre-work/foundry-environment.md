@@ -271,6 +271,8 @@ organization allows it, and assign the roles to the group.
    then **Add user**. For the project row, open **Manage > Project details**
    instead.
 2. Select the group or person and the role from the table, then **Add user**.
+   Rows marked **View only** are inherited from the subscription or resource
+   group and cannot be edited here; **Add user** creates a separate assignment.
 
 **Expected:** the **Users** tab lists each group or name with its role. In
 **Manage > Project details > Users**, people added on the parent resource
