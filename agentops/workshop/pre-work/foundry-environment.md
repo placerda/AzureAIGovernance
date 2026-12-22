@@ -267,17 +267,6 @@ organization allows it, and assign the roles to the group.
 | Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource, in Foundry | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
 | Class group, only when the class includes **Advanced** | Foundry Project Manager | Project, in the Azure portal | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
 
-**Why two places.** Foundry has two **Users** tabs, and they behave
-differently:
-
-| Foundry page | What **Add user** does | Use it here? |
-| --- | --- | --- |
-| **Manage > Resource details > Users** | Lets you choose the role | Yes, for **Foundry User** |
-| **Manage > Project details > Users** | Always assigns **Foundry User** and **Reader** on the project, with no role choice | No. The class group already inherits Foundry User from the resource |
-
-So the only way to give **Foundry Project Manager** on the project is the
-project's **Access control (IAM)** in the Azure portal.
-
 **1. Foundry User on the parent resource (in Foundry)**
 
 1. Open **Manage > Resource details**, select the **Users** tab, then
@@ -291,6 +280,8 @@ project's **Access control (IAM)** in the Azure portal.
 resource group and cannot be edited in Foundry.
 
 **2. Foundry Project Manager on the project (in the Azure portal, Advanced only)**
+
+The project's **Add user** in Foundry has no role choice, so use the Azure portal.
 
 1. In Foundry, open **Manage > Project details** and select **Open in Azure
    portal**. The Azure portal opens on the project itself, not on the parent
