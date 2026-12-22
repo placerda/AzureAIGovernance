@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from typing import Literal
 
 ROOT = Path(__file__).resolve().parent
 
@@ -14,7 +15,8 @@ def variant():
     return value
 
 
-def lookup_article(topic: str) -> str:
+def lookup_article(topic: Literal["password", "vpn", "software"]) -> str:
+    """Return the knowledge article for one supported topic."""
     articles = json.loads((ROOT / "knowledge.json").read_text(encoding="utf-8"))
     if topic not in articles:
         return json.dumps({"error": "Unknown topic; escalate to Service Desk."})
@@ -30,7 +32,8 @@ def check_service_status(service: str) -> str:
     return json.dumps({"service": "vpn", "status": "operational", "simulated": True})
 
 
-def create_ticket(category: str) -> str:
+def create_ticket(category: Literal["password", "vpn", "software"]) -> str:
+    """Create a simulated ticket in the queue for one supported category."""
     queues = {"vpn": "Network Support", "software": "Software Support",
               "password": "Service Desk"}
     if category not in queues:
