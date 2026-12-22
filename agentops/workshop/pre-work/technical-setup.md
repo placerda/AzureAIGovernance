@@ -236,9 +236,17 @@ Run the lab yourself once, exactly as participants will. This proves that
 the environment, the CLI and tracing work together, and your results are the
 fallback you show if a participant's run fails.
 
-1. **Create the workspace (lab step 1).** Follow
-   [the Evaluate lab](../labs/01-evaluate/lab.md) step 1. The script asks for
-   four values. Answer them from what you saved earlier:
+1. **Create the workspace (lab step 1).** In the same PowerShell window as the
+   agent deployment, run:
+
+   ```powershell
+   Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
+   . .\scripts\Initialize-Evaluate.ps1
+   ```
+
+   This is [the Evaluate lab](../labs/01-evaluate/lab.md) step 1, which
+   participants run from File Explorer. The script asks for four values.
+   Answer them from what you saved earlier:
 
    | Prompt | Answer with |
    | --- | --- |
