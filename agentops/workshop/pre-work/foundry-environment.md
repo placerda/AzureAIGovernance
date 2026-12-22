@@ -265,18 +265,32 @@ organization allows it, and assign the roles to the group.
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
 | Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
-| Class group, only when the class includes **Advanced** | Foundry Project Manager | Project | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
+| Class group, only when the class includes **Advanced** | Foundry Project Manager | Project, in the Azure portal | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
+
+**Foundry User on the parent resource:**
 
 1. In Foundry, open **Manage > Resource details**, select the **Users** tab,
-   then **Add user**. For the project row, open **Manage > Project details**
-   instead.
-2. Select the group or person and the role from the table, then **Add user**.
-   Rows marked **View only** are inherited from the subscription or resource
-   group and cannot be edited here; **Add user** creates a separate assignment.
+   then **Add user**.
+2. Select the class group, choose **Foundry User** in **Role**, then
+   **Add user**.
 
-**Expected:** the **Users** tab lists each group or name with its role. In
-**Manage > Project details > Users**, people added on the parent resource
-appear with **Inherited access**. Some screens still show the previous
+Rows marked **View only** are inherited from the subscription or resource group
+and cannot be edited here; **Add user** creates a separate assignment.
+
+**Foundry Project Manager on the project:** the project's **Add user** has no
+role choice; it always assigns **Foundry User** and **Reader**. Use the Azure
+portal instead:
+
+1. In Foundry, open **Manage > Project details** and select **Open in Azure
+   portal**.
+2. Select **Access control (IAM) > Add > Add role assignment**.
+3. Choose **Foundry Project Manager**. Some screens still show **Azure AI
+   Project Manager**.
+4. Under **Members**, select the class group, then **Review + assign**.
+
+**Expected:** **Manage > Resource details > Users** lists the class group with
+**Foundry User**. In **Manage > Project details > Users**, it appears with
+**Inherited access**, and with **Foundry Project Manager** when assigned. Some screens still show the previous
 **Azure AI** role names; see
 [Foundry roles](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry).
 
