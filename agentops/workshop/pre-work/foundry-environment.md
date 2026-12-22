@@ -263,7 +263,7 @@ organization allows it, and assign the roles to the group.
 | --- | --- | --- | --- |
 | Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
 | Person deploying the models, if not already an owner | Contributor | Parent Foundry resource | Create the two model deployments in step 2. |
-| Instructor, only when teaching **Advanced** | Foundry Project Manager | Project | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). |
+| Class group, only when the class includes **Advanced** | Foundry Project Manager | Project | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
 
 1. In Foundry, open **Manage > Resource details**, select the **Users** tab,
    then **Add user**. For the project row, open **Manage > Project details**

@@ -17,11 +17,11 @@ their own Outlook trace into a regression case. Seed and scan before class.
   Check region, connected Application Insights, approved judge deployment,
   permissions for the correct identity, and capture of the training agent's tool
   arguments and results. Running Insights on a hosted agent, like the help desk
-  agent, also requires **Foundry Project Manager** on the project for the
-  instructor. Assign it in **Manage > Project details**, **Users** tab,
-  **Add user**, as in
-  [Foundry environment step 4](../../pre-work/foundry-environment.md#4-give-people-access). Do not expand participant permissions
-  or content capture to make the exercise work. Keep scheduled analysis off.
+  agent, also requires **Foundry Project Manager** on the project. It is given
+  to the whole class group, so the instructor and participants keep the same
+  access, as in
+  [Foundry environment step 4](../../pre-work/foundry-environment.md#4-give-people-access). Do not add permissions beyond step 4
+  or expand content capture to make the exercise work. Keep scheduled analysis off.
 - Use PowerShell 7 and complete [Instructor technical setup](../../pre-work/technical-setup.md)
   for the Azure Developer CLI, Foundry agents extension and workshop sign-in.
 
