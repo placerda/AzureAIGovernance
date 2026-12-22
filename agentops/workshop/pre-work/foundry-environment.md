@@ -19,7 +19,7 @@ will use the other to score those answers. A project alone does not deploy the
 help desk agent.
 
 Complete steps **A and B** of
-[instructor machine preparation](technical-setup.md#1-prepare-the-instructor-machine) first.
+[instructor machine preparation](technical-setup.md#1-get-the-files-and-tools) first.
 The administrator needs permission to create resources and assign roles in the
 workshop resource group, such as **Owner** on that group. Do not give participants
 Owner access.
@@ -89,7 +89,7 @@ Otherwise, the subscription administrator creates it:
 
 1. In [Azure portal](https://portal.azure.com), open **Resource groups > Create**.
 2. Select the approved subscription and enter `rg-agentops-YYYYMMDD-initials`.
-3. Choose the region from [1a](#choose-the-region), then **Review + create > Create**.
+3. Choose the region from [1a](#1a-choose-the-region), then **Review + create > Create**.
 4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-resource-access-in-azure-portal).
 
 **Expected:** the group exists and is empty. Keep permissions scoped to this
@@ -111,7 +111,7 @@ inside that group.
 5. Open **Advanced options**. Select the approved subscription and, in
    **Resource group**, the group you created in 1b.
 6. In **Location**, select the same region as the resource group
-   ([1a](#choose-the-region)). Check both fields again, then select **Create**.
+   ([1a](#1a-choose-the-region)). Check both fields again, then select **Create**.
 
 > [!WARNING]
 > If you select **Create** without opening **Advanced options**, the portal
@@ -196,23 +196,24 @@ for quota and deployment details.
 ## 3. Connect monitoring
 
 **Why this step:** learners must see what the tools actually did, not just the
-agent's final answer. Application Insights stores the execution records;
-its Log Analytics workspace stores the underlying telemetry.
+agent's final answer. The agent sends these execution records to Application
+Insights, which shows them as traces. The records are stored in the Log
+Analytics workspace linked to Application Insights, and that workspace sets how
+long they are kept.
 
-**First check whether monitoring already exists.** Depending on the options
-chosen in 1c, the portal may already have created Application Insights and
-connected it to the project. In the project, select **Traces** in the left
-navigation, under **Observe**. If no **Connect** button or traces page appears
-there, open **Agents**, select any agent and select its **Traces** tab:
+**First check whether monitoring is already connected.** Depending on the
+options chosen in 1c, the portal may already have created Application Insights
+and connected it to the project. No agent is needed for this check. In the
+project, open **Manage > Project details > Connected resources**:
 
-- **No Connect button, traces page opens:** monitoring is already connected.
-  Confirm it in **Manage > Project details > Connected resources** (see
-  below) and go to the expected result.
-- **Connect button shown, and the resource group already has an Application
-  Insights resource:** select **Connect**, choose that resource, select
-  **Connect** again and wait for the success message.
-- **Connect button shown, and no Application Insights resource exists:** create
-  one first, as below.
+- **An Application Insights connection is listed:** confirm it points to the
+  resource in your workshop resource group, for example
+  `<foundry-resource>-appinsights`, and go to the expected result.
+- **No connection, but the resource group has an Application Insights
+  resource:** select **Add connection > Application Insights**, choose that
+  resource and connect it.
+- **No connection and no Application Insights resource:** create one first, as
+  below.
 
 **Create Application Insights:**
 
@@ -222,17 +223,13 @@ there, open **Agents**, select any agent and select its **Traces** tab:
 3. Enter `appi-agentops-YYYYMMDD-initials`, using the same date and initials.
 4. Select the approved Log Analytics workspace, or keep the automatic new-workspace selection if its creation is approved.
 5. Select **Review + create**, then **Create**; wait for deployment to complete.
-6. Return to Foundry **Traces** (left navigation, under **Observe**), select **Connect** and connect that resource.
+6. Return to Foundry **Manage > Project details > Connected resources**, select
+   **Add connection > Application Insights** and connect that resource.
 
 After creation, open Application Insights **Overview** and follow its
 **Workspace** link. Keep that workspace name for the access assignments below.
 When no existing workspace is selected, Azure creates one automatically;
 see [Application Insights creation](https://learn.microsoft.com/azure/azure-monitor/app/create-workspace-resource).
-
-**Already connected, or no Connect button?** Open **Manage > Project details >
-Connected resources**. Locate the Application Insights connection and compare
-its resource with the one the owner approved. If missing, select **Add connection >
-Application Insights** and connect it.
 
 **Expected:** the connection is listed. The trace list can still be empty:
 the help desk agent has not been deployed or invoked yet.
@@ -390,5 +387,5 @@ not in the public repository.
 
 **Next:** [deploy and test the baseline and candidate](../labs/shared/helpdesk-agent/README.md).
 The environment is prepared, but the help desk agent is not installed yet.
-The later [participant rehearsal](technical-setup.md#try-one-evaluation-with-participant-permissions)
+The later [participant rehearsal](technical-setup.md#rehearse-with-participant-access)
 must demonstrate that the deployed agent and scoring model work together.

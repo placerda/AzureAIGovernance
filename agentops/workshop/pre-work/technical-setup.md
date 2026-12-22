@@ -17,7 +17,7 @@ How to teach each module is in the [instructor guide](../instructor-guide/README
 6. [Final check before the workshop](#final-check-before-the-workshop): decide whether each module runs as a lab or a demo
 7. [Retention and cleanup](#retention-and-cleanup): remove workshop resources after the retention date
 
-**Project and agent already deployed for an earlier workshop?** Reuse them. Start with [access and rehearsal](#instructoradmin-shared-environment-and-permissions).
+**Project and agent already deployed for an earlier workshop?** Reuse them. Start with [access and rehearsal](#rehearse-with-participant-access).
 Do not redeploy agents just to teach again.
 
 Two other people may be involved: the **Azure administrator** grants project
@@ -230,24 +230,60 @@ Do this for each module you will teach, a few days before class.
 <a id="instructoradmin-prepare-the-evaluation-workspace"></a>
 <a id="3-instructoradmin-rehearse-the-public-cli-and-retain-the-baseline"></a>
 <a id="3-run-both-evaluations-and-save-the-results"></a>
-<a id="plan-model-capacity-for-simultaneous-runs"></a>
 
 Run the lab yourself once, exactly as participants will. This proves that
 the environment, the CLI and tracing work together, and your results are the
 fallback you show if a participant's run fails.
 
-1. **Run lab steps 1 to 4.** Use the two references in `versions.txt`, saved at
-   [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references)
-   and follow [the Evaluate lab](../labs/01-evaluate/lab.md) from step 1 to 4.
-   At the end, all eight requests must have an answer and both scores, and the traces for `password-basic` and `vpn-ticket`
-   must open.
-2. **Large classes: check model capacity.** Multiply the tokens your run used
-   by the number of people running at once. If that exceeds the model quota,
-   ask the Azure administrator to raise it or start runs in groups.
+1. **Create the workspace (lab step 1).** Follow
+   [the Evaluate lab](../labs/01-evaluate/lab.md) step 1. The script asks for
+   four values. Answer them from what you saved earlier:
+
+   | Prompt | Answer with |
+   | --- | --- |
+   | `Project endpoint` | The project endpoint from [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). |
+   | `Baseline agent` | The text after `Baseline: ` in `.local\versions.txt`, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
+   | `Candidate agent` | The text after `Candidate: ` in the same file. |
+   | `Scoring-model deployment` | The judge deployment name, for example `agentops-eval`. |
+
+   **Expected:** the package check passes and the workspace shows your project,
+   candidate and scoring model. The participants receive the same four values
+   in the invitation.
+2. **Run both evaluations (lab steps 2 to 4).** **Expected:** all eight
+   requests have an answer and both scores, for the baseline and the candidate.
+3. **Open the traces (lab step 5, actions 10 to 12).** **Expected:** the
+   traces for `password-basic` and `vpn-ticket` open and show the same request
+   and response. If they do not, fix monitoring before class
+   ([Foundry environment step 3](foundry-environment.md#3-connect-monitoring)).
 
 Keep your results folder until class. If a run times out, follow the lab's
-[recovery section](../labs/01-evaluate/lab.md#recovery-after-timeout-or-failure)
+[recovery section](../labs/01-evaluate/lab.md#recovery-rule-for-timeout-or-failure)
 instead of running it again.
+
+#### Plan model capacity for simultaneous runs
+
+**Why this step:** each model deployment has a **Tokens per Minute Rate
+Limit** shared by everyone in the class. If many participants start the
+evaluation in the same minute, calls above the limit are throttled and runs
+slow down or time out. Your rehearsal tells you how much one person uses.
+
+1. In the [Azure portal](https://portal.azure.com), open the Foundry resource
+   (not the project) and select **Monitoring > Metrics**.
+2. Select the metric **Processed Inference Tokens**, aggregation **Sum**.
+3. Select **Apply splitting** by **ModelDeploymentName**, set the time range to
+   cover your rehearsal and the time granularity to **1 minute**.
+4. Note the highest one-minute value for each deployment, `agentops-agent` and
+   `agentops-eval`.
+5. Multiply each value by the number of participants who will run the lab at
+   the same time. This is the limit each deployment needs.
+6. Compare it with the deployment's limit: in Foundry, open **Build > Models**,
+   open the deployment and check **Tokens per Minute Rate Limit**.
+
+**Expected:** both limits are at least the required value. If not, edit the
+deployment and raise the limit, up to the quota the portal shows. If the quota
+is not enough, ask the Azure administrator for more quota, or start the class
+in groups a few minutes apart. Without measurement, plan about 50,000 tokens
+per minute for each participant running at the same time.
 
 ### Ship
 
@@ -555,7 +591,7 @@ the account to sign in with and the values the labs ask for.
    replace the remaining `<...>` placeholders. Keep the label wording unchanged:
    the participant pages refer to each label by name.
 2. **Test it before sending.** Keep the event as a draft and use it yourself in
-   [the rehearsal below](#instructoradmin-shared-environment-and-permissions).
+   [the rehearsal below](#rehearse-with-participant-access).
    Send it only after the rehearsal works.
 
 <details open>

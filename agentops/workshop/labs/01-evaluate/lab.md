@@ -320,7 +320,7 @@ not proof that the tool executed.
 - **If it fails:** Keep the decision at **NO-SHIP** until a named owner and
   complete evidence are available.
 - **Save:** Retain the whole `$RunsRoot` folder through the selected modules and
-  follow [owner-approved cleanup](../../pre-work/README.md#retention-and-cleanup).
+  follow [the retention instructions](../../pre-work/README.md#keep-your-files-for-the-next-activity).
 - **Time:** 2 minutes.
 
 Do not deploy during Evaluate. Any source, configuration, model, or target

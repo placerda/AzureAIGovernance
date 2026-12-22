@@ -83,7 +83,7 @@ Complete one, not both.
 | Evaluation tooling | Evaluate versions, rationale, capability boundaries and authoring status | [Tooling notes](workshop/labs/01-evaluate/TOOLING.md), [pinned dependencies](workshop/labs/01-evaluate/requirements.txt) |
 | Evaluation workflow | Evaluate | [Public Accelerator CLI config](workshop/labs/01-evaluate/assets/agentops.yaml), [offline public CLI tests](workshop/labs/01-evaluate/scripts/test_public_cli.py) |
 | Evaluation inputs | Evaluate | [Turn cases](workshop/labs/01-evaluate/assets/turns.jsonl) |
-| Evaluation assignment and evidence | Evaluate | [Receive the prepared workspace](workshop/pre-work/README.md#2-participant-initialize-the-supported-evaluation-workspace), [technical setup](workshop/pre-work/technical-setup.md#instructoradmin-prepare-the-evaluation-workspace), [closing discussion](workshop/labs/01-evaluate/lab.md#6-record-the-decision), [required instructor evidence](workshop/labs/01-evaluate/assets/evidence/README.md) |
+| Evaluation assignment and evidence | Evaluate | [Receive the prepared workspace](workshop/pre-work/README.md#create-your-workspace), [technical setup](workshop/pre-work/technical-setup.md#evaluate), [closing discussion](workshop/labs/01-evaluate/lab.md#6-record-the-decision), [required instructor evidence](workshop/labs/01-evaluate/assets/evidence/README.md) |
 | Workshop deck | Ship | [`agentops-ship-workshop.pptx`](workshop/decks/ship/agentops-ship-workshop.pptx) |
 | Workshop lab | Ship | [`lab.md`](workshop/labs/02-ship/lab.md) |
 | Ship pipeline tools | Choose one alternative | GitHub Actions: [guide](workshop/labs/02-ship/github-actions/README.md), [template](workshop/labs/02-ship/github-actions/ship.yml). Azure Pipelines: [guide](workshop/labs/02-ship/azure-pipelines/README.md), [template](workshop/labs/02-ship/azure-pipelines/ship.yml) |
@@ -96,8 +96,8 @@ Complete one, not both.
 | Implementation guidance | Observe and Operate | [`implementation-guidance/observe-operate.md`](implementation-guidance/observe-operate.md) |
 
 The source is [placerda/AzureAIGovernance](https://github.com/placerda/AzureAIGovernance).
-Instructors follow [source download](workshop/pre-work/technical-setup.md#a-download-the-workshop-source-and-open-powershell)
-and [session distribution](workshop/pre-work/technical-setup.md#publish-the-workshop-files-and-invitation).
+Instructors follow [source download](workshop/pre-work/technical-setup.md#a-get-the-course-files-and-open-powershell)
+and [session distribution](workshop/pre-work/technical-setup.md#prepare-the-invitation).
 Evaluate participants clone this repository and run both evaluations
 themselves in a shared Foundry project, using the **Evaluate settings** from the
 **AgentOps workshop** invitation. In Ship, the instructor prepares one class
