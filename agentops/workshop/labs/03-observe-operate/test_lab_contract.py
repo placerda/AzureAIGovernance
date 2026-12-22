@@ -31,7 +31,7 @@ class ObserveLabContractTests(unittest.TestCase):
         self.assertNotRegex(invoke, r"\$Raw(?:Text|Response)\s*\|\s*(?:Set-Content|Out-File)")
         self.assertIn("release-manifest.json", LAB)
         self.assertIn("azd ext install azure.ai.agents", PREWORK)
-        self.assertIn("azd auth login --tenant-id", PREWORK)
+        self.assertIn("azd config set auth.useAzCliAuth true", PREWORK)
 
     @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
     def test_invocation_does_not_expose_raw_response_in_success_or_failure(self):

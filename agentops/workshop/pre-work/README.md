@@ -269,7 +269,7 @@ the fallback identity and version in the invitation.
 Install and authenticate the command that invokes the exact agent version.
 
 **What this block does:** installs or checks the Foundry agents extension and
-signs `azd` in to the invitation's tenant.
+lets `azd` reuse your Azure CLI sign-in from the start of this page.
 
 ```powershell
 azd version
@@ -278,9 +278,9 @@ azd ext install azure.ai.agents --version 1.0.0-beta.23
 if ($LASTEXITCODE -ne 0) { throw 'Foundry agents extension installation failed. Contact the instructor.' }
 azd ai agent version
 if ($LASTEXITCODE -ne 0) { throw 'Foundry agent commands are unavailable.' }
-$TenantId = Read-Host 'Tenant ID from the invitation'
-azd auth login --tenant-id $TenantId
-if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI sign-in failed.' }
+azd config set auth.useAzCliAuth true
+azd auth login --check-status
+if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI cannot use your Azure CLI sign-in. Rerun the sign-in block above.' }
 ```
 
 1. Open **Foundry project** from the invitation and select **Agents**. You

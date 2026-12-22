@@ -405,13 +405,13 @@ az account show --query '{tenantId:tenantId,id:id,name:name}' --output table
 **Expected:** the table shows the copied Tenant ID and the subscription from the
 Project ID. Stop if either differs.
 
-Then sign in to the deployment tool with the same account:
-
-**What this block does:** signs the Azure Developer CLI in with the same account.
+**What this block does:** lets the deployment tool (`azd`) reuse the Azure CLI
+sign-in above, so you do not sign in a second time.
 
 ```powershell
-azd auth login --tenant-id $TenantId
-if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI sign-in failed.' }
+azd config set auth.useAzCliAuth true
+azd auth login --check-status
+if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI cannot use the Azure CLI sign-in.' }
 ```
 
 **What this block does:** confirms that the project exists. Read-only.
