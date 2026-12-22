@@ -49,17 +49,18 @@ Every command on these pages finds the course files through `$RepoRoot`, the
 folder that holds your clone. Set it first.
 
 **First time:** open PowerShell in the folder where you want to keep the
-course files. The clone will be created in an `agentops` subfolder there:
+course files. The clone will be created in an `AzureAIGovernance` subfolder
+there, the repository's own name:
 
 ```powershell
-$RepoRoot = Join-Path $PWD.Path 'agentops'
+$RepoRoot = Join-Path $PWD.Path 'AzureAIGovernance'
 ```
 
 **Clone already exists** (an earlier workshop, or you reopened PowerShell):
 use the full path of that clone, wherever PowerShell is open, and check it:
 
 ```powershell
-$RepoRoot = 'C:\full\path\to\agentops'
+$RepoRoot = 'C:\full\path\to\AzureAIGovernance'
 Test-Path "$RepoRoot\agentops\workshop"
 ```
 
