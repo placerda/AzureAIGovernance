@@ -287,7 +287,7 @@ protects. Use the exact names created or connected in step 3.
 
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
-| Class group | Monitoring Reader | Connected Application Insights | Open Application Insights, read traces and run the lab's queries in its **Logs**. |
+| Class group | Log Analytics Reader | Connected Application Insights | See traces in Foundry's **Traces** page, open Application Insights and run the lab's queries in its **Logs**. Foundry User does not cover this: the traces are stored outside Foundry. |
 | Class group | Privileged Monitoring Data Reader | Connected Application Insights | Read the tool arguments and results, which Azure keeps in the protected `AppGenAIContent` table. Without it, those fields stay hidden. |
 | Class group | Log Analytics Reader | Its Log Analytics workspace | Check how long each trace table is kept (**Settings > Tables**), the retention topic of this workshop. |
 | Class group | Monitoring Contributor | Workshop resource group | Create the alert in Observe and Operate. An alert rule is a new Azure resource saved in the resource group, so this is the one role that needs the group. |
