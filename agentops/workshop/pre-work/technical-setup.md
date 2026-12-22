@@ -257,7 +257,13 @@ fallback you show if a participant's run fails.
 
    If it fails or shows another tenant, sign in again with the first block of
    [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
-   Then run:
+   Then run the block below.
+
+   **What this block does:** checks the CLI, asks for four values, checks that
+   both version URLs belong to the same agent and project, and creates the
+   evaluation workspace in `01-evaluate\.local\workspace`. It does not call
+   Azure. The leading `. ` keeps its variables in the window for the next lab
+   steps.
 
    ```powershell
    Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
