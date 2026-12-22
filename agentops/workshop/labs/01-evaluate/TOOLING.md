@@ -224,8 +224,10 @@ Scratch output stays under ignored `.local/` and is removed after tests.
 
 The [host requirements](../shared/helpdesk-agent/requirements.txt) pin
 `agent-framework-foundry==1.12.0` and
-`agent-framework-foundry-hosting==1.0.0b260903`. Published PyPI metadata for
-both permits Python >=3.10; the retained official direct-code sample selects
+`agent-framework-foundry-hosting==1.0.0b261112`. The earlier hosting pin,
+`1.0.0b260903`, duplicated the response text and tool-call arguments in every
+Responses output ([agent-framework issue #9980](https://github.com/microsoft/agent-framework/issues/9980)).
+Published PyPI metadata for both permits Python >=3.10; the retained official direct-code sample selects
 the Python 3.13 hosted runtime, so the documented local host uses 3.13 too.
 The Foundry client requires `azure-ai-projects>=2.2.0,<2.4.0`, while Evaluate
 pins 2.5.0. Install them in separate environments, not together.
