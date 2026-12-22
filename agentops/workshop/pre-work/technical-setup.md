@@ -243,7 +243,7 @@ fallback you show if a participant's run fails.
    | Prompt | Answer with |
    | --- | --- |
    | `Project endpoint` | The project endpoint from [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). |
-   | `Baseline agent` | The text after `Baseline: ` in `.local\versions.txt`, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
+   | `Baseline agent` | The text after `Baseline: ` in `agentops\workshop\.local\versions.txt`, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
    | `Candidate agent` | The text after `Candidate: ` in the same file. |
    | `Scoring-model deployment` | The judge deployment name, for example `agentops-eval`. |
 

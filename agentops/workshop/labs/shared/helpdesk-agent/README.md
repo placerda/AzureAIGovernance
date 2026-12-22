@@ -193,14 +193,14 @@ Foundry portal, for example `$BaselineVersion = '1'` and
 
 **What this block does:** builds the two references and saves them in
 `versions.txt`. You use them in the Evaluate lab and in the class invitation.
-The file goes in the Evaluate lab's `.local` folder, which Git ignores, so your
+The file goes in the workshop's `.local` folder, which Git ignores, so your
 project details are never committed to the public repository.
 
 ```powershell
 if (-not $BaselineVersion -or -not $CandidateVersion -or $BaselineVersion -eq $CandidateVersion) {
     throw 'Set $BaselineVersion and $CandidateVersion to two different version numbers first.'
 }
-$LocalRoot = "$RepoRoot\agentops\workshop\labs\01-evaluate\.local"
+$LocalRoot = "$RepoRoot\agentops\workshop\.local"
 New-Item -ItemType Directory -Force -Path $LocalRoot | Out-Null
 $Base = "$($ProjectEndpoint.TrimEnd('/'))/agents/agentops-helpdesk/versions"
 @("Baseline: $Base/$BaselineVersion", "Candidate: $Base/$CandidateVersion") |
@@ -210,7 +210,7 @@ Get-Content "$LocalRoot\versions.txt"
 
 **Expected result:** two lines, `Baseline: ...` and `Candidate: ...`, each
 ending in `/versions/` and a number. The file is
-`agentops\workshop\labs\01-evaluate\.local\versions.txt` inside your clone.
+`agentops\workshop\.local\versions.txt` inside your clone.
 These are references for the CLI, not pages to open in a browser.
 
 **Next:** [prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
