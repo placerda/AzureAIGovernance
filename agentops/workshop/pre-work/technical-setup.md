@@ -546,12 +546,12 @@ from their synthetic Outlook trace.
 
 1. Follow the [trace-to-dataset prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset#prerequisites)
    and [trace-based workflow permissions](https://learn.microsoft.com/azure/foundry/observability/how-to/evaluation-permissions#add-permissions-for-trace-based-workflows).
-   Verify that the assigned project is in a supported region. In Azure portal
-   **Access control (IAM)**, use **Check access** for the test participant on
-   the Foundry project and for the project managed identity on the connected
-   Application Insights resource. The participant needs **Foundry User** or
-   higher. The project identity needs **Reader**, plus **Privileged Monitoring
-   Data Reader** for protected tables. Ask the administrator to resolve missing
+   Verify that the assigned project is in a supported region. In Foundry,
+   open **Manage > Project details > Users** and confirm the test participant
+   has **Foundry User** or higher; inherited access counts. In the Azure portal,
+   open the connected Application Insights resource, then **Access control
+   (IAM) > Check access**, and check the project managed identity: it needs
+   **Reader**, plus **Privileged Monitoring Data Reader** for protected tables. Ask the administrator to resolve missing
    scoped access before class. Use only workshop-generated traces and keep
    private-content redaction enabled where offered. Redaction is documented for
    trace-based dataset generation jobs. Do not rely on it for the manual

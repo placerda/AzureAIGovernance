@@ -90,7 +90,7 @@ Otherwise, the subscription administrator creates it:
 1. In [Azure portal](https://portal.azure.com), open **Resource groups > Create**.
 2. Select the approved subscription and enter `rg-agentops-YYYYMMDD-initials`.
 3. Choose the region from [1a](#1a-choose-the-region), then **Review + create > Create**.
-4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-resource-access-in-azure-portal).
+4. Open the group and give the setup administrator **Owner** on this group using the [IAM steps below](#assign-monitoring-access-in-azure-portal).
 
 **Expected:** the group exists and is empty. Keep permissions scoped to this
 group.
@@ -251,30 +251,44 @@ enables the tool-content capture required by this fictional exercise.
 evaluations, and both need to read results. Permission to open the project
 does not automatically grant permission to read its telemetry.
 
-### Assign project access in Foundry
+### Assign Foundry access in Foundry
 
-1. Open **Manage > Project details > Users > Add user**.
+Foundry's **Add user** creates the same Azure role assignment as the Azure
+portal, and shows what each role can and cannot do. Assign every Foundry role
+here; only monitoring roles need the Azure portal.
+
+**On the parent resource.** A role here also applies to the project and to the
+models deployed on the resource, including the scoring model.
+
+1. Open **Manage > Resource details**, select the **Users** tab, then **Add user**.
+2. Add the attendees, or their approved class group, with **Foundry User**. It
+   lets them work in the project, run evaluations and read the resource, so no
+   separate **Reader** role is needed.
+3. Add a test account for the instructor with **Foundry User** only, so the
+   instructor can rehearse with participant permissions.
+4. If the person deploying the models is not already an owner, add them with
+   **Contributor**.
+
+**On the project.**
+
+1. Open **Manage > Project details**, select the **Users** tab, then **Add user**.
 2. Add the instructor with **Foundry Project Manager**.
-3. Add the attendees, or their approved class group, with **Foundry User**.
-   Also create a test account for the instructor with only the attendee roles
-   in this step, so the instructor can rehearse with participant permissions.
-4. Return to **Users** and confirm those names and roles appear.
+
+**Expected:** each **Users** tab lists those names and roles. On the project,
+people added on the parent resource appear with **Inherited access**.
 
 Some screens still show the previous **Azure AI** role names. Their role IDs
 are unchanged. See [Foundry roles](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry).
 
-### Assign resource access in Azure portal
+### Assign monitoring access in Azure portal
 
-Open the parent resource through Foundry **Manage > Resource details**: under
-**View resource**, select **Manage this resource in the Azure portal**.
-For monitoring resources, use Azure portal search and select the exact names
-created or connected in step 3.
+Foundry's **Add user** covers only the Foundry resource and project. The trace
+data lives in Application Insights and its Log Analytics workspace, so assign
+these roles in the Azure portal. Use Azure portal search and select the exact
+names created or connected in step 3.
 
 | Assign to | Role | Open this resource |
 | --- | --- | --- |
-| Instructor and attendees | Reader | Parent Foundry resource |
-| Instructor and attendees running judge-model evaluations | Foundry User | Parent Foundry resource |
-| Person deploying the models, if not already authorized | Contributor | Parent Foundry resource |
 | Instructor and attendees inspecting traces | Monitoring Reader | Connected Application Insights |
 | Instructor and attendees reading protected prompts, responses and tool content | Privileged Monitoring Data Reader | Connected Application Insights |
 | Instructor and attendees querying trace logs | Log Analytics Reader | Connected Application Insights and its Log Analytics workspace |
