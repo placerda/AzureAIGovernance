@@ -134,7 +134,7 @@ identifier, version and time go into the evidence file.
 ### Action 4: Open the trace for the exact Response ID
 
 - **Purpose:** Prove which action produced the complaint without relying on time alone.
-- **Navigation:** In Foundry, open **Agents > Traces**, or open the selected
+- **Navigation:** In Foundry, open **Traces** in the left navigation, under **Observe**, or open the selected
   agent and select its **Traces** tab. Filter for
   `$ResponseId`, open the matching trace, and copy its **Trace ID**. Open the
   `execute_tool check_service_status` span.

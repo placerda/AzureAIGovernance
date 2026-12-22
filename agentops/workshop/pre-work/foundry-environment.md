@@ -162,7 +162,7 @@ Similarity uses a judge here, not an embedding model.
 
 For each row in the table:
 
-1. In Foundry, open **Discover > Models** and search for the model name.
+1. In the project, select **Catalog** in the left navigation and search for the model name.
 2. Open its card, then select **Deploy > Custom settings**.
 3. Enter the deployment name from the table.
 4. Select **Global Standard**, only if the owner approves global processing.
@@ -191,8 +191,8 @@ its Log Analytics workspace stores the underlying telemetry.
 
 **First check whether monitoring already exists.** Depending on the options
 chosen in 1c, the portal may already have created Application Insights and
-connected it to the project. In the project, select **Agents** in the left
-navigation, then **Traces**:
+connected it to the project. In the project, select **Traces** in the left
+navigation, under **Observe**:
 
 - **No Connect button, traces page opens:** monitoring is already connected.
   Confirm it in **Manage > Project details > Connected resources** (see
@@ -211,7 +211,7 @@ navigation, then **Traces**:
 3. Enter `appi-agentops-YYYYMMDD-initials`, using the same date and initials.
 4. Select the approved Log Analytics workspace, or keep the automatic new-workspace selection if its creation is approved.
 5. Select **Review + create**, then **Create**; wait for deployment to complete.
-6. Return to Foundry **Agents > Traces > Connect** and connect that resource.
+6. Return to Foundry **Traces** (left navigation, under **Observe**), select **Connect** and connect that resource.
 
 After creation, open Application Insights **Overview** and follow its
 **Workspace** link. Keep that workspace name for the access assignments below.
