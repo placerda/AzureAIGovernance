@@ -640,7 +640,7 @@ not work, reply to this invitation before the session.
 **Where to find each value**
 
 - **Foundry project, Project name** and **Project endpoint:** the project's
-  **Home** page, as in [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
+  **Manage > Project details** page, as in [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
 - **Tenant ID:** the same step 5.
 - **Baseline agent** and **Candidate agent:** `versions.txt`, saved in
   [agent deployment step 4](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).

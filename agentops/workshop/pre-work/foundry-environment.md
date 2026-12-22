@@ -137,7 +137,7 @@ do not create several replacement projects.
 Instead of 1b and 1c:
 
 1. Open its owner-approved browser link and compare the project name with the owner's assignment.
-2. Open **Home** and find the project endpoint.
+2. Open **Manage > Project details** and find the **Project endpoint**.
 3. Continue with the model, monitoring and access steps below, reusing matching resources.
 
 The endpoint must have the form
