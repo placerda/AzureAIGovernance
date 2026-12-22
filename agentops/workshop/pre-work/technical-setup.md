@@ -236,8 +236,19 @@ Run the lab yourself once, exactly as participants will. This proves that
 the environment, the CLI and tracing work together, and your results are the
 fallback you show if a participant's run fails.
 
-1. **Create the workspace (lab step 1).** In the same PowerShell window as the
-   agent deployment, run:
+1. **Create the workspace (lab step 1).** You can use the PowerShell window
+   from the agent deployment or a new one, on another day. In a new window,
+   first set `$RepoRoot` with the **Clone already exists** block in
+   [Set the course folder](#set-the-course-folder), then check that the Azure
+   sign-in still works:
+
+   ```powershell
+   az account show --query '{tenantId:tenantId,user:user.name}' --output table
+   ```
+
+   If it fails or shows another tenant, sign in again with the first block of
+   [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
+   Then run:
 
    ```powershell
    Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
