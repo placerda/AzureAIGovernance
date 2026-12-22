@@ -156,7 +156,7 @@ from the model grading them. These are model deployments, not agent versions.
 | Coherence and similarity scores | `gpt-5-mini` | `agentops-eval` |
 
 The agent choice follows the
-[official Responses tools sample](https://github.com/microsoft-foundry/foundry-samples/blob/main/samples/python/hosted-agents/agent-framework/responses/02-tools/azure.yaml).
+[official Responses tools sample](https://github.com/microsoft-foundry/foundry-samples/blob/cb1c420dfcdf0be8614780ade6a8bf53796943f8/samples/python/hosted-agents/agent-framework/responses/02-tools/azure.yaml).
 The scoring choice follows [Foundry's judge guidance](https://learn.microsoft.com/azure/foundry/concepts/evaluation-evaluators/general-purpose-evaluators).
 Similarity uses a judge here, not an embedding model.
 
