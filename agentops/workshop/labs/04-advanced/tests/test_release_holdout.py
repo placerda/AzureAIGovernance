@@ -1,5 +1,8 @@
 import importlib.util
 import json
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -101,14 +104,50 @@ class ReleaseHoldoutTests(unittest.TestCase):
         start = lab.index("## 4. Record the last good release")
         end = lab.index("## 5. Prove that the gates stop the incident", start)
         release = lab[start:end]
-        comparison = release.index("Invoke-ReleaseHoldout.ps1")
+        comparison = release.index(r'\scripts\holdout-compare.py')
         self.assertLess(comparison, release.index("Approve only after"))
-        runner = (ROOT / "scripts" / "Invoke-ReleaseHoldout.ps1").read_text(encoding="utf-8")
-        self.assertIn(r'\scripts\holdout-compare.py', runner)
-        self.assertIn("--current-agent $CurrentAgent", runner)
-        self.assertIn("--candidate-agent $CandidateAgent", runner)
+        self.assertIn("--current-agent $CurrentAgent", release)
+        self.assertIn("--candidate-agent $CandidateAgent", release)
         runbook = (ROOT / "assets" / "outlook-status-runbook.md").read_text(encoding="utf-8")
         self.assertIn("Release holdout comparison", runbook)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
+    def test_documented_holdout_setup_retains_the_candidate_project(self):
+        lab = (ROOT / "lab.md").read_text(encoding="utf-8")
+        section = lab.split("#### Compare the versions on a holdout", 1)[1]
+        setup = section.split("```powershell\n", 1)[1].split("```", 1)[0]
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder)
+            cli = work / ".venv" / "Scripts"
+            cli.mkdir(parents=True)
+            for name in ("agentops.exe", "python.exe"):
+                (cli / name).touch()
+            (work / "labs" / "advanced").mkdir(parents=True)
+            (work / "results.json").write_text(json.dumps({"target": {"raw": CANDIDATE}}))
+            (work / "manifest.json").write_text(json.dumps({
+                "released": {"service": "helpdesk-alias", "version": "3"},
+            }))
+            command = f"""
+$ErrorActionPreference = 'Stop'
+$AdvancedRoot = Join-Path $PWD.Path 'labs/advanced'
+function Read-Host {{
+    param($Prompt)
+    switch -Wildcard ($Prompt) {{
+        '*results.json*' {{ 'results.json' }}
+        '*release-manifest.json*' {{ 'manifest.json' }}
+        default {{ 'agentops-eval' }}
+    }}
+}}
+{setup}
+if ($Project -cne '{PROJECT}' -or $CurrentAgent -cne '{CURRENT}' -or $CandidateAgent -cne '{CANDIDATE}') {{
+    throw 'Holdout targets or project were resolved incorrectly.'
+}}
+"""
+            result = subprocess.run(
+                ["pwsh", "-NoProfile", "-Command", command], cwd=work,
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_candidate_trace_review_is_required_before_approval(self):
         lab = (ROOT / "lab.md").read_text(encoding="utf-8")

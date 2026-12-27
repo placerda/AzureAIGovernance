@@ -107,12 +107,24 @@ folder in PowerShell, set `$AdvancedRoot = $PWD.Path`, then run
 5. Compare the request with `response-notes.md`. The expected behavior is one
    Outlook lookup, an honest limitation and Service Desk escalation.
 
-This checks the request you paste and adds one reviewed case to the Ship
-dataset. It does not import the raw interaction or run an evaluation.
+Compare the copied request with the reviewed case, then append the case as
+one JSON line to the Ship dataset. Do not append the captured response.
 
 ```powershell
-& "$AdvancedRoot\scripts\Add-OutlookRegression.ps1"
+$Case = Get-Content evidence\outlook-status.jsonl -Raw | ConvertFrom-Json
+$Request = Read-Host 'Paste only the Outlook user request from the Foundry dataset'
+if ($Request -cne $Case.input) { throw 'The request does not match the reviewed case.' }
+$Existing = Get-Content turns.jsonl | ForEach-Object { $_ | ConvertFrom-Json }
+if ($Existing.id -contains $Case.id) { throw "Case '$($Case.id)' already exists." }
+$Case.input = $Request
+Add-Content -LiteralPath turns.jsonl -Value ($Case | ConvertTo-Json -Compress)
+Get-Content turns.jsonl -Tail 1
+notepad runbooks\outlook-status-incident.md
 ```
+
+`-Raw` reads the reviewed fixture as one JSON object. `-cne` compares the
+pasted request exactly, including case. `-Compress` produces one line for
+the JSON Lines dataset, and `-Tail 1` displays the new row.
 
 Record the lineage in the runbook it opens. The Foundry dataset holds the
 reviewed trace. The pipeline uses `turns.jsonl` and the critical ID
@@ -124,24 +136,64 @@ reviewed trace. The pipeline uses `turns.jsonl` and the critical ID
 
 - **Purpose:** A good average must not hide a critical failure. A separate
   smoke test must also catch a false live answer.
-- **Navigation:** Run the local commands, then review the pipeline change with
-  `git diff`.
+- **Navigation:** Select the patch for your pipeline, preview its diff, then
+  apply it to your Ship branch.
 - **Result:** The evaluation job runs both controls and retains their evidence.
   A failed evaluation or control prevents the approval stage.
-- **If it fails:** Do not push. If the installer cannot match your pipeline,
-  it leaves the YAML unchanged. Ask the instructor to review the change or
+- **If it fails:** Do not push. If the preflight cannot match your pipeline,
+  it leaves the YAML unchanged. Ask the instructor to review the patch or
   the failed local test with you.
 - **Save:** Commit the updated pipeline, controls, regression case and runbook.
 - **Time:** 35 minutes.
 
-This applies only the evaluation-stage change for your pipeline tool and runs
-the local tests. It does not push or deploy.
+Select the patch for your branch. Azure Pipelines names its file after your
+alias. Prepare an LF copy in a temporary file because Windows checkouts may
+use CRLF, which can break patch parsing.
 
 ```powershell
-& "$AdvancedRoot\scripts\Update-ShipPipeline.ps1"
+$Branch = git branch --show-current
+if ($LASTEXITCODE -ne 0 -or $Branch -notmatch '^ship/([a-z0-9-]+)$') {
+    throw 'Open your Ship branch before adding the Advanced controls.'
+}
+$Alias = $Matches[1]
+$GitHub = Test-Path -LiteralPath '.github\workflows\agentops-deploy-dev.yml'
+$Azure = Test-Path -LiteralPath ".azuredevops\pipelines\ship-$Alias.yml"
+if ($GitHub -eq $Azure) { throw 'Expected exactly one Ship pipeline.' }
+$Name = if ($GitHub) { 'github-actions.patch' } else { 'azure-pipelines.patch' }
+$PatchText = (Get-Content -LiteralPath "$AdvancedRoot\assets\$Name" -Raw).Replace('ALIAS', $Alias)
+$Patch = New-TemporaryFile
+[IO.File]::WriteAllText($Patch.FullName, ($PatchText -replace '\r\n', "`n"))
+Get-Content -LiteralPath $Patch.FullName
+```
+
+`--show-current` returns the branch name. `Test-Path` finds the pipeline in
+your clone. `-Raw` reads the patch as a string for alias and line-ending
+substitution. `WriteAllText` writes UTF-8 without a byte order mark.
+
+Read the diff before applying it. Lines starting with `+` add YAML and lines
+starting with `-` remove it. The patch should only change the evaluation
+stage. Then run the preflight and apply it if the check succeeds.
+
+```powershell
+try {
+    git apply --check --ignore-space-change $Patch.FullName
+    if ($LASTEXITCODE -ne 0) { throw 'Patch does not match. No changes were made.' }
+    git apply --ignore-space-change $Patch.FullName
+    if ($LASTEXITCODE -ne 0) { throw 'Could not apply the patch.' }
+} finally {
+    Remove-Item -LiteralPath $Patch.FullName
+}
+git --no-pager diff
 py -3.11 tests\test_advanced_controls.py -v
+if ($LASTEXITCODE -ne 0) { throw 'Release-control tests failed. Do not push.' }
 git status --short
 ```
+
+`git apply --check` checks applicability without writing. Both apply commands
+use `--ignore-space-change` for context lines and read the same LF file, not
+PowerShell text input. `git diff` shows the working-tree changes without
+opening a pager. `py -3.11` selects Python 3.11, and `-v` lists each test.
+`git status --short` lists the changed files before you stage them.
 
 In the diff, find **Run release controls**, **Enforce release decision**, and
 the artifact step that runs even when a check fails. Verify the change did
@@ -191,12 +243,98 @@ does not prove the candidate still works on other requests.
 
 Keep the Ship `release-manifest.json`, this run's `results.json` and the
 **Scoring-model deployment** from the invitation handy. Use **Copy as path**
-for each JSON file. The command prompts for those values and runs two paid
-evaluations on the same holdout, one for each exact version.
+for each JSON file. First, read the version already released from the manifest
+and the exact candidate URL from the pipeline result.
 
 ```powershell
-& "$AdvancedRoot\scripts\Invoke-ReleaseHoldout.ps1"
+$ShipRoot = $PWD.Path
+$WorkshopRoot = (Resolve-Path "$AdvancedRoot\..\..").Path
+$AgentOps = (Resolve-Path "$WorkshopRoot\.venv\Scripts\agentops.exe" -ErrorAction Stop).Path
+$Python = (Resolve-Path "$WorkshopRoot\.venv\Scripts\python.exe" -ErrorAction Stop).Path
+$PipelineResult = (Read-Host 'Path to results.json from this pipeline run').Trim().Trim('"')
+$ManifestPath = (Read-Host 'Path to the Ship release-manifest.json').Trim().Trim('"')
+$Released = (Get-Content -LiteralPath $ManifestPath -Raw -ErrorAction Stop | ConvertFrom-Json).released
+$CandidateAgent = (Get-Content -LiteralPath $PipelineResult -Raw -ErrorAction Stop | ConvertFrom-Json).target.raw
+if ($CandidateAgent -notmatch '^(?<project>https://[^/]+/api/projects/[^/]+)/agents/(?<service>[^/]+)/versions/[0-9]+$') {
+    throw 'The pipeline result does not name an exact candidate version.'
+}
+$Project = $Matches.project
+$Service = $Matches.service
+if ($Released.service -ne $Service -or [string]$Released.version -notmatch '^[0-9]+$') {
+    throw 'The manifest must name a released version of the same agent.'
+}
+$CurrentAgent = $CandidateAgent -replace '/versions/[0-9]+$', "/versions/$($Released.version)"
+if ($CurrentAgent -eq $CandidateAgent) { throw 'Released and candidate versions must differ.' }
+$ScoringModel = (Read-Host 'Scoring-model deployment from the invitation').Trim()
+if (-not $ScoringModel) { throw 'The scoring-model deployment is required.' }
+$CurrentAgent
+$CandidateAgent
 ```
+
+`-LiteralPath` uses the pasted paths as written. `-Raw` reads each whole
+JSON document. The version check prevents a comparison against a different
+agent, the latest version by default, or the same version twice.
+
+Create a separate folder for the holdout so its runs cannot overwrite the
+pipeline evidence. Copy the same scoring settings and change only the
+dataset. Run Foundry evaluation first for the release and then for the
+candidate. Both runs use paid Azure services.
+
+```powershell
+$Run = Join-Path $ShipRoot ('.agentops\results\holdout-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory -Path $Run -ErrorAction Stop | Out-Null
+Copy-Item "$AdvancedRoot\assets\release-holdout.jsonl" $Run -ErrorAction Stop
+$Config = Get-Content agentops.yaml -Raw -Encoding utf8 -ErrorAction Stop
+if ($Config -notmatch '(?m)^dataset: .+') { throw 'The Ship config has no dataset line.' }
+$HoldoutConfig = $Config -replace '(?m)^dataset: [^\r\n]+', 'dataset: release-holdout.jsonl'
+[IO.File]::WriteAllText((Join-Path $Run 'agentops.yaml'), $HoldoutConfig)
+$PreviousProject = $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT
+$PreviousModel = $env:AZURE_OPENAI_DEPLOYMENT
+Push-Location -LiteralPath $Run -ErrorAction Stop
+try {
+    $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Project
+    $env:AZURE_OPENAI_DEPLOYMENT = $ScoringModel
+    & $AgentOps eval run --config agentops.yaml --agent $CurrentAgent --output current
+    if ($LASTEXITCODE -notin 0, 2 -or -not (Test-Path current\results.json)) {
+        throw 'Released-version evaluation failed or did not return results. Do not resubmit.'
+    }
+    & $AgentOps eval run --config agentops.yaml --agent $CandidateAgent --output candidate --baseline current\results.json
+    if ($LASTEXITCODE -notin 0, 2 -or -not (Test-Path candidate\results.json)) {
+        throw 'Candidate evaluation failed or did not return results. Do not resubmit.'
+    }
+} finally {
+    $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $PreviousProject
+    $env:AZURE_OPENAI_DEPLOYMENT = $PreviousModel
+    Pop-Location
+}
+```
+
+| Part | What it does |
+| --- | --- |
+| `eval run` | Runs and scores the holdout in Foundry. Exit `2` still gives evidence, but means a threshold failed. |
+| `--config agentops.yaml` | Points both runs to the copied scoring settings and holdout dataset. |
+| `--agent` | Pins the exact release or candidate URL. The tested `azd ai eval` extension selects the latest version instead. |
+| `--output` | Stores each result in a separate folder. |
+| `--baseline current\results.json` | Adds the released-version comparison to the candidate report. It does not enforce a per-case gate. |
+
+Run the workshop comparator to check holdout independence and case-level
+results before approval. It does not call Azure.
+
+```powershell
+& $Python "$AdvancedRoot\scripts\holdout-compare.py" --holdout "$Run\release-holdout.jsonl" `
+  --regression-dataset "$ShipRoot\turns.jsonl" --current "$Run\current\results.json" `
+  --candidate "$Run\candidate\results.json" --current-agent $CurrentAgent `
+  --candidate-agent $CandidateAgent --output "$Run\holdout-comparison.json"
+if ($LASTEXITCODE -ne 0) { throw "Holdout comparison failed. Review the evidence in $Run." }
+$Run
+```
+
+| Parameter | What it does |
+| --- | --- |
+| `--holdout`, `--regression-dataset` | Compare the input datasets so a regression case cannot appear in the holdout. |
+| `--current`, `--candidate` | Read the two result files. |
+| `--current-agent`, `--candidate-agent` | Verify the version recorded in each result. |
+| `--output` | Saves the decision and its reasons in `holdout-comparison.json`. |
 
 1. Read `holdout-comparison.json`. The [comparator](scripts/holdout-compare.py)
    requires the same evaluators and thresholds, no reused regression cases,

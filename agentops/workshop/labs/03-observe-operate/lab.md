@@ -93,8 +93,8 @@ evaluation case. You do not change the agent or its dataset here.
 
 - **Purpose:** Create one known business failure against the released endpoint.
 - **Navigation:** Run the command below in the same PowerShell window.
-- **Result:** The command verifies the returned version and prints the
-  **Response ID** and request time. You read the answer in Foundry in Action 4.
+- **Result:** You verify the returned version and record the **Response ID**
+  and request time. You read the answer in Foundry in Action 4.
 - **If it fails:** If authentication fails, run the pre-work sign-in again. If
   the raw response does not identify `$AgentVersion`, stop because the request
   was not proven against the released version. If the response does not use
@@ -104,12 +104,58 @@ evaluation case. You do not change the agent or its dataset here.
   does not save the raw response.
 - **Time:** 7 minutes.
 
-This sends one synthetic Outlook request with `azd`. Only the response
-identifier, version and time go into the evidence file.
+Send one synthetic request to the exact released version. Keep the raw
+response in memory to inspect the served version and response ID.
 
 ```powershell
-. .\scripts\Invoke-OutlookComplaint.ps1
+$Complaint = 'Check whether Outlook is down. Use the service-status tool once. If Outlook is unsupported, say that you cannot verify its status and offer Service Desk escalation.'
+$AgentEndpoint = "$Endpoint/agents/$Agent/endpoint/protocols/openai/responses?api-version=v1"
+$ComplaintUtc = (Get-Date).ToUniversalTime().ToString('o')
+$RawResponse = azd ai agent invoke --agent-endpoint $AgentEndpoint `
+  --version $AgentVersion --new-session --output raw $Complaint 2>&1
+if ($LASTEXITCODE -ne 0) { throw "Agent invocation failed (exit $LASTEXITCODE)." }
 ```
+
+| Part | What it does |
+| --- | --- |
+| `azd ai agent invoke` | Sends a request to the Foundry agent. It does not evaluate the reply. |
+| `--agent-endpoint $AgentEndpoint` | Selects the agent's Responses endpoint in the assigned project. |
+| `--version $AgentVersion` | Requests the released version, not whatever version is latest. |
+| `--new-session` | Starts without earlier conversation context. |
+| `--output raw` | Returns the HTTP response and its streamed events so you can verify the served version and response ID. |
+| `$Complaint` | Supplies the synthetic user request. |
+| `2>&1` | Captures diagnostic output alongside normal output. |
+
+Extract the response-level ID, not a tool call ID, and retain only the
+identifiers, confirmed version and request time.
+
+```powershell
+$Completed = @($RawResponse | ForEach-Object {
+    if ([string]$_ -match '^data:\s*(\{.*\})\s*$') {
+        $Event = $Matches[1] | ConvertFrom-Json -ErrorAction Stop
+        if ($Event.type -eq 'response.completed') { $Event.response }
+    }
+})
+if ($Completed.Count -ne 1 -or $Completed[0].agent_reference.name -cne $Agent `
+    -or [string]$Completed[0].agent_reference.version -cne $AgentVersion) {
+    throw 'The response did not prove the requested released version.'
+}
+$ResponseId = $Completed[0].id
+if (-not $ResponseId) { throw 'The completed response did not contain a Response ID.' }
+Add-Content -LiteralPath (Join-Path $Evidence 'observe-evidence.md') -Encoding utf8 -Value @(
+    "- Complaint UTC: $ComplaintUtc"
+    "- Confirmed version: $AgentVersion"
+    "- Response ID: $ResponseId"
+)
+$ResponseId
+$ComplaintUtc
+```
+
+The `data:` lines carry JSON events. `response.completed` contains the final
+response. Its `agent_reference` tells you which name and version served the
+request, and its `id` identifies the response itself. `Add-Content` appends
+the three approved fields to the existing evidence file. `-LiteralPath`
+uses its exact path, and `-Encoding utf8` keeps the file in UTF-8.
 
 ## 3. Start with the native dashboard
 
@@ -284,11 +330,30 @@ the `VersionAttr` expression. Keep the exact agent and version predicates.
 - **Save:** Keep `.agentops\agent\report.md` under the evidence folder.
 - **Time:** 4 minutes.
 
-This reads the assigned project's configuration and writes a local report.
+Run the local health check from the evidence folder so its report stays with
+the native monitoring evidence.
 
 ```powershell
-.\scripts\Invoke-ObserveHealthCheck.ps1
+$AgentOps = (Resolve-Path ..\..\.venv\Scripts\agentops.exe -ErrorAction Stop).Path
+$PreviousEndpoint = $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT
+Push-Location $Evidence
+try {
+    $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Endpoint
+    & $AgentOps doctor --severity-fail none
+    if ($LASTEXITCODE -ne 0) { throw "Health check failed (exit $LASTEXITCODE)." }
+    $Report = (Resolve-Path .agentops\agent\report.md -ErrorAction Stop).Path
+    notepad $Report
+} finally {
+    $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $PreviousEndpoint
+    Pop-Location
+}
 ```
+
+`doctor` inspects the assigned Foundry project and writes the local report.
+`--severity-fail none` keeps reported findings from causing a nonzero exit
+code. It does not make an execution error successful. The folder and endpoint
+are restored afterward. Foundry still supplies the incident evidence. The
+Accelerator adds a repeatable configuration check, not another trace or alert.
 
 ## 9. Decide the response
 

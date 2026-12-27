@@ -332,20 +332,41 @@ slow down or time out. Your rehearsal tells you how much one person uses.
    (not the project) and select **Monitoring > Metrics**.
 2. Select the metric **Processed Inference Tokens**, aggregation **Sum**.
 3. Select **Apply splitting** by **ModelDeploymentName**, set the time range to
-   cover your rehearsal and the time granularity to **1 minute**.
-4. Note the highest one-minute value for each deployment, `agentops-agent` and
-   `agentops-eval`.
-5. Multiply each value by the number of participants who will run the lab at
-   the same time. This is the limit each deployment needs.
-6. Compare it with the deployment's limit: in Foundry, open **Build > Models**,
-   open the deployment, select the **Details** tab and check **Tokens per Minute
-   Rate Limit**.
+   cover one participant's rehearsal without concurrent traffic, and use
+   **1 minute** granularity.
+4. Record the highest one-minute token count separately for `agentops-agent`
+   and `agentops-eval`. Repeat with **Azure OpenAI Requests** to estimate the
+   peak request count. Include the busiest evaluated steps, not just a single
+   chat.
+5. In Foundry, open **Build > Models**, select each deployment, then
+   **Details**. Compare its token and request limits with the corresponding
+   one-person peaks multiplied by the number of simultaneous participants.
 
-**Expected:** both limits are at least the required value. If not, select **Edit** on
-the same tab and raise the limit, up to the quota the portal shows. If the quota
-is not enough, ask the Azure administrator for more quota, or start the class
-in groups a few minutes apart. Without measurement, plan about 50,000 tokens
-per minute for each participant running at the same time.
+The table shows an **illustrative budget per participant** when each
+deployment has 230,000 tokens per minute (TPM) and 230 requests per minute
+(RPM). It applies independently to the agent and the evaluator. The last
+two columns reserve 20% headroom as a planning example and round down.
+They do not state what the lab actually consumes.
+
+| Simultaneous participants | TPM per person | RPM per person | TPM with headroom | RPM with headroom |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 46,000 | 46 | 36,800 | 36 |
+| 10 | 23,000 | 23 | 18,400 | 18 |
+| 15 | 15,333 | 15 | 12,266 | 12 |
+| 20 | 11,500 | 11 | 9,200 | 9 |
+| 30 | 7,666 | 7 | 6,133 | 6 |
+| 40 | 5,750 | 5 | 4,600 | 4 |
+| 50 | 4,600 | 4 | 3,680 | 3 |
+| 100 | 2,300 | 2 | 1,840 | 1 |
+
+**Decision:** use the lower capacity of the two deployments. For example,
+if the evaluator peaks above 9,200 TPM or 9 RPM for one person, do not
+start all 20 people together under the example headroom budget. Stagger
+starts or ask the administrator to raise the appropriate limit. Without an
+isolated rehearsal, treat the table as a budget, not evidence that a group
+size fits. [Foundry rate limits](https://learn.microsoft.com/azure/foundry/openai/how-to/quota?view=foundry)
+can use estimated tokens at request arrival rather than processed tokens,
+and brief request bursts can still cause throttling.
 
 ### Ship
 

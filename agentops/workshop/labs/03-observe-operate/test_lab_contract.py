@@ -19,15 +19,17 @@ AGENT_INSTRUCTIONS = (
 PREWORK = (
     ROOT.parent.parent / "pre-work" / "README.md"
 ).read_text(encoding="utf-8")
+COMPLAINT = LAB.split("### Action 2:", 1)[1].split("## 3.", 1)[0]
+INVOCATION = "\n".join(re.findall(r"```powershell\n(.*?)```", COMPLAINT, re.DOTALL))
 
 
 class ObserveLabContractTests(unittest.TestCase):
     def test_invocation_pins_and_proves_the_released_version(self):
-        invoke = (ROOT / "scripts" / "Invoke-OutlookComplaint.ps1").read_text(encoding="utf-8")
+        invoke = INVOCATION
         self.assertIn("--agent-endpoint $AgentEndpoint", invoke)
         self.assertIn("--version $AgentVersion", invoke)
         self.assertIn("--output raw", invoke)
-        self.assertIn("agent-version", invoke)
+        self.assertIn("agent_reference.version", invoke)
         self.assertNotRegex(invoke, r"\$Raw(?:Text|Response)\s*\|\s*(?:Set-Content|Out-File)")
         self.assertIn("release-manifest.json", LAB)
         self.assertIn("azd ext install azure.ai.agents", PREWORK)
@@ -35,11 +37,12 @@ class ObserveLabContractTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
     def test_invocation_does_not_expose_raw_response_in_success_or_failure(self):
-        script = ROOT / "scripts" / "Invoke-OutlookComplaint.ps1"
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder)
-            for exit_code in (0, 1):
-                with self.subTest(exit_code=exit_code):
+            for exit_code, served_version in ((0, 7), (1, 7), (0, 8)):
+                with self.subTest(exit_code=exit_code, served_version=served_version):
+                    path = Path(folder) / f"{exit_code}-{served_version}"
+                    path.mkdir()
+                    succeeded = exit_code == 0 and served_version == 7
                     command = f"""
 $Evidence = (Get-Location).Path
 $Endpoint = 'https://fixture.invalid/api/projects/example'
@@ -47,23 +50,28 @@ $Agent = 'helpdesk-fixture'
 $AgentVersion = '7'
 function azd {{
     $global:LASTEXITCODE = {exit_code}
-    'agent-version: 7'
-    '{{"id":"resp_fixture","output":"RAW_PAYLOAD_SENTINEL"}}'
+    'data: {{"type":"response.output_item.done","item":{{"id":"call_fixture"}}}}'
+    'data: {{"type":"response.completed","response":{{"id":"caresp_fixture","agent_reference":{{"name":"helpdesk-fixture","version":"{served_version}"}},"output":"RAW_PAYLOAD_SENTINEL"}}}}'
 }}
-& '{script}'
+{INVOCATION}
 """
                     result = subprocess.run(
                         ["pwsh", "-NoProfile", "-Command", command], cwd=path,
                         capture_output=True, text=True, encoding="utf-8", timeout=30,
                     )
-                    self.assertEqual(result.returncode == 0, exit_code == 0, result.stderr)
+                    self.assertEqual(result.returncode == 0, succeeded, result.stderr)
                     if exit_code:
-                        self.assertIn("Invocation failed (azd exit code 1)", result.stderr)
+                        self.assertIn("Agent invocation failed (exit 1)", result.stderr)
+                    elif not succeeded:
+                        self.assertIn("did not prove the requested released version", result.stderr)
                     self.assertNotIn("RAW_PAYLOAD_SENTINEL", result.stdout + result.stderr)
-                    self.assertEqual([file.name for file in path.iterdir()], ["observe-evidence.md"])
-                    evidence = (path / "observe-evidence.md").read_text(encoding="utf-8")
-                    self.assertNotIn("RAW_PAYLOAD_SENTINEL", evidence)
-                    self.assertEqual(evidence.count("Response ID: resp_fixture"), 1)
+                    if not succeeded:
+                        self.assertEqual(list(path.iterdir()), [])
+                    else:
+                        self.assertEqual([file.name for file in path.iterdir()], ["observe-evidence.md"])
+                        evidence = (path / "observe-evidence.md").read_text(encoding="utf-8")
+                        self.assertNotIn("RAW_PAYLOAD_SENTINEL", evidence)
+                        self.assertEqual(evidence.count("Response ID: caresp_fixture"), 1)
 
     def test_deterministic_complaint_is_in_agent_contract(self):
         self.assertIn("check_service_status exactly once", AGENT_INSTRUCTIONS)
