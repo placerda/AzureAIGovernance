@@ -198,7 +198,7 @@ prints its version:
 .\.venv\Scripts\agentops.exe --version
 ```
 
-**Expected result:** `No broken requirements found.` and `agentops 0.15.0`.
+**Expected result:** `No broken requirements found.` and `agentops 0.16.2`.
 The labs require exactly this version. If you see another version, run the
 install line again.
 

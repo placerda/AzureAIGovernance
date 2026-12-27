@@ -51,8 +51,10 @@ Foundry does the evaluation work in both cases: it sends each request to the
 agent, runs the evaluators and keeps the results and traces in the project.
 Microsoft's own command, `azd ai eval` (preview), can submit the same kind of
 evaluation, and it is the simpler choice when you only need to check the agent
-as it is currently deployed. It selects the agent **by name**, so it evaluates
-whichever version that name points to when the run starts.
+as it is currently deployed. Its configuration selects the agent **by name**
+only, so it evaluates the latest version of that agent when the run starts.
+The Foundry evaluation service itself accepts a version, but `azd ai eval`
+(extension `1.0.0-beta.2`) has no setting for it and sends none.
 
 This lab compares two **exact versions**, so it uses the Accelerator, which
 adds three things on top of Foundry:
@@ -266,8 +268,8 @@ configured averages are useful signals, not a release policy.
 | `--output runs\baseline` | The local folder for this run's files. |
 
 **What AgentOps adds here:** `--agent` takes an exact version URL. With
-`azd ai eval` you would name the agent, and Foundry would run whichever
-version that name points to at that moment.
+`azd ai eval` you would name the agent, and Foundry would run its latest
+version, so you could not evaluate the baseline once a newer version exists.
 
 - **Result:** Exit `0` or `2`. The terminal prints the `eval_id`, the `run_id`
   and a link to the run in Foundry. `runs\baseline` contains `results.json`,

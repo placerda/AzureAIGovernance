@@ -79,7 +79,7 @@ jobs:
         with:
           enable-cache: false
       - name: Install AgentOps Accelerator CLI
-        run: uv pip install --system "agentops-accelerator==0.15.0"
+        run: uv pip install --system "agentops-accelerator==0.16.2"
       - name: Evaluate the exact candidate version
         env:
           AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_FOUNDRY_PROJECT_ENDPOINT }}

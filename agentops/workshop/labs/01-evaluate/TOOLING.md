@@ -6,8 +6,10 @@ This reference is for the material author. It explains why the tools were
 chosen, which commands are supported and what has not been tested yet.
 It is not additional participant pre-work.
 
-Verified against the released **AgentOps Accelerator v0.15.0** docs, installed
-source and public CLI help on September 6, 2026.
+Verified against the released **AgentOps Accelerator v0.16.2** docs and public
+CLI help on December 27, 2026. The lab ran live end to end with v0.15.0 on
+December 27, 2026. The CLI commands and options did not change in v0.16.2.
+Do not mix versions: v0.15.0 rejects a `results.json` written by v0.16.x.
 
 **On this page**
 
@@ -23,7 +25,7 @@ source and public CLI help on September 6, 2026.
 
 ## Selected supported public workflow
 
-Use the [released hosted-agent tutorial](https://github.com/Azure/agentops/blob/v0.15.0/docs/tutorial-hosted-agent.md)
+Use the [released hosted-agent tutorial](https://github.com/Azure/agentops/blob/v0.16.2/docs/tutorial-hosted-agent.md)
 and its documented server-side evaluation option:
 
 **What this block does:** shows the order of the lab's evaluation commands. Not a command to run.
@@ -339,8 +341,8 @@ instructions install `microsoft.foundry`; a successful init/build is still
 required to establish compatibility of the installed tools and that manifest.
 
 A fresh dependency-resolution attempt with the configured package feed still
-cannot resolve `agentops-accelerator==0.15.0`; that feed's listed releases end
-at 0.14.0. Public PyPI metadata does list the 0.15.0 wheel and source archive.
+cannot resolve `agentops-accelerator==0.16.2`. Public PyPI lists the 0.16.2
+wheel and source archive.
 This is not a reason to downgrade or bypass a required package source.
 The administrator must make the pinned packages available or supply a prepared
 machine before this installation path can be accepted for a class.
@@ -443,8 +445,9 @@ It is not a dry-run of the cloud service.
 The authoring environment uses an unchanged source build of the exact v0.15.0
 tag, commit `0a1f1e4777ac1bedee94ffebc8d299d347dbc927`, with release-version
 build metadata set to 0.15.0. A public PyPI wheel install did not succeed there.
+The v0.16.2 upgrade installed from public PyPI with `pip check` clean.
 Installed dependencies include `azure-ai-projects 2.5.0` and Accelerator's
-transitive `azure-ai-evaluation 1.16.5`; the workshop does not add a second
+transitive `azure-ai-evaluation 1.18.12`; the workshop does not add a second
 SDK evaluation runner.
 
 The separate hosted framework requirements could not be resolved in the
@@ -460,10 +463,10 @@ advertising hands-on readiness.
 
 ## Versioned sources
 
-- [v0.15.0 release](https://github.com/Azure/agentops/releases/tag/v0.15.0)
-- [Hosted tutorial: cloud execution and baseline semantics](https://github.com/Azure/agentops/blob/v0.15.0/docs/tutorial-hosted-agent.md)
-- [Evaluation reference: execution, thresholds and azd boundaries](https://github.com/Azure/agentops/blob/v0.15.0/docs/evaluation.md)
-- [Public evaluator names and mappings](https://github.com/Azure/agentops/blob/v0.15.0/docs/foundry-evaluation-sdk-built-in-evaluators.md)
-- [Release source verification: cloud criteria](https://github.com/Azure/agentops/blob/v0.15.0/src/agentops/pipeline/cloud_runner.py)
-- [Release source verification: cloud results and artifacts](https://github.com/Azure/agentops/blob/v0.15.0/src/agentops/pipeline/orchestrator.py)
+- [v0.16.2 release](https://github.com/Azure/agentops/releases/tag/v0.16.2)
+- [Hosted tutorial: cloud execution and baseline semantics](https://github.com/Azure/agentops/blob/v0.16.2/docs/tutorial-hosted-agent.md)
+- [Evaluation reference: execution, thresholds and azd boundaries](https://github.com/Azure/agentops/blob/v0.16.2/docs/evaluation.md)
+- [Public evaluator names and mappings](https://github.com/Azure/agentops/blob/v0.16.2/docs/foundry-evaluation-sdk-built-in-evaluators.md)
+- [Release source verification: cloud criteria](https://github.com/Azure/agentops/blob/v0.16.2/src/agentops/pipeline/cloud_runner.py)
+- [Release source verification: cloud results and artifacts](https://github.com/Azure/agentops/blob/v0.16.2/src/agentops/pipeline/orchestrator.py)
 - [Instructor result files](assets/evidence/README.md)

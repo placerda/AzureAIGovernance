@@ -2,7 +2,7 @@
 +++ b/.github/workflows/agentops-deploy-dev.yml
 @@ -81,6 +81,8 @@
        - name: Install AgentOps Accelerator CLI
-         run: uv pip install --system "agentops-accelerator==0.15.0"
+         run: uv pip install --system "agentops-accelerator==0.16.2"
        - name: Evaluate the exact candidate version
 +        id: eval
 +        continue-on-error: true

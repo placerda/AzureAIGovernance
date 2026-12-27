@@ -43,7 +43,7 @@ wrong tool result, and a passing average cannot override a critical failure.
 
 - **Purpose:** Catch environment failures before a paid submission.
 - **Command or navigation:** Use a participant-equivalent account and run lab
-  actions 1 through 4. Require `python -m pip check` and CLI version `0.15.0`
+  actions 1 through 4. Require `python -m pip check` and CLI version `0.16.2`
   from pre-work, then a ready `eval analyze` and exact target matches.
 - **Result:** The prepared machine can start the lab without installing or
   changing packages during class.
@@ -58,7 +58,7 @@ Allow 60 minutes for the presentation and discussion. Lead with native
 Microsoft Foundry: Evaluation retains row-level results and evaluator reasons;
 Tracing retains execution spans. Then show what the AgentOps Accelerator CLI
 adds on top: it runs one exact agent version, while `azd ai eval` selects the
-agent by name, compares the candidate with a saved baseline, and keeps each
+agent by name and runs its latest version, compares the candidate with a saved baseline, and keeps each
 run's files with the decision. The lab section **What Foundry does and what
 AgentOps adds** has the table to show.
 
