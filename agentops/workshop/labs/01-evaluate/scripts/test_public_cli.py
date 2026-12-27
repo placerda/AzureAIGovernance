@@ -63,7 +63,7 @@ class PublicCliTests(unittest.TestCase):
     def test_release_and_public_flags(self):
         result = self.cli("--version")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertIn("0.16.2", result.stdout)
+        self.assertIn("0.16.3", result.stdout)
         for command, flags in (
             (("eval", "run"), ("--config", "--output", "--baseline", "--agent")),
             (("report", "generate"), ("--in", "--out")),

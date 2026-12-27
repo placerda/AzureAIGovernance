@@ -300,6 +300,9 @@ saved with the run.
 
 - **Result:** Exit `0` or `2` and `runs\candidate` with the same four files.
   The candidate `report.md` includes the comparison with the baseline.
+  If a score dropped, it can also say `Changed between runs: the agent version
+  changed (...)`. This line names what changed. It does not name the cause.
+  You find the cause in the row evidence in section 5.
 - **If it fails:** Do not rerun. Use the recovery rule below. If you opened a
   new PowerShell window after the baseline, repeat action 1 and the first block
   of action 2, then `Set-Location .local\workspace`. Do not run the baseline again.

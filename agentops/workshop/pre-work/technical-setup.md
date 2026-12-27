@@ -190,6 +190,20 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
+> **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
+> Accelerator 0.16.3 from its
+> [GitHub release](https://github.com/Azure/agentops/releases/tag/v0.16.3).
+> It is the same file that PyPI publishes, and pip checks its SHA-256 hash.
+> To install the same version from PyPI instead, run:
+>
+> ```powershell
+> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==0.16.3"
+> ```
+>
+> Some company package feeds hold new versions for a few days. If your
+> organization requires an approved package source, ask your administrator
+> which command to use.
+
 On any machine, check that the packages are compatible and that the CLI
 prints its version:
 
@@ -198,15 +212,14 @@ prints its version:
 .\.venv\Scripts\agentops.exe --version
 ```
 
-**Expected result:** `No broken requirements found.` and `agentops 0.16.2`.
+**Expected result:** `No broken requirements found.` and `agentops 0.16.3`.
 The labs require exactly this version. If you see another version, run the
 install line again.
 
 If a package fails to install, send the package name and `requirements.txt` to
 your software administrator. Ask them to publish those exact versions in your
 approved package source, or to give you a prepared machine. Don't switch to
-older versions or another package source, because participants must use the
-same versions.
+older versions, because participants must use the same versions.
 
 When both checks pass, return to the course folder:
 

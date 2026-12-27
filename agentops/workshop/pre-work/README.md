@@ -181,6 +181,20 @@ if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact 
 The `.venv` folder keeps the tool's Python packages separate from other projects.
 The labs use it directly; you do not need to activate it.
 
+> **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
+> Accelerator 0.16.3 from its
+> [GitHub release](https://github.com/Azure/agentops/releases/tag/v0.16.3).
+> It is the same file that PyPI publishes, and pip checks its SHA-256 hash.
+> To install the same version from PyPI instead, run:
+>
+> ```powershell
+> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==0.16.3"
+> ```
+>
+> Some company package feeds hold new versions for a few days. If your
+> organization requires an approved package source, ask your administrator
+> which command to use.
+
 On every machine, including a prepared machine, run:
 
 **What this block does:** checks that the prepared Python environment has no

@@ -61,7 +61,7 @@ stages:
           - task: UsePythonVersion@0
             inputs:
               versionSpec: "3.11"
-          - bash: python -m pip install "agentops-accelerator==0.16.2"
+          - bash: python -m pip install "agentops-accelerator @ https://github.com/Azure/agentops/releases/download/v0.16.3/agentops_accelerator-0.16.3-py3-none-any.whl#sha256=f01a5418ebc260ced1a65eb9696cf4393d1ebfe4ca0a5404405b43876d0ffea8"
             displayName: Install AgentOps Accelerator CLI
           - task: AzureCLI@2
             displayName: Evaluate the exact candidate version

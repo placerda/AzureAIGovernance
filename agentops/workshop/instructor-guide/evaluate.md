@@ -43,7 +43,7 @@ wrong tool result, and a passing average cannot override a critical failure.
 
 - **Purpose:** Catch environment failures before a paid submission.
 - **Command or navigation:** Use a participant-equivalent account and run lab
-  actions 1 through 4. Require `python -m pip check` and CLI version `0.16.2`
+  actions 1 through 4. Require `python -m pip check` and CLI version `0.16.3`
   from pre-work, then a ready `eval analyze` and exact target matches.
 - **Result:** The prepared machine can start the lab without installing or
   changing packages during class.
@@ -104,6 +104,10 @@ During review, ask participants to point to exact evidence:
 - Response ID and Trace ID for each inspected action;
 - `lookup_article.source` for `password-basic`;
 - `create_ticket.category` and `.queue` for `vpn-ticket`.
+
+If the candidate `report.md` says `Changed between runs: the agent version
+changed`, ask what that line proves. It proves which version changed, not why
+a score dropped. The row evidence shows the cause.
 
 ## Instructor demo (20 minutes)
 

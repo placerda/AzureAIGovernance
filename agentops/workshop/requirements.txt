@@ -1,3 +1,3 @@
-agentops-accelerator==0.16.2
+agentops-accelerator @ https://github.com/Azure/agentops/releases/download/v0.16.3/agentops_accelerator-0.16.3-py3-none-any.whl#sha256=f01a5418ebc260ced1a65eb9696cf4393d1ebfe4ca0a5404405b43876d0ffea8
 azure-ai-projects==2.5.0
 azure-identity>=1.17,<2
