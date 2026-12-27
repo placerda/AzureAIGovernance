@@ -325,7 +325,7 @@ results before approval. It does not call Azure.
   --regression-dataset "$ShipRoot\turns.jsonl" --current "$Run\current\results.json" `
   --candidate "$Run\candidate\results.json" --current-agent $CurrentAgent `
   --candidate-agent $CandidateAgent --output "$Run\holdout-comparison.json"
-if ($LASTEXITCODE -ne 0) { throw "Holdout comparison failed. Review the evidence in $Run." }
+if ($LASTEXITCODE -ne 0) { Write-Warning "Holdout comparison failed. Do not approve. Review $Run." }
 $Run
 ```
 
@@ -347,11 +347,16 @@ $Run
 3. In **Release holdout comparison**, record both exact version URLs,
    the folder, result, decision, your name and time.
 
-If a case fails, record `NO-SHIP: holdout regression`. Do not edit the
-holdout or rerun to get a pass. If a fix later uses that case, move it
-to the regression dataset and use a fresh independent holdout. For a timeout
-or run failure, record `NO-SHIP: insufficient holdout evidence` and give the
-instructor the existing evaluation ID, run ID and error. Do not resubmit.
+If a scored case drops beyond the limit or falls below the minimum, record
+`NO-SHIP: holdout regression`. Do not edit the holdout or rerun to get a pass.
+If a fix later uses that case, move it to the regression dataset and use a
+fresh independent holdout.
+
+If a result row or score is missing, or a run fails or times out, record
+`NO-SHIP: insufficient holdout evidence`. A completed Foundry run or a
+passing average does not prove all four cases were scored. Keep the
+comparison file if it exists, and give the instructor the existing
+evaluation ID, run ID and error. Do not resubmit.
 
 #### Approve and retain
 
