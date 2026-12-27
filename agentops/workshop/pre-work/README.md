@@ -191,10 +191,6 @@ The labs use it directly; you do not need to activate it.
 > .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==0.16.3"
 > ```
 >
-> Some company package feeds hold new versions for a few days. If your
-> organization requires an approved package source, ask your administrator
-> which command to use.
-
 On every machine, including a prepared machine, run:
 
 **What this block does:** checks that the prepared Python environment has no

@@ -200,10 +200,6 @@ py -3.11 -m venv .venv
 > .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==0.16.3"
 > ```
 >
-> Some company package feeds hold new versions for a few days. If your
-> organization requires an approved package source, ask your administrator
-> which command to use.
-
 On any machine, check that the packages are compatible and that the CLI
 prints its version:
 
