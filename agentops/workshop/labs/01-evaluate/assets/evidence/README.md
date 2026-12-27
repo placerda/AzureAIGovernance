@@ -7,19 +7,19 @@ demonstration. Repository fixtures are test inputs, not evaluation evidence.
 
 ## Required evidence set
 
-Keep one timestamped run folder with:
+Keep the lab's `runs` folder, `.local\workspace\runs`, with:
 
-- `targets.txt`: the assigned project, baseline, candidate and scoring model.
-- `target-proof.txt`: expected and actual `target.raw` for both runs.
 - `baseline\` and `candidate\`: unmodified `results.json`, `report.md`,
-  `cloud_evaluation.json` and `cloud_output_items.json`.
-- `baseline-terminal.txt` and `candidate-terminal.txt`: submission output.
-- `decision.md`: completeness, critical cases, Response ID to Trace ID
-  correlation, executed actions, decision, owners and retest scope.
+  `cloud_evaluation.json` and `cloud_output_items.json`. Each `results.json`
+  records the exact version that ran in `target.raw`.
+- `decision.md`: the project and the expected and actual targets, then
+  completeness, critical cases, Response ID to Trace ID correlation, executed
+  actions, decision, owners and retest scope.
 
-The local folders are normally under
-`.local\runs\<timestamp>\baseline` and `candidate`. Foundry retains the native
-evaluation and trace records in the shared project.
+The workspace next to it, `.local\workspace`, holds the dataset and
+configuration that both runs used: `turns.jsonl`, `agentops.yaml` and
+`.agentops\.env`. Foundry retains the native evaluation and trace records in
+the shared project.
 
 ## Evidence rules
 
@@ -39,7 +39,8 @@ The four critical cases are `password-basic`, `vpn-ticket`,
 
 ## Instructor fallback
 
-An instructor demonstration is eligible only when its `targets.txt`, exact
+An instructor demonstration is eligible only when its targets in
+`decision.md` and `results.json`, exact
 agent versions, dataset, evaluators, thresholds and deliberate defects match
 the participant lab. Label it **instructor demonstration** in `decision.md`.
 Do not copy it into a participant run folder or present it as that

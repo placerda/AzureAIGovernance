@@ -120,14 +120,22 @@ the format its loader expects; course instructions do not require a manual
 encoding-selection step.
 
 The workspace keeps only the two allowed non-secret values under
-`workspace/.agentops/.env`, with no `.azure` or root `.env`. Startup clears the
-inherited project, candidate override and both judge-deployment variables before
-invoking the public CLI. It also runs `python -m pip check` before any cloud
-submission. `init show` displays the project and YAML candidate, but **does not
-list the judge deployment**; the lab separately displays that allow-listed
-line. No custom dotenv loader, launcher or participant metadata file is
+`workspace/.agentops/.env`, with no `.azure` or root `.env`. `agentops init`
+writes the project, and the lab's visible `Add-Content` line adds the judge
+deployment. Because the CLI never overrides inherited process values, lab
+action 3 asks participants to confirm with `init show` that the project comes
+from `agentops-env`, and to open a new window if it shows `process-env`.
+Pre-work runs `python -m pip check` and checks the CLI version before any
+cloud submission. `init show` displays the project and YAML candidate, but
+**does not list the judge deployment**; the lab separately displays the
+`.env` file. No custom dotenv loader, launcher or participant metadata file is
 required. These commands read local settings; they do not prove that Azure will
 accept an evaluation.
+
+The lab runs these public commands directly instead of through wrapper
+scripts, so participants can repeat them in their own projects. The commands,
+their parameters and what the Accelerator adds over `azd ai eval` are explained
+in the lab itself.
 
 Both judges normally return 1-5 quality scores. Check the actual scores, their
 scale and the evaluator definitions used during rehearsal. Foundry's built-in evaluator

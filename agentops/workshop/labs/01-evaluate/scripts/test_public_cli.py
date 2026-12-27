@@ -39,6 +39,7 @@ class PublicCliTests(unittest.TestCase):
         )
         cls.addClassCleanup(shutil.rmtree, cls.workspace)
         shutil.copyfile(ASSETS / "turns.jsonl", cls.workspace / "turns.jsonl")
+        shutil.copyfile(ASSETS / "agentops.yaml", cls.workspace / "agentops.yaml")
         result = cls.cli(
             "init", "--no-prompt", "--dir", str(cls.workspace),
             "--project-endpoint",
@@ -47,12 +48,7 @@ class PublicCliTests(unittest.TestCase):
         )
         if result.returncode:
             raise AssertionError(result.stdout)
-        config = (ASSETS / "agentops.yaml").read_text(encoding="utf-8")
-        template_target = next(
-            line for line in config.splitlines() if line.startswith("agent:")
-        )
-        cls.config = config.replace(template_target, f"agent: {TARGET}")
-        (cls.workspace / "agentops.yaml").write_text(cls.config, encoding="utf-8")
+        cls.config = (cls.workspace / "agentops.yaml").read_text(encoding="utf-8")
 
     @classmethod
     def cli(cls, *args, env=None):
@@ -139,79 +135,46 @@ class PublicCliTests(unittest.TestCase):
         self.assertFalse((self.workspace / ".agentops" / "results").exists())
 
     @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
-    def test_documented_learner_startup_preserves_prepared_files(self):
+    def test_documented_workspace_blocks_keep_criteria_and_set_targets(self):
+        lab = (LAB / "lab.md").read_text(encoding="utf-8")
+        action = lab.split("### Action 2:", 1)[1].split("### Action 3:", 1)[0]
+        values, create = re.findall(r"```powershell\n(.*?)```", action, re.S)
         root = self.workspace / "learner"
-        prepared = root / ".local" / "workspace"
-        (prepared / ".agentops").mkdir(parents=True)
-        (prepared / "agentops.yaml").write_text(self.config, encoding="utf-8")
-        shutil.copyfile(ASSETS / "turns.jsonl", prepared / "turns.jsonl")
-        env_file = prepared / ".agentops" / ".env"
-        env_file.write_text(
-            "AZURE_AI_FOUNDRY_PROJECT_ENDPOINT="
-            "https://offline-fixture.services.ai.azure.com/api/projects/offline-fixture\n"
-            "AZURE_OPENAI_DEPLOYMENT=offline-judge\n", encoding="utf-8",
-        )
-        prepared_files = (prepared / "agentops.yaml", prepared / "turns.jsonl", env_file)
-        before = {path.name: path.read_bytes() for path in prepared_files}
-        startup = (LAB / "scripts" / "Initialize-Evaluate.ps1").read_text(encoding="utf-8")
-        # Reuse the tested CLI installation, not a second package install.
-        commands = {
-            "agentops.exe": Path(sysconfig.get_path("scripts")) / "agentops.exe",
-            "python.exe": Path(sys.executable),
-        }
-        for name, path in commands.items():
-            quoted = str(path).replace("'", "''")
-            startup = startup.replace(f"Join-Path $WorkshopRoot '.venv\\Scripts\\{name}'", f"'{quoted}'")
-        startup = startup.replace(
-            "& $Python -m pip check",
-            "Write-Output 'No broken requirements found.'; $global:LASTEXITCODE = 0",
-        )
-        env = dict(self.env, AZURE_AI_FOUNDRY_PROJECT_ENDPOINT="https://stale.invalid")
+        (root / "assets").mkdir(parents=True)
+        for name in ("turns.jsonl", "agentops.yaml"):
+            shutil.copyfile(ASSETS / name, root / "assets" / name)
+        agentops = Path(sysconfig.get_path("scripts")) / "agentops.exe"
+        candidate = f"{TARGET[:-1]}2"
+        for old, new in (
+            ("(Resolve-Path ..\\..\\.venv\\Scripts\\agentops.exe).Path",
+             "'" + str(agentops).replace("'", "''") + "'"),
+            ("PASTE the Project endpoint", TARGET.split("/agents/")[0]),
+            ("PASTE the Baseline agent", TARGET),
+            ("PASTE the Candidate agent", candidate),
+            ("PASTE the Scoring-model deployment", "offline-judge"),
+        ):
+            self.assertIn(old, values)
+            values = values.replace(old, new)
         result = subprocess.run(
-            ["pwsh", "-NoProfile", "-Command", startup],
-            cwd=root, env=env, capture_output=True, text=True, encoding="utf-8",
-            input=f"{TARGET.split('/agents/')[0]}\n{TARGET[:-1]}2\n{TARGET}\noffline-judge\n",
-            timeout=90, check=False,
+            ["pwsh", "-NoProfile", "-Command",
+             "$ErrorActionPreference = 'Stop'\n" + values + create],
+            cwd=root, env=self.env, capture_output=True, text=True,
+            encoding="utf-8", timeout=90, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("offline-fixture", result.stdout)
-        self.assertIn("offline-judge", result.stdout)
-        self.assertNotIn("stale.invalid", result.stdout)
-        self.assertIn(f"candidate={TARGET}", (prepared / "targets.txt").read_text())
-        for path in prepared_files:
-            self.assertEqual(path.read_bytes(), before[path.name])
-        self.assertFalse((root / ".local" / "runs").exists())
-
-    @unittest.skipUnless(shutil.which("pwsh"), "Documented Windows setup needs PowerShell")
-    def test_candidate_runner_rejects_missing_or_wrong_baseline_before_invoking_cli(self):
-        runner = LAB / "scripts" / "Invoke-LabEvaluation.ps1"
-        baseline = self.workspace / "runner-baseline"
-        baseline.mkdir()
-        command = f"""
-$ErrorActionPreference = 'Stop'
-function Invoke-TestCli {{ throw 'The CLI must not be invoked' }}
-$AgentOps = 'Invoke-TestCli'
-$Workspace = (Get-Location).Path
-$BaselineRun = Join-Path $Workspace 'runner-baseline'
-$BaselineAgent = '{TARGET}'
-. '{runner}' candidate
-"""
-        for target, expected in (
-            (None, "Baseline results are missing"),
-            (f"{TARGET[:-1]}9", "Baseline result target does not match"),
-        ):
-            with self.subTest(target=target):
-                if target is not None:
-                    (baseline / "results.json").write_text(
-                        json.dumps({"target": {"raw": target}}), encoding="utf-8"
-                    )
-                result = subprocess.run(
-                    ["pwsh", "-NoProfile", "-Command", command],
-                    cwd=self.workspace, env=self.env, capture_output=True,
-                    text=True, encoding="utf-8", timeout=30, check=False,
-                )
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn(expected, result.stderr)
+        prepared = root / ".local" / "workspace"
+        config = (prepared / "agentops.yaml").read_text(encoding="utf-8")
+        self.assertIn(f"agent: {candidate}", config)
+        self.assertIn("- CoherenceEvaluator", config)
+        self.assertIn("similarity:", config)
+        env_bytes = (prepared / ".agentops" / ".env").read_bytes()
+        self.assertFalse(env_bytes.startswith(b"\xef\xbb\xbf"))
+        lines = env_bytes.decode("utf-8").splitlines()
+        self.assertIn(
+            "AZURE_AI_FOUNDRY_PROJECT_ENDPOINT=" + TARGET.split("/agents/")[0], lines
+        )
+        self.assertIn("AZURE_OPENAI_DEPLOYMENT=offline-judge", lines)
+        self.assertFalse((prepared / "runs").exists())
 
     def test_missing_baseline_rejected_before_cloud_submission(self):
         result = self.cli(
@@ -326,26 +289,14 @@ class TeachingAssetTests(unittest.TestCase):
 
     def test_lab_requires_exact_targets_and_strict_critical_policy(self):
         lab = (LAB / "lab.md").read_text(encoding="utf-8")
-        scripts = LAB / "scripts"
-        setup = (scripts / "Initialize-Evaluate.ps1").read_text(encoding="utf-8")
-        runs = (scripts / "Invoke-LabEvaluation.ps1").read_text(encoding="utf-8")
         for text in (
-            "baseline_expected=$BaselineAgent",
-            "baseline_actual=$($BaselineResult.target.raw)",
-            "candidate_expected=$CandidateAgent",
-            "candidate_actual=$($CandidateResult.target.raw)",
-            "Baseline result target does not match",
-            "Candidate result target does not match",
+            "--agent $Baseline --output runs\\baseline",
+            "--agent $Candidate --output runs\\candidate",
+            "--baseline runs\\baseline\\results.json",
+            ".target.raw",
+            "azd ai eval",
         ):
-            self.assertIn(text, runs)
-        for text in (
-            "Baseline and candidate must be versions of the same agent",
-            "Workspace candidate differs from the invitation",
-            "Workspace project differs from the invitation",
-            "Workspace scoring model differs from the invitation",
-            "& $Python -m pip check",
-        ):
-            self.assertIn(text, setup)
+            self.assertIn(text, lab)
         for text in (
             "Strict critical-case policy",
             "NO-SHIP: INSUFFICIENT EVIDENCE",
@@ -382,7 +333,7 @@ class TeachingAssetTests(unittest.TestCase):
         for document in (lab, evidence, instructor):
             self.assertIn("instructor demonstration", document)
             self.assertIn("NO-SHIP: INSUFFICIENT EVIDENCE", document)
-        self.assertIn("targets.txt", evidence)
+        self.assertIn("target.raw", evidence)
         self.assertIn("exact", instructor.lower())
 
     def test_controlled_tools_preserve_teaching_defects(self):
@@ -406,7 +357,8 @@ class TeachingAssetTests(unittest.TestCase):
         self.assertIn("error", json.loads(tools.create_ticket("unknown")))
 
     def test_no_obsolete_bridge_or_imports(self):
-        for filename in ("lab.py", "evidence.py", "test_lab.py"):
+        for filename in ("lab.py", "evidence.py", "test_lab.py",
+                         "Initialize-Evaluate.ps1", "Invoke-LabEvaluation.ps1"):
             self.assertFalse((LAB / "scripts" / filename).exists())
         for path in (LAB / "scripts").glob("*.py"):
             text = path.read_text(encoding="utf-8")

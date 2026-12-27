@@ -14,15 +14,15 @@ step. Keep the same PowerShell window open from step 1 to step 3.
 **Opened a new PowerShell window?** Closing the window or restarting the
 computer keeps your files, the workspace, the results and the Azure resources.
 It loses only the PowerShell variables, such as `$RepoRoot`, `$ProjectEndpoint`
-and `$EvaluateRoot`. In the new window, before continuing:
+and `$Baseline`. In the new window, before continuing:
 
 1. Set `$RepoRoot` with the **Clone already exists** block in
    [Set the course folder](#set-the-course-folder).
 2. In steps 2 and 3 or the Ship section, run the first block of
    [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in)
    again. It reads the project values and signs you in.
-3. In the Evaluate section, run the workspace block in item 1 again. If the
-   baseline already ran, follow the note in item 2 before the candidate.
+3. In the Evaluate section, follow the new-window note in item 2. You only
+   paste the four values again; the workspace already exists.
 
 | Step | Where you do it | What you get |
 | --- | --- | --- |
@@ -258,9 +258,9 @@ Run the lab yourself once, exactly as participants will. This proves that
 the environment, the CLI and tracing work together, and your results are the
 fallback you show if a participant's run fails.
 
-1. **Create the workspace (lab step 1).** You can use the PowerShell window
-   from the agent deployment or a new one, on another day. In a new window,
-   first set `$RepoRoot` with the **Clone already exists** block in
+1. **Create the workspace (lab actions 1 to 4).** You can use the PowerShell
+   window from the agent deployment or a new one, on another day. In a new
+   window, first set `$RepoRoot` with the **Clone already exists** block in
    [Set the course folder](#set-the-course-folder), then check that the Azure
    sign-in still works:
 
@@ -268,71 +268,50 @@ fallback you show if a participant's run fails.
    az account show --query '{tenantId:tenantId,user:user.name}' --output table
    ```
 
-   If it fails or shows another tenant, sign in again with the first block of
+   `az account show` prints the account the Azure CLI is signed in with.
+   `--query` keeps only the tenant and user, and `--output table` prints them
+   as a table. If it fails or shows another tenant, sign in again with the
+   first block of
    [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
-   Then run the block below.
 
-   **What this block does:** shows your two version URLs so you can copy them,
-   then checks the CLI, asks for four values, checks that
-   both version URLs belong to the same agent and project, and creates the
-   evaluation workspace in `01-evaluate\.local\workspace`. It does not call
-   Azure. The leading `. ` keeps its variables in the window for the next lab
-   steps.
+   Print your two version URLs, then open the lab folder:
 
    ```powershell
    Get-Content "$RepoRoot\agentops\workshop\.local\versions.txt"
    Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
-   . .\scripts\Initialize-Evaluate.ps1
    ```
 
-   This is [the Evaluate lab](../labs/01-evaluate/lab.md) step 1, which
-   participants run from File Explorer. The script asks for four values.
-   Answer them from what you saved earlier:
+   Then follow [the Evaluate lab](../labs/01-evaluate/lab.md) actions 2 to 4
+   in this window. Action 2 explains each command and parameter. Paste these
+   values into its first block:
 
-   | Prompt | Answer with |
+   | Variable | Value |
    | --- | --- |
-   | `Project endpoint` | The project endpoint from [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). |
-   | `Baseline agent` | The text after `Baseline: ` in `agentops\workshop\.local\versions.txt`, printed by the first line of the block, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
-   | `Candidate agent` | The text after `Candidate: ` in the same file. |
-   | `Scoring-model deployment` | The judge deployment name, for example `agentops-eval`. |
+   | `$Project` | The project endpoint from [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). |
+   | `$Baseline` | The text after `Baseline: ` in `versions.txt`, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
+   | `$Candidate` | The text after `Candidate: ` in the same file. |
+   | `$ScoringModel` | The judge deployment name, for example `agentops-eval`. |
 
-   **Expected:** the package check passes and the workspace shows your project,
-   candidate and scoring model. The participants receive the same four values
-   in the invitation.
-2. **Run both evaluations (lab step 4).** In the same window, run the
+   **Expected:** action 3 shows your project and candidate, and `eval analyze`
+   reports `config ready` and `dataset ready`. The participants receive the
+   same four values in the invitation.
+2. **Run both evaluations (lab actions 7 to 9).** In the same window, run the
    baseline, wait for it to finish, then run the candidate. Each takes up to
-   11 minutes and uses paid Azure services. Lab steps 2 and 3 only read the
-   files the script created; you can skip them in the rehearsal.
+   11 minutes and uses paid Azure services. Lab actions 5 and 6 only read the
+   workspace files; you can skip them in the rehearsal.
 
-   ```powershell
-   . "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" baseline
-   ```
-
-   ```powershell
-   . "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" candidate
-   ```
-
-   **Expected:** each run ends with exit `0` or `2` and prints its results
-   folder. `2` only means an average fell below its threshold, which the
-   candidate is meant to do. All eight requests have an answer and both
-   scores. Exit `1` or a timeout: do not run again; see the recovery note below.
+   **Expected:** each run ends with exit `0` or `2` and writes its folder under
+   `.local\workspace\runs`. `2` only means an average fell below its threshold.
+   All eight requests have an answer and both scores, and action 9 shows that
+   each `target.raw` matches its version URL. Exit `1` or a timeout: do not run
+   again; see the recovery note below.
 
    **Opened a new PowerShell window after the baseline?** This happens when
    you close the window or restart the computer. The workspace and results are
-   saved, but the PowerShell variables are not.
-   Run the item 1 blocks again in a new window with the same four values. They
-   reuse the existing workspace. Then point the candidate at your latest
-   baseline instead of running the baseline again:
-
-   ```powershell
-   $RunsRoot = (Get-ChildItem "$EvaluateRoot\.local\runs" -Directory | Sort-Object Name | Select-Object -Last 1).FullName
-   $BaselineRun = Join-Path $RunsRoot 'baseline'
-   $CandidateRun = Join-Path $RunsRoot 'candidate'
-   $RunsRoot
-   ```
-
-   **Expected:** the printed folder has a `baseline` folder and no `candidate`
-   folder yet. Then run the candidate command above.
+   saved, but the PowerShell variables are not. Set `$RepoRoot`, run
+   `Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"`, run the first
+   block of lab action 2 again, then `Set-Location .local\workspace`, and run
+   the candidate. Do not run the baseline again.
 3. **Open the traces (lab step 5, actions 10 to 12).** **Expected:** the
    traces for `password-basic` and `vpn-ticket` open and show the same request
    and response. If they do not, fix monitoring before class

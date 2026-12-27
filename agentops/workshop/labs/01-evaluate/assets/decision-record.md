@@ -6,10 +6,11 @@
 - Reviewer:
 - Evidence source: participant run / instructor demonstration
 - Project endpoint:
-- Baseline expected target:
-- Baseline actual target:
-- Candidate expected target:
-- Candidate actual target:
+- Scoring-model deployment:
+- Baseline expected target (`$Baseline`):
+- Baseline actual target (`target.raw` in `runs\baseline\results.json`):
+- Candidate expected target (`$Candidate`):
+- Candidate actual target (`target.raw` in `runs\candidate\results.json`):
 - Dataset: `turns.jsonl`, eight unique requests
 - Evaluators and thresholds: coherence >=3; similarity >=3
 - Baseline `eval_id` / `run_id`:

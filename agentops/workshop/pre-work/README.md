@@ -214,9 +214,10 @@ in [instructor environment setup](foundry-environment.md) and
 
 ### Create your workspace
 
-Run [lab step 1](../labs/01-evaluate/lab.md#1-create-the-workspace)
-now and follow its **Check the displayed values** instructions. It asks for the
-four values in the invitation's **Evaluate settings**. The lab calls the version
+Run [lab actions 1 to 3](../labs/01-evaluate/lab.md#1-create-the-workspace)
+now. Action 2 asks you to paste the four values in the invitation's
+**Evaluate settings** and creates the workspace with `agentops init`. Action 3
+checks it. The lab calls the version
 under review the **candidate**, the earlier version the **baseline**, and the
 model deployment that grades the answers the **scoring model**. You do not
 deploy any of them.
@@ -224,8 +225,10 @@ deploy any of them.
 Creating the workspace does not run an evaluation.
 Report mismatched values to the instructor.
 
-**Ready for the session:** once the displayed values match the invitation,
-your local setup is complete. Save the evaluation runs for the workshop.
+**Ready for the session:** once action 3 shows your project and candidate, and
+`config ready` and `dataset ready`, your local setup is complete. In class you
+open a new PowerShell window, repeat action 1 and the first block of action 2,
+run `Set-Location .local\workspace`, and continue from action 4.
 
 ## Ship
 

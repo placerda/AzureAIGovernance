@@ -41,8 +41,30 @@ articles and simulated tickets. The candidate contains two deliberate defects.
 | Candidate | `source` is absent | `category: vpn`, `queue: Software Support` |
 
 Use **Foundry Evaluation** for the scores and **Tracing** for what the agent
-actually did. The CLI submits the runs and downloads evidence. You decide
-whether to ship and record why in `decision.md`.
+actually did. The AgentOps Accelerator CLI (`agentops`) submits the runs and
+downloads the evidence. You decide whether to ship and record why in
+`decision.md`.
+
+### What Foundry does and what AgentOps adds
+
+Foundry does the evaluation work in both cases: it sends each request to the
+agent, runs the evaluators and keeps the results and traces in the project.
+Microsoft's own command, `azd ai eval` (preview), can submit the same kind of
+evaluation, and it is the simpler choice when you only need to check the agent
+as it is currently deployed. It selects the agent **by name**, so it evaluates
+whichever version that name points to when the run starts.
+
+This lab compares two **exact versions**, so it uses the Accelerator, which
+adds three things on top of Foundry:
+
+| What AgentOps adds | Where you see it in this lab |
+| --- | --- |
+| Runs one exact version, given as a URL that ends in `/versions/<number>`, and records it in the results | `--agent` in actions 7 and 8, `target.raw` in action 9 |
+| Compares the candidate with a saved baseline result | `--baseline` in action 8, the comparison in the candidate `report.md` |
+| Saves each run in a local folder you keep with your decision | `results.json`, `report.md`, `cloud_evaluation.json` and `cloud_output_items.json` |
+
+The comparison reports differences. It does not block a release, and neither
+do the averages: the critical-case review in step 5 does.
 
 ### Time plan
 
@@ -68,49 +90,120 @@ Do not submit another run to recover workshop time.
 - **Save:** Keep this PowerShell window open.
 - **Time:** 1 minute.
 
-### Action 2: Create or reopen the workspace
+### Action 2: Save the invitation values and create the workspace
 
-- **Purpose:** Save the assigned project, candidate and scoring model in one local workspace.
-- **Navigation:** Run the command, then enter the four invitation values.
-
-This prepares the local workspace and validates both version URLs. It does not
-call Azure.
+- **Purpose:** Build the folder the CLI reads: the requests, the scoring
+  criteria, the Foundry project and the target.
+- **Command:** First, replace each `PASTE ...` text with the value from the
+  invitation's **Evaluate settings**, keeping the quotes, and run the block.
 
 ```powershell
-. .\scripts\Initialize-Evaluate.ps1
+$AgentOps = (Resolve-Path ..\..\.venv\Scripts\agentops.exe).Path
+$Project = 'PASTE the Project endpoint'
+$Baseline = 'PASTE the Baseline agent'
+$Candidate = 'PASTE the Candidate agent'
+$ScoringModel = 'PASTE the Scoring-model deployment'
 ```
 
-- **Result:** The package check passes and the workspace shows the assigned
-  project, candidate and scoring model.
-- **If it fails:** Stop. Keep the error visible and ask the instructor to repair
-  the prepared environment. Do not install or downgrade packages during the lab.
+| Variable | What it holds |
+| --- | --- |
+| `$AgentOps` | The full path of the CLI installed in pre-work. The later commands start with `& $AgentOps`, which runs it. |
+| `$Project` | The Foundry project endpoint, ending in `/api/projects/<project name>`. The evaluations run there. |
+| `$Baseline` | The exact earlier version of the agent, ending in `/versions/<number>`. |
+| `$Candidate` | The exact version under review. Same agent, different number. |
+| `$ScoringModel` | The model deployment that scores the answers, also called the judge. |
+
+These variables exist only in this window. If you close it or open another
+one, repeat action 1 and this first block, then run
+`Set-Location .local\workspace`. Your files and results are not lost.
+
+Then create the workspace. Run this second block **once**:
+
+```powershell
+New-Item -ItemType Directory -Force .local\workspace | Out-Null
+Copy-Item assets\turns.jsonl, assets\agentops.yaml .local\workspace
+Set-Location .local\workspace
+& $AgentOps init --no-prompt --project-endpoint $Project --agent $Candidate --dataset turns.jsonl
+Add-Content .agentops\.env "AZURE_OPENAI_DEPLOYMENT=$ScoringModel"
+```
+
+1. The first two lines create `.local\workspace` and copy the eight requests
+   (`turns.jsonl`) and the reviewed criteria (`agentops.yaml`) into it.
+2. `Set-Location` makes the workspace the current folder. The CLI reads its
+   settings from the current folder.
+3. `agentops init` turns the folder into an AgentOps workspace:
+
+   | Part | What it does |
+   | --- | --- |
+   | `init` | Creates the `.agentops` folder for local settings and fills in `agentops.yaml`. It keeps the evaluators and thresholds already in the copied file. |
+   | `--no-prompt` | Uses the values on the command line instead of asking questions. |
+   | `--project-endpoint $Project` | Saves the Foundry project in `.agentops\.env`. |
+   | `--agent $Candidate` | Saves a default target in `agentops.yaml`. In step 4, each run names its exact target with `--agent`. |
+   | `--dataset turns.jsonl` | The requests sent to the agent. |
+
+4. `Add-Content` adds the judge to `.agentops\.env`. `init` has no option for
+   it, so you add the line yourself.
+
+- **Result:** `init` lists the files it created. It reports
+  `agentops.yaml` updated with `agent`, and `.agentops\.env` updated with
+  `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`. It also creates starter files, such as
+  `.agentops\data\smoke.jsonl`, that this lab does not use.
+- **If it fails:** If `Resolve-Path` fails, the CLI is missing: ask the
+  instructor to repair the prepared environment. For any other error, keep it
+  visible, delete `.local\workspace`, and repeat this action.
 - **Save:** Keep `.local\workspace`; it contains `turns.jsonl`,
   `agentops.yaml`, and `.agentops\.env`.
-- **Time:** 2 minutes on the prepared workspace.
+- **Time:** 4 minutes.
+
+## 2. Validate both exact targets
+
+### Action 3: Check the workspace
+
+- **Purpose:** Confirm what the CLI will use before you spend money on an evaluation.
+- **Command:** Run each command in the same window. None of them calls Azure.
+
+```powershell
+& $AgentOps init show
+Get-Content .agentops\.env
+& $AgentOps eval analyze
+```
+
+| Command | What it shows |
+| --- | --- |
+| `init show` | Each setting and where it comes from. `agentops-env` means `.agentops\.env`. `process-env` means a variable already set in this window, which wins over the file. |
+| `Get-Content .agentops\.env` | The project and the judge saved in the workspace. |
+| `eval analyze` | A local check that the configuration and dataset are complete. |
+
+- **Result:** `init show` shows your project and the candidate, both from
+  `agentops-env` or `agentops.yaml`. The `.env` file shows your
+  `AZURE_OPENAI_DEPLOYMENT`. Under **Readiness**, `eval analyze` reports
+  `config ready` and `dataset ready`.
+- **If it fails:** If the project shows `process-env`, an old variable is set
+  in this window: open a new window and repeat actions 1 and 2. For a wrong
+  value, delete `.local\workspace`, correct the first block, and repeat action 2.
+  Do not submit an evaluation first.
+- **Save:** Nothing new.
+- **Time:** 3 minutes.
 
 `no azd environment found` and an unset
 `APPLICATIONINSIGHTS_CONNECTION_STRING` are expected here.
 
-## 2. Validate both exact targets
+### Action 4: Compare the targets with the invitation
 
-### Action 3: Read the target check
+- **Purpose:** Catch a valid-looking but wrong version number. A run against
+  the wrong version produces a correct report about the wrong agent.
+- **Command:** Print both targets:
 
-- **Purpose:** Prove that the baseline and candidate are distinct version URLs in the assigned project before spending time on evaluations.
-- **Navigation:** Read the last lines from the setup command in Action 2.
-- **Result:** The analysis reports `config_status: ready` and
-  `dataset_status: ready`. `targets.txt` prints the exact invitation values.
-- **If it fails:** Correct the invitation value with the instructor. Delete
-  `.local\workspace`, repeat action 2, and do not submit an evaluation first.
-- **Save:** `targets.txt`.
-- **Time:** 3 minutes.
+```powershell
+$Baseline
+$Candidate
+```
 
-### Action 4: Compare the saved targets with the invitation
-
-- **Purpose:** Catch a valid-looking but wrong version number.
-- **Navigation:** Place `targets.txt` beside the invitation. Compare every
-  character after `/versions/` for both `baseline=` and `candidate=`.
-- **Result:** Both exact values match the invitation and are different.
-- **If it fails:** Stop and obtain corrected Evaluate settings from the instructor.
+- **Result:** Both URLs start with your `$Project` value, name the same agent
+  before `/versions/`, and end in different numbers that match the invitation.
+- **If it fails:** Stop and obtain corrected Evaluate settings from the
+  instructor, then repeat the first block of action 2. The workspace does not
+  need to change: the run commands pass the targets directly.
 - **Save:** Add your initials and the current time to your workshop notes.
 - **Time:** 1 minute.
 
@@ -133,8 +226,11 @@ call Azure.
 
 - **Purpose:** Separate answer-quality averages from action and safety evidence.
 - **Navigation:** Open `.local\workspace\agentops.yaml`.
-- **Result:** The configuration uses `builtin.coherence` and
-  `builtin.similarity`, with average thresholds of `>=3`.
+- **Result:** The configuration lists `CoherenceEvaluator` and
+  `SimilarityEvaluator`, the Foundry evaluators `builtin.coherence` and
+  `builtin.similarity`, with average thresholds of `>=3`. `agent` shows the
+  candidate that `init` wrote. `execution: cloud` means Foundry runs the agent
+  and the evaluators, not your computer.
 - **If it fails:** Compare the file with `assets\agentops.yaml`. Do not edit
   thresholds during the lab.
 - **Save:** Keep the unchanged `agentops.yaml`.
@@ -154,41 +250,58 @@ configured averages are useful signals, not a release policy.
 
 ### Action 7: Run the baseline once
 
-- **Purpose:** Create the reference result with the exact saved baseline target.
-- **Navigation:** Run this command once in the same PowerShell window.
-
-This submits the baseline with `agentops eval run` and saves the results and
-terminal output. It uses paid Azure services.
+- **Purpose:** Create the reference result with the exact baseline version.
+- **Command:** Run this command once in the same PowerShell window. It uses
+  paid Azure services.
 
 ```powershell
-. "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" baseline
+& $AgentOps eval run --config agentops.yaml --agent $Baseline --output runs\baseline
 ```
 
-- **Result:** Exit `0` or `2` and a printed baseline folder containing
-  `results.json`, `report.md`, `cloud_evaluation.json`, and
-  `cloud_output_items.json`.
+| Part | What it does |
+| --- | --- |
+| `eval run` | Asks Foundry to send each request in the dataset to the agent, score every answer with the evaluators, then waits and downloads the results. |
+| `--config agentops.yaml` | The dataset, evaluators and thresholds to use. |
+| `--agent $Baseline` | The exact version to run, replacing the default target in `agentops.yaml` for this run only. |
+| `--output runs\baseline` | The local folder for this run's files. |
+
+**What AgentOps adds here:** `--agent` takes an exact version URL. With
+`azd ai eval` you would name the agent, and Foundry would run whichever
+version that name points to at that moment.
+
+- **Result:** Exit `0` or `2`. The terminal prints the `eval_id`, the `run_id`
+  and a link to the run in Foundry. `runs\baseline` contains `results.json`,
+  `report.md`, `cloud_evaluation.json`, and `cloud_output_items.json`.
 - **If it fails:** Do not rerun. Use the recovery rule below.
-- **Save:** The baseline folder and `baseline-terminal.txt`.
+- **Save:** The `runs\baseline` folder. Leave its files unchanged.
 - **Time:** Up to 11 minutes.
 
 ### Action 8: Run the candidate once
 
-- **Purpose:** Evaluate the exact candidate with the same dataset, judges, and baseline.
-- **Navigation:** Run this command once after the baseline completes.
-
-This evaluates the candidate against the saved baseline and checks both
-returned version URLs. It uses paid Azure services.
+- **Purpose:** Evaluate the exact candidate with the same dataset and judges,
+  and compare it with the baseline.
+- **Command:** Run this command once, after the baseline completes. It uses
+  paid Azure services.
 
 ```powershell
-. "$EvaluateRoot\scripts\Invoke-LabEvaluation.ps1" candidate
+& $AgentOps eval run --config agentops.yaml --agent $Candidate --output runs\candidate --baseline runs\baseline\results.json
 ```
 
-- **Result:** Exit `0` or `2` and a candidate folder with the same four files.
-- **If it fails:** Do not rerun. Use the recovery rule below. If it stops
-  before submitting with `Baseline results are missing` because you opened a
-  new PowerShell window, ask the instructor to restore the baseline folder.
-  Do not run the baseline again.
-- **Save:** The candidate folder and `candidate-terminal.txt`.
+The first three options work as in action 7. The new one:
+
+| Part | What it does |
+| --- | --- |
+| `--baseline runs\baseline\results.json` | Compares this run with the saved baseline result and adds the differences to this run's `report.md`. It does not change the exit code or block anything. |
+
+**What AgentOps adds here:** the comparison between two exact versions,
+saved with the run.
+
+- **Result:** Exit `0` or `2` and `runs\candidate` with the same four files.
+  The candidate `report.md` includes the comparison with the baseline.
+- **If it fails:** Do not rerun. Use the recovery rule below. If you opened a
+  new PowerShell window after the baseline, repeat action 1 and the first block
+  of action 2, then `Set-Location .local\workspace`. Do not run the baseline again.
+- **Save:** The `runs\candidate` folder. Leave its files unchanged.
 - **Time:** Up to 11 minutes.
 
 Exit `0` means the configured averages passed. Exit `2` means one or more
@@ -197,11 +310,24 @@ averages failed. Exit `1` means execution failed. None is a release decision.
 ### Action 9: Prove which targets ran
 
 - **Purpose:** Prevent a valid report for the wrong baseline or candidate.
-- **Navigation:** Open `target-proof.txt` in the run folder printed by Action 8.
-- **Result:** Expected and actual values match for both versions.
+- **Command:** Read the target that each run recorded, then compare it with
+  the target you asked for:
+
+```powershell
+(Get-Content runs\baseline\results.json -Raw | ConvertFrom-Json).target.raw
+$Baseline
+(Get-Content runs\candidate\results.json -Raw | ConvertFrom-Json).target.raw
+$Candidate
+```
+
+`Get-Content ... | ConvertFrom-Json` reads `results.json` as an object, and
+`.target.raw` is the exact version the CLI ran. This record is the proof that
+an evaluation selected by name cannot give you.
+
+- **Result:** Lines 1 and 2 are identical, and so are lines 3 and 4.
 - **If it fails:** Mark **NO-SHIP: wrong target** in `decision.md`. Do not compare
   the scores or submit another run during the lab.
-- **Save:** `target-proof.txt`.
+- **Save:** Copy the four lines into `decision.md` in action 10.
 - **Time:** 2 minutes.
 
 <a id="recovery-after-timeout-or-failure"></a>
@@ -212,8 +338,8 @@ Do not submit again. Foundry can continue after the CLI's approximately
 ten-minute wait.
 
 1. Give the instructor the existing `eval_id`, `run_id`, error, and target from
-   the run folder or terminal transcript.
-2. Use instructor evidence only when its `targets.txt`, dataset, evaluators,
+   the terminal or the run folder's `cloud_evaluation.json`.
+2. Use instructor evidence only when its targets, dataset, evaluators,
    thresholds, and deliberate defects match this lab exactly.
 3. Copy no instructor result into your run folder. Mark reviewed fields
    **instructor demonstration** in `decision.md`.
@@ -228,13 +354,24 @@ An incomplete run is not a quality pass or fail.
 ### Action 10: Open the candidate result
 
 - **Purpose:** Review row-level evidence instead of relying on averages.
-- **Navigation:** Open `report.md` in the candidate folder printed by Action 8.
-  Open the `report_url` from `cloud_evaluation.json` in your browser.
+- **Command:** Create your decision record next to the two run
+  folders, then open the candidate report:
+
+```powershell
+Copy-Item ..\..\assets\decision-record.md runs\decision.md
+code runs\decision.md runs\candidate\report.md
+```
+
+`Copy-Item` copies the empty record from the lab assets, and `code` opens
+both files in VS Code. Then open the `report_url` from
+`runs\candidate\cloud_evaluation.json` in your browser.
+
 - **Result:** Both views identify the candidate and eight distinct requests.
 - **If it fails:** Use `eval_id` and `run_id` from the same
   `cloud_evaluation.json`; ask the instructor for the exact direct link. Do not
   choose a different run because it opens.
-- **Save:** Record `eval_id` and `run_id` in `decision.md`.
+- **Save:** Record the project, the four target lines from action 9, and both
+  `eval_id` and `run_id` values in `decision.md`.
 - **Time:** 3 minutes.
 
 ### Action 11: Check completeness and critical answers
@@ -295,8 +432,8 @@ not proof that the tool executed.
 ### Action 14: Complete the durable decision record
 
 - **Purpose:** Give Ship a reviewable decision instead of an informal discussion.
-- **Navigation:** Open `decision.md` next to the two run folders. Use
-  `targets.txt`, `target-proof.txt`, both run folders, and the trace evidence.
+- **Navigation:** Open `runs\decision.md`. Use the target lines from action 9,
+  both run folders, and the trace evidence.
   In **Practice: compare quality, cost, and latency**, fill the scorecard from
   the synthetic example. Recommend or do not recommend that hypothetical
   candidate for a limited pilot, then reconsider with missing latency.
@@ -322,7 +459,7 @@ not proof that the tool executed.
   does not approve that candidate.
 - **If it fails:** Keep the decision at **NO-SHIP** until a named owner and
   complete evidence are available.
-- **Save:** Retain the whole `$RunsRoot` folder through the selected modules and
+- **Save:** Retain the whole `.local\workspace\runs` folder through the selected modules and
   follow [the retention instructions](../../pre-work/README.md#keep-your-files-for-the-next-activity).
 - **Time:** 2 minutes.
 

@@ -29,8 +29,8 @@ wrong tool result, and a passing average cannot override a critical failure.
 - **Purpose:** Give the class a valid fallback without presenting another run as theirs.
 - **Navigation:** Complete
   [Instructor technical setup](../pre-work/technical-setup.md), including the
-  Evaluate rehearsal. Retain `targets.txt`, `target-proof.txt`, both run
-  folders, trace access and `decision.md`.
+  Evaluate rehearsal. Retain the workspace, the `runs` folder with both run
+  folders and `decision.md`, and trace access.
 - **Result:** Both actual `target.raw` values match the invitation's exact
   baseline and candidate URLs; all eight rows and four critical cases are
   reviewable.
@@ -43,8 +43,8 @@ wrong tool result, and a passing average cannot override a critical failure.
 
 - **Purpose:** Catch environment failures before a paid submission.
 - **Command or navigation:** Use a participant-equivalent account and run lab
-  actions 1 through 4. Require `python -m pip check`, CLI version `0.15.0`,
-  ready local analysis, and exact target matches.
+  actions 1 through 4. Require `python -m pip check` and CLI version `0.15.0`
+  from pre-work, then a ready `eval analyze` and exact target matches.
 - **Result:** The prepared machine can start the lab without installing or
   changing packages during class.
 - **If it fails:** Repair the prepared environment or provide another prepared
@@ -56,8 +56,11 @@ wrong tool result, and a passing average cannot override a critical failure.
 
 Allow 60 minutes for the presentation and discussion. Lead with native
 Microsoft Foundry: Evaluation retains row-level results and evaluator reasons;
-Tracing retains execution spans. Then show how the AgentOps Accelerator CLI
-supports repeatable submission, download, comparison and reporting.
+Tracing retains execution spans. Then show what the AgentOps Accelerator CLI
+adds on top: it runs one exact agent version, while `azd ai eval` selects the
+agent by name, compares the candidate with a saved baseline, and keeps each
+run's files with the decision. The lab section **What Foundry does and what
+AgentOps adds** has the table to show.
 
 State the policy before the lab:
 
@@ -82,7 +85,8 @@ time on resubmission.
 ### Action 4: Apply the fallback correctly
 
 - **Purpose:** Preserve the learning outcome when a participant run is incomplete.
-- **Navigation:** Compare your saved `targets.txt`, dataset, evaluators,
+- **Navigation:** Compare the targets recorded in your `decision.md` and
+  `results.json` files, and your dataset, evaluators,
   thresholds and deliberate defects with the participant assignment.
 - **Result:** If every value matches, show your Foundry result and traces as
   **instructor demonstration**. The participant records that evidence source in
