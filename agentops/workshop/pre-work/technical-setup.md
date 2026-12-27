@@ -11,6 +11,19 @@ How to teach each module is in the [instructor guide](../instructor-guide/README
 other pages; each ends with a **Next** link that brings you to the following
 step. Keep the same PowerShell window open from step 1 to step 3.
 
+**Opened a new PowerShell window?** Closing the window or restarting the
+computer keeps your files, the workspace, the results and the Azure resources.
+It loses only the PowerShell variables, such as `$RepoRoot`, `$ProjectEndpoint`
+and `$EvaluateRoot`. In the new window, before continuing:
+
+1. Set `$RepoRoot` with the **Clone already exists** block in
+   [Set the course folder](#set-the-course-folder).
+2. In steps 2 and 3 or the Ship section, run the first block of
+   [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in)
+   again. It reads the project values and signs you in.
+3. In the Evaluate section, run the workspace block in item 1 again. If the
+   baseline already ran, follow the note in item 2 before the candidate.
+
 | Step | Where you do it | What you get |
 | --- | --- | --- |
 | 1. [Get the files and tools](#1-get-the-files-and-tools) | This page | The course files and the tools on your computer |
@@ -303,6 +316,23 @@ fallback you show if a participant's run fails.
    folder. `2` only means an average fell below its threshold, which the
    candidate is meant to do. All eight requests have an answer and both
    scores. Exit `1` or a timeout: do not run again; see the recovery note below.
+
+   **Opened a new PowerShell window after the baseline?** This happens when
+   you close the window or restart the computer. The workspace and results are
+   saved, but the PowerShell variables are not.
+   Run the item 1 blocks again in a new window with the same four values. They
+   reuse the existing workspace. Then point the candidate at your latest
+   baseline instead of running the baseline again:
+
+   ```powershell
+   $RunsRoot = (Get-ChildItem "$EvaluateRoot\.local\runs" -Directory | Sort-Object Name | Select-Object -Last 1).FullName
+   $BaselineRun = Join-Path $RunsRoot 'baseline'
+   $CandidateRun = Join-Path $RunsRoot 'candidate'
+   $RunsRoot
+   ```
+
+   **Expected:** the printed folder has a `baseline` folder and no `candidate`
+   folder yet. Then run the candidate command above.
 3. **Open the traces (lab step 5, actions 10 to 12).** **Expected:** the
    traces for `password-basic` and `vpn-ticket` open and show the same request
    and response. If they do not, fix monitoring before class

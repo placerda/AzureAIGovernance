@@ -184,7 +184,10 @@ returned version URLs. It uses paid Azure services.
 ```
 
 - **Result:** Exit `0` or `2` and a candidate folder with the same four files.
-- **If it fails:** Do not rerun. Use the recovery rule below.
+- **If it fails:** Do not rerun. Use the recovery rule below. If it stops
+  before submitting with `Baseline results are missing` because you opened a
+  new PowerShell window, ask the instructor to restore the baseline folder.
+  Do not run the baseline again.
 - **Save:** The candidate folder and `candidate-terminal.txt`.
 - **Time:** Up to 11 minutes.
 
