@@ -390,10 +390,11 @@ environment is ready for every module.
 **Expected:** **Access control (IAM) > Check access** for the project's
 identity shows the role on each resource.
 
-The help desk agent uses the project endpoint and local simulated tools.
-Its own agent identity receives the default access for that path; do not
-create an application registration or give it Owner.
-See [hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions).
+Foundry automatically creates an identity for the hosted agent. The agent uses
+the project's Responses API to call the model and runs its simulated tools
+locally. No additional role assignments or app registrations are required for
+the agent identity in this workshop. See
+[hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions#agent-access-beyond-defaults).
 
 ## 5. Copy the project values and sign in
 
