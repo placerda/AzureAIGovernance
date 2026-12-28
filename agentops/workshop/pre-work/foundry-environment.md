@@ -48,7 +48,7 @@ Resource group  rg-agentops-YYYYMMDD-initials      <- you create it in Azure por
 │   ├── Project  agentops-YYYYMMDD-initials        <- you create it in the Foundry portal (1c)
 │   └── Model deployments  agentops-agent, agentops-eval   (step 2)
 ├── Application Insights                          (step 3; may already be created in 1c)
-└── Log Analytics workspace                        (created with Application Insights)
+└── Log Analytics workspace                        (step 3; dedicated to Application Insights)
 ```
 
 You use two portals: **Azure portal** for the resource group, then the
@@ -212,13 +212,20 @@ project, select **Manage** at the top, then **Project details** in the left
 navigation, and open the **Connections** tab:
 
 - **A row with Category `AppInsights` is listed:** monitoring is connected.
-  Its **Target** shows the resource it points to; confirm it is in your
-  workshop resource group, then go to the expected result.
+  Its **Target** shows the resource it points to. Confirm it is in your
+  workshop resource group and that its workspace meets the requirement
+  below, then go to the expected result.
 - **No connection, but the resource group has an Application Insights
   resource:** select **Add connection**, choose Application Insights, select that
   resource and connect it.
 - **No connection and no Application Insights resource:** create one first, as
   below.
+
+**Workspace requirement.** Application Insights must use a **dedicated Log
+Analytics workspace in the workshop resource group**, not a shared workspace
+from another team or subscription. The access in step 4 is assigned on this
+resource group, so it only covers a workspace that lives there. It also keeps
+retention and table protection changes away from other applications.
 
 **Create Application Insights:**
 
@@ -226,15 +233,38 @@ navigation, and open the **Connections** tab:
 2. Select the approved subscription and workshop resource group, and the same
    region as the Foundry project.
 3. Enter `appi-agentops-YYYYMMDD-initials`, using the same date and initials.
-4. Select the approved Log Analytics workspace, or keep the automatic new-workspace selection if its creation is approved.
+4. Under **Log Analytics Workspace**, select a new workspace in the workshop
+   resource group. If the selector shows a workspace from another resource
+   group, create one there first, for example `log-agentops-YYYYMMDD-initials`.
 5. Select **Review + create**, then **Create**; wait for deployment to complete.
 6. Return to Foundry **Manage > Project details > Connections**, select
    **Add connection**, choose Application Insights and select that resource.
 
 After creation, open Application Insights **Overview** and follow its
-**Workspace** link. Keep that workspace name for the access assignments below.
-When no existing workspace is selected, Azure creates one automatically;
-see [Application Insights creation](https://learn.microsoft.com/azure/azure-monitor/app/create-workspace-resource).
+**Workspace** link. Confirm that the workspace's resource group is the
+workshop resource group, and keep its name for the next part. See
+[Application Insights creation](https://learn.microsoft.com/azure/azure-monitor/app/create-workspace-resource).
+
+**Protect the generative AI content.** Use the standard Azure Monitor log
+authorization model and configure `AppGenAIContent` as a protected table
+before the workshop. Validate trace access using the instructor's non-admin
+test account.
+
+1. In the workspace, open **Settings > Properties**. Keep **Access control
+   mode** at **Use resource or workspace permissions**, and keep **Data
+   authorization mode** at its default, not **Data actions only**.
+2. Open **Settings > Tables**, select the ellipsis (**...**) next to
+   `AppGenAIContent`, then **Manage table**. Set **Protection level** to
+   **Protected** and select **Save**.
+3. After [step 4](#4-give-people-access), sign in with the test account. In
+   Application Insights, open **Logs**, switch to **KQL mode** and run
+   `genAIContent | take 5`. Rows appear once the help desk agent has been
+   invoked. Run `AppGenAIContent | take 5` from the workspace's own **Logs**:
+   it returns no rows, because protected content is read through Application
+   Insights only.
+
+See [protect generative AI content](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)
+and [protected tables](https://learn.microsoft.com/azure/azure-monitor/logs/protected-tables-configure).
 
 **Expected:** the connection is listed. The trace list can still be empty:
 the help desk agent has not been deployed or invoked yet.
@@ -306,27 +336,33 @@ row. Some screens still show the previous **Azure AI** role names; see
 
 The traces live in Application Insights, and Application Insights stores them
 in its Log Analytics workspace. Foundry's **Add user** does not cover these
-resources, so assign each role in the Azure portal, on the resource it
-protects. Use the exact names created or connected in step 3.
+resources, so assign each role in the Azure portal, on the scope in the
+**Where** column. Use the exact names created or connected in step 3.
 
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
-| Class group | Log Analytics Reader | Connected Application Insights | See traces in Foundry's **Traces** page, open Application Insights and run the lab's queries in its **Logs**. Foundry User does not cover this: the traces are stored outside Foundry. |
-| Class group | Privileged Monitoring Data Reader | Connected Application Insights | Read the tool arguments and results, which Azure keeps in the protected `AppGenAIContent` table. Without it, those fields stay hidden. |
-| Class group | Log Analytics Reader | Its Log Analytics workspace | Check how long each trace table is kept (**Settings > Tables**), the retention topic of this workshop. |
-| Class group | Monitoring Contributor | Workshop resource group | Create the alert in Observe and Operate. An alert rule is a new Azure resource saved in the resource group, so this is the one role that needs the group. |
+| Class group | Monitoring Contributor | Workshop resource group | Read telemetry, inspect retention settings and create alert rules. The resource group contains Application Insights and its dedicated workspace, and an alert rule is a new resource saved there. |
+| Class group | Privileged Monitoring Data Reader | Connected Application Insights | Read protected GenAI trace content: the tool arguments and results in the protected `AppGenAIContent` table. Without it, those rows stay hidden. |
 
-1. In the [Azure portal](https://portal.azure.com), open the resource in the
+> [!NOTE]
+> These permissions are specific to the workshop exercises. For read-only
+> monitoring, Monitoring Reader or Log Analytics Reader can be used at the
+> appropriate resource scope instead of Monitoring Contributor. Privileged
+> Monitoring Data Reader is only required to access protected telemetry
+> content, such as the protected AppGenAIContent table.
+
+1. In the [Azure portal](https://portal.azure.com), open the scope in the
    **Where** column, then **Access control (IAM)**.
 2. Select **Add > Add role assignment** and choose the role.
 3. Under **Members**, select **User, group, or service principal**, then
    **Select members**, and select the class group.
-4. Finish with **Review + assign**. Repeat for each row.
+4. Finish with **Review + assign**. Repeat for the second row.
 
-**Expected:** each resource's **Access control (IAM) > Role assignments** lists
-its role for the class group. If **Add role assignment** is disabled, the
-resource group's access administrator must do it. Keep `AppGenAIContent`
-protection enabled; the second role is what lets the class read it.
+**Expected:** each scope's **Access control (IAM) > Role assignments** lists
+its role for the class group. New assignments can take up to 10 minutes to
+apply to log queries. Then run the test account check in
+[step 3](#3-connect-monitoring). If **Add role assignment** is disabled, the
+resource group's access administrator must do it.
 
 ### Give the project's identity access
 
