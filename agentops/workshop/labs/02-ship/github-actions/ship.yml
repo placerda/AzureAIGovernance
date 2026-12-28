@@ -79,7 +79,7 @@ jobs:
         with:
           enable-cache: false
       - name: Install AgentOps Accelerator CLI
-        run: uv pip install --system "agentops-accelerator @ https://github.com/Azure/agentops/releases/download/v0.16.3/agentops_accelerator-0.16.3-py3-none-any.whl#sha256=f01a5418ebc260ced1a65eb9696cf4393d1ebfe4ca0a5404405b43876d0ffea8"
+        run: uv pip install --system "agentops-accelerator @ https://github.com/Azure/agentops/releases/download/v1.0.0/agentops_accelerator-1.0.0-py3-none-any.whl#sha256=7ef46dbd24790e34e518e1c6a9a92fd9e4eccf01e3d3887c602bc0b79bb249f7"
       - name: Evaluate the exact candidate version
         env:
           AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_FOUNDRY_PROJECT_ENDPOINT }}

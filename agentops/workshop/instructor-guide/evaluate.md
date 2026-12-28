@@ -43,7 +43,7 @@ wrong tool result, and a passing average cannot override a critical failure.
 
 - **Purpose:** Catch environment failures before a paid submission.
 - **Command or navigation:** Use a participant-equivalent account and run lab
-  actions 1 through 4. Require `python -m pip check` and CLI version `0.16.3`
+  actions 1 through 4. Require `python -m pip check` and CLI version `1.0.0`
   from pre-work, then a ready `eval analyze` and exact target matches.
 - **Result:** The prepared machine can start the lab without installing or
   changing packages during class.

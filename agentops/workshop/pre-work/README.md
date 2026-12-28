@@ -171,25 +171,57 @@ block:
 ```powershell
 py -3.11 -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed. Contact the instructor.' }
-.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+.\.venv\Scripts\python.exe -m pip install uv
+if ($LASTEXITCODE -ne 0) { throw 'uv installation failed. Use the pip alternative below or contact the instructor.' }
+.\.venv\Scripts\python.exe -m uv pip install --python .\.venv\Scripts\python.exe -r .\requirements.txt
 if ($LASTEXITCODE -ne 0) { throw 'Package installation failed. Contact the instructor.' }
 .\.venv\Scripts\agentops.exe --version
 if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact the instructor.' }
 ```
 
+What each line does:
+
+- `py -3.11 -m venv .venv` creates a Python 3.11 environment in the `.venv`
+  folder. `-m venv` runs Python's environment module, and `.venv` is the
+  folder name that every lab expects.
+- `python.exe -m pip install uv` uses pip once to install
+  [uv](https://docs.astral.sh/uv/), a faster package installer, inside `.venv`.
+- `python.exe -m uv pip install` installs the workshop packages with uv.
+  `--python .\.venv\Scripts\python.exe` tells uv to install into this `.venv`
+  and nowhere else. `-r .\requirements.txt` reads the pinned package list.
+  uv checks the SHA-256 hash of the AgentOps Accelerator file and stops if it
+  does not match.
+- `agentops.exe --version` confirms that the CLI runs.
+- Each `if ($LASTEXITCODE -ne 0)` line stops the block with a clear message
+  when the command before it fails.
+
 **Check:** installation finishes and `agentops` prints its version.
 The `.venv` folder keeps the tool's Python packages separate from other projects.
 The labs use it directly; you do not need to activate it.
 
+> **Note: if uv is not available or not approved.** Some organizations allow
+> only pip. Replace the uv lines with this single pip command. It installs the
+> same pinned versions and checks the same hash, but it takes longer:
+>
+> ```powershell
+> .\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+> ```
+>
+> `-m pip install` runs pip from the `.venv` environment, and `-r` reads the
+> same `requirements.txt`.
+
 > **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
-> Accelerator 0.16.3 from its
-> [GitHub release](https://github.com/Azure/agentops/releases/tag/v0.16.3).
-> It is the same file that PyPI publishes, and pip checks its SHA-256 hash.
+> Accelerator 1.0.0 from its
+> [GitHub release](https://github.com/Azure/agentops/releases/tag/v1.0.0).
+> It is the same file that PyPI publishes, and uv or pip checks its SHA-256 hash.
 > To install the same version from PyPI instead, run:
 >
 > ```powershell
-> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==0.16.3"
+> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==1.0.0"
 > ```
+>
+> `"agentops-accelerator==1.0.0"` asks for exactly version 1.0.0 from your
+> configured package source.
 >
 On every machine, including a prepared machine, run:
 
@@ -203,8 +235,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Evaluation dependencies conflict. Contact the 
 if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact the instructor.' }
 ```
 
+`pip check` compares the installed packages with the versions each package
+requires. It works the same way whether uv or pip installed them.
+
 **Expected result:** `pip check` prints `No broken requirements found`, and the
-CLI prints its version.
+CLI prints `agentops 1.0.0`.
 
 **Package unavailable or version not found:** stop and send the error to the
 instructor. They must provide access to the required packages or a prepared

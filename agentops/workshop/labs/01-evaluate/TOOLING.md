@@ -6,11 +6,35 @@ This reference is for the material author. It explains why the tools were
 chosen, which commands are supported and what has not been tested yet.
 It is not additional participant pre-work.
 
-Pinned to the released **AgentOps Accelerator v0.16.3** on December 27, 2026.
-The lab ran live end to end with v0.15.0 on December 27, 2026. The CLI
-commands and options did not change in v0.16.2 or v0.16.3. v0.16.3 only
-rewords the regression insight for an agent version change.
-Do not mix versions: v0.15.0 rejects a `results.json` written by v0.16.x.
+Pinned to the released **AgentOps Accelerator v1.0.0** on December 28, 2026.
+The lab ran live end to end with v0.15.0 on December 27, 2026, and again
+with v1.0.0 on December 28, 2026 (see [Validation evidence](#validation-evidence)).
+The Evaluate, Ship and Observe commands and options that the labs use did not
+change between v0.15.0 and v1.0.0.
+Do not mix versions: v0.15.0 rejects a `results.json` written by v0.16.x or later.
+
+**What v1.0.0 changes for this workshop.** The
+[1.0.0 release](https://github.com/Azure/agentops/releases/tag/v1.0.0) removes
+the local Cockpit, the `[cockpit]` extra and Doctor LLM assist. A
+`.agentops/agent.yaml` that still sets `llm_assist` keys now fails validation.
+The workshop never used any of them, so no lab step changes.
+Doctor's Azure dependencies are now part of the core package, so the
+`requirements.txt` pin installs the complete Doctor used in Observe and Operate.
+The [stability policy](https://github.com/Azure/agentops/blob/v1.0.0/docs/stability.md)
+makes the commands, flags, exit codes and `agentops.yaml` version 1 that the
+labs use part of the stable 1.x surface.
+
+The two new 1.0 capabilities were reviewed and are not added to the labs:
+
+- **Model deployments as cloud evaluation targets** (`agent: model:<deployment>`
+  with `execution: cloud`). This compares deployed models, not agent releases.
+  The labs teach a release decision for one agent version, so adding a model
+  comparison would add time without serving that objective. It is a good
+  follow-up for teams that choose a model before they build an agent.
+- **Evaluator model discovery from deployment metadata.** It applies to local
+  AI-assisted evaluators. The labs run in `execution: cloud`, where Foundry runs
+  the judges. The Ship pipelines still pass `AZURE_OPENAI_MODEL_NAME`, which
+  keeps precedence over discovery, so their behavior is unchanged.
 
 **On this page**
 
@@ -26,7 +50,7 @@ Do not mix versions: v0.15.0 rejects a `results.json` written by v0.16.x.
 
 ## Selected supported public workflow
 
-Use the [released hosted-agent tutorial](https://github.com/Azure/agentops/blob/v0.16.3/docs/tutorial-hosted-agent.md)
+Use the [released hosted-agent tutorial](https://github.com/Azure/agentops/blob/v1.0.0/docs/tutorial-hosted-agent.md)
 and its documented server-side evaluation option:
 
 **What this block does:** shows the order of the lab's evaluation commands. Not a command to run.
@@ -309,6 +333,43 @@ and [Responses adapter tests](https://github.com/microsoft/agent-framework/blob/
 
 ## Validation evidence
 
+### v1.0.0 upgrade validation (December 28, 2026)
+
+Run in subscription `mcaps-paulolacerda` against the class project
+`agentops-20261221-pcln`, baseline `agentops-helpdesk` version 4 and
+candidate version 5, judge deployment `agentops-eval`.
+
+- **Install.** The documented uv path upgraded the existing workshop `.venv`
+  from 0.16.3 to 1.0.0. Fresh `.venv` installs passed with uv and with pip.
+  `pip check` was clean in every case.
+- **Offline tests.** All 64 workshop tests passed with v1.0.0.
+- **Evaluate.** The documented actions ran in a new workspace: `init`,
+  `init show`, `eval analyze`, the baseline run and the candidate run with
+  `--baseline`. Both cloud runs completed, and each `target.raw` named the exact
+  version 4 or 5. The candidate report flagged the coherence and similarity
+  regression and named the agent version change. `report generate` also
+  passed.
+- **Ship.** A temporary private repository ran the template's
+  **Evaluate candidate** job unchanged on a GitHub-hosted runner, with OIDC
+  sign-in and the uv install. `AGENTOPS_AGENT=5` selected the exact version,
+  the cloud evaluation passed, and the `agentops-dev-results` artifact had
+  `target.raw` set to version 5. The Azure Pipelines install script ran on a
+  GitHub-hosted Ubuntu runner and installed 1.0.0 with `pip check` clean.
+  Deploy, approval, promotion, recovery and an Azure DevOps-hosted run were not
+  repeated in this validation.
+- **Observe and Operate.** Actions 1 and 2 reproduced the Outlook complaint on
+  version 5, which called `check_service_status`, and recorded the Response ID.
+  The Action 7 query returned one Outlook check with one tool error for
+  version 5. Action 10 `doctor --severity-fail none` exited 0 and reached
+  Foundry, Application Insights and Azure Monitor. It wrote `report.md` with no
+  findings and no LLM assist checks. The alert actions were not repeated because
+  they use only native Azure Monitor and do not depend on the Accelerator.
+- **Setup finding.** The first OIDC sign-in failed with `AADSTS700213` because
+  new repositories send an immutable subject. The instructor guide now explains
+  how to read and use it. A transient `AADSTS53003` Conditional Access block
+  cleared once the new credential propagated.
+
+All temporary identities, role assignments and local evidence were removed.
 ### End-to-end setup review
 
 The review found a missing first-time provisioning path and circular dependencies:
@@ -341,12 +402,12 @@ also names `azure.ai.agents` in its extension requirements while current Learn
 instructions install `microsoft.foundry`; a successful init/build is still
 required to establish compatibility of the installed tools and that manifest.
 
-On December 27, 2026, the configured package feed resolves
-`agentops-accelerator==0.16.2` but not 0.16.3, because it holds newly
-published versions for seven days. Public PyPI lists the 0.16.3 wheel and
-source archive. Until then, `requirements.txt` and the Ship workflows install
-the 0.16.3 wheel from its GitHub release, pinned by the same SHA-256 hash that
-PyPI publishes.
+Newly published versions can be held by a managed package feed for several
+days. `requirements.txt` and the Ship workflows therefore install the 1.0.0
+wheel from its GitHub release, pinned by the same SHA-256 hash that PyPI
+publishes, so the pin does not depend on when a feed releases the version.
+Pre-work installs with uv into the workshop's `.venv`, with pip as the
+alternative. Both verify the hash. The Ship workflows install with uv.
 This is not a reason to downgrade or bypass a required package source.
 The administrator must make the pinned packages available or supply a prepared
 machine before this installation path can be accepted for a class.
@@ -450,8 +511,11 @@ The authoring environment uses an unchanged source build of the exact v0.15.0
 tag, commit `0a1f1e4777ac1bedee94ffebc8d299d347dbc927`, with release-version
 build metadata set to 0.15.0. A public PyPI wheel install did not succeed there.
 The v0.16.2 upgrade installed from public PyPI with `pip check` clean.
-The v0.16.3 wheel was not installed in the authoring environment because of
-the feed hold above. Its runtime dependencies are unchanged from v0.16.2.
+On December 28, 2026, the v1.0.0 wheel from the GitHub release matched the
+pinned SHA-256 hash. The full `requirements.txt` installed into a fresh
+Python 3.11 `.venv` with uv in 99 seconds, including the uv installation, and
+with pip in 496 seconds. Both ended with `pip check` clean and
+`agentops 1.0.0`. uv rejected a copy of the pin with an altered hash.
 Installed dependencies include `azure-ai-projects 2.5.0` and Accelerator's
 transitive `azure-ai-evaluation 1.18.12`; the workshop does not add a second
 SDK evaluation runner.
@@ -469,10 +533,11 @@ advertising hands-on readiness.
 
 ## Versioned sources
 
-- [v0.16.3 release](https://github.com/Azure/agentops/releases/tag/v0.16.3)
-- [Hosted tutorial: cloud execution and baseline semantics](https://github.com/Azure/agentops/blob/v0.16.3/docs/tutorial-hosted-agent.md)
-- [Evaluation reference: execution, thresholds and azd boundaries](https://github.com/Azure/agentops/blob/v0.16.3/docs/evaluation.md)
-- [Public evaluator names and mappings](https://github.com/Azure/agentops/blob/v0.16.3/docs/foundry-evaluation-sdk-built-in-evaluators.md)
-- [Release source verification: cloud criteria](https://github.com/Azure/agentops/blob/v0.16.3/src/agentops/pipeline/cloud_runner.py)
-- [Release source verification: cloud results and artifacts](https://github.com/Azure/agentops/blob/v0.16.3/src/agentops/pipeline/orchestrator.py)
+- [v1.0.0 release](https://github.com/Azure/agentops/releases/tag/v1.0.0)
+- [Stability and versioning policy](https://github.com/Azure/agentops/blob/v1.0.0/docs/stability.md)
+- [Hosted tutorial: cloud execution and baseline semantics](https://github.com/Azure/agentops/blob/v1.0.0/docs/tutorial-hosted-agent.md)
+- [Evaluation reference: execution, thresholds and azd boundaries](https://github.com/Azure/agentops/blob/v1.0.0/docs/evaluation.md)
+- [Public evaluator names and mappings](https://github.com/Azure/agentops/blob/v1.0.0/docs/foundry-evaluation-sdk-built-in-evaluators.md)
+- [Release source verification: cloud criteria](https://github.com/Azure/agentops/blob/v1.0.0/src/agentops/pipeline/cloud_runner.py)
+- [Release source verification: cloud results and artifacts](https://github.com/Azure/agentops/blob/v1.0.0/src/agentops/pipeline/orchestrator.py)
 - [Instructor result files](assets/evidence/README.md)

@@ -183,21 +183,46 @@ If PowerShell cannot find the path, `$RepoRoot` is wrong: set it again.
 
 If the tool is not installed yet, create its Python environment and install
 the pinned packages. Run one line at a time. If `.venv` already exists, skip
-the first line.
+the first line. The same lines upgrade an existing `.venv` to the pinned
+version.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install uv
+.\.venv\Scripts\python.exe -m uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 ```
 
+What each line does:
+
+- `py -3.11 -m venv .venv` creates a Python 3.11 environment in `.venv`, the
+  folder every lab uses.
+- `-m pip install uv` uses pip once to install
+  [uv](https://docs.astral.sh/uv/), a faster package installer, inside `.venv`.
+- `-m uv pip install` installs the packages with uv.
+  `--python .\.venv\Scripts\python.exe` makes uv install into this `.venv`.
+  `-r requirements.txt` reads the pinned list. uv verifies the SHA-256 hash of
+  the AgentOps Accelerator wheel and stops if it differs.
+
+In an authoring test on December 28, 2026, the uv path, including the uv
+installation, finished in 99 seconds. The equivalent pip installation took
+496 seconds.
+
+> **Note: if uv is not available or not approved.** Replace the last two lines
+> with one pip command. It installs the same pinned versions and checks the
+> same hash:
+>
+> ```powershell
+> .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+> ```
+
 > **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
-> Accelerator 0.16.3 from its
-> [GitHub release](https://github.com/Azure/agentops/releases/tag/v0.16.3).
-> It is the same file that PyPI publishes, and pip checks its SHA-256 hash.
+> Accelerator 1.0.0 from its
+> [GitHub release](https://github.com/Azure/agentops/releases/tag/v1.0.0).
+> It is the same file that PyPI publishes, and uv or pip checks its SHA-256 hash.
 > To install the same version from PyPI instead, run:
 >
 > ```powershell
-> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==0.16.3"
+> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==1.0.0"
 > ```
 >
 On any machine, check that the packages are compatible and that the CLI
@@ -208,7 +233,10 @@ prints its version:
 .\.venv\Scripts\agentops.exe --version
 ```
 
-**Expected result:** `No broken requirements found.` and `agentops 0.16.3`.
+`pip check` confirms that the installed packages satisfy each other's version
+requirements, whichever tool installed them.
+
+**Expected result:** `No broken requirements found.` and `agentops 1.0.0`.
 The labs require exactly this version. If you see another version, run the
 install line again.
 
@@ -506,8 +534,37 @@ their own identity, never with a participant's password.
 
 - **GitHub Actions:** create an app registration and add two
   [federated credentials](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
-  for the class repository, entity type **Environment**, named `dev` and
+  for the class repository, one for the `dev` environment and one for
   `production`. Copy its **Application (client) ID**.
+
+  GitHub uses an
+  [immutable subject](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects)
+  for repositories created, renamed or transferred since July 15, 2026, so a
+  new class repository almost always uses it. The portal's **GitHub Actions**
+  scenario builds the older name-based subject, which then fails with
+  `AADSTS700213: No matching federated identity record found`. Read the
+  prefix that the class repository actually sends:
+
+  **What this block does:** prints the subject prefix that GitHub puts in the
+  class repository's sign-in token. Read-only.
+
+  ```powershell
+  gh api repos/<owner>/<class-repository>/actions/oidc/customization/sub --jq .sub_claim_prefix
+  ```
+
+  `gh api` calls the GitHub REST API with your GitHub CLI sign-in.
+  `repos/<owner>/<class-repository>/actions/oidc/customization/sub` is the
+  repository's OIDC subject setting. Replace `<owner>` and
+  `<class-repository>` with the class repository's owner and name.
+  `--jq .sub_claim_prefix` prints only the prefix, for example
+  `repo:contoso@5544123/agentops-class@821093847`.
+
+  In each federated credential, choose **Other issuer**, set **Issuer** to
+  `https://token.actions.githubusercontent.com` and set **Subject identifier**
+  to the printed prefix followed by `:environment:dev` or
+  `:environment:production`. If the prefix has no `@` numbers, the repository
+  still uses name-based subjects, and the portal's **GitHub Actions** scenario
+  with entity type **Environment** works as is.
 - **Azure Pipelines:** in the Azure DevOps project, open **Project settings >
   Service connections** and create an **Azure Resource Manager** connection with
   [workload identity federation](https://learn.microsoft.com/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops),

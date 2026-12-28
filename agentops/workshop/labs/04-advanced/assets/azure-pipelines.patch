@@ -1,6 +1,6 @@
 --- a/.azuredevops/pipelines/ship-ALIAS.yml
 +++ b/.azuredevops/pipelines/ship-ALIAS.yml
-@@ -70,19 +70,61 @@
+@@ -73,19 +73,61 @@
                scriptType: bash
                scriptLocation: inlineScript
                inlineScript: |
