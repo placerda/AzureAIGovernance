@@ -255,8 +255,15 @@ models, and the Azure portal for the traces.
 
 **One set of roles for everyone.** This is a workshop on a dedicated resource
 group, so the instructor, the attendees and the instructor's test account all
-get the same roles. Create one class group with all of them, if your
-organization allows it, and assign the roles to the group.
+get the same roles.
+
+> [!NOTE]
+> **Class group or individual assignments.** If your organization allows it,
+> create one Microsoft Entra group with all of these people and assign each
+> role once to the group. The steps below say **class group** for this.
+> Many organizations do not create groups for a single course. In that case,
+> assign each role to every person individually, wherever the steps say
+> **class group**.
 
 ### Assign Foundry access
 
