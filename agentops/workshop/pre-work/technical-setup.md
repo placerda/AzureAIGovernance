@@ -330,52 +330,85 @@ Keep your results folder until class. If a run times out, follow the lab's
 [recovery section](../labs/01-evaluate/lab.md#recovery-rule-for-timeout-or-failure)
 instead of running it again.
 
-#### Plan model capacity for simultaneous runs
+#### Plan model capacity and cost
 
-**Why this step:** each model deployment has a **Tokens per Minute Rate
-Limit** shared by everyone in the class. If many participants start the
-evaluation in the same minute, calls above the limit are throttled and runs
-slow down or time out. Your rehearsal tells you how much one person uses.
+**Why this step:** each model deployment has a token and request limit per
+minute that the whole class shares. If too many participants start an
+evaluation in the same minute, Foundry throttles the calls and the runs slow
+down. You do not need to measure anything: the model below comes from real
+runs of this lab, and you only check the class size against it.
 
-1. In the [Azure portal](https://portal.azure.com), open the Foundry resource
-   (not the project) and select **Monitoring > Metrics**.
-2. Select the metric **Processed Inference Tokens**, aggregation **Sum**.
-3. Select **Apply splitting** by **ModelDeploymentName**, set the time range to
-   cover one participant's rehearsal without concurrent traffic, and use
-   **1 minute** granularity.
-4. Record the highest one-minute token count separately for `agentops-agent`
-   and `agentops-eval`. Repeat with **Azure OpenAI Requests** to estimate the
-   peak request count. Include the busiest evaluated steps, not just a single
-   chat.
-5. In Foundry, open **Build > Models**, select each deployment, then
-   **Details**. Compare its token and request limits with the corresponding
-   one-person peaks multiplied by the number of simultaneous participants.
+**What the model is based on.** Two complete Evaluate runs (baseline v4 and
+candidate v5, 8 cases each) on December 27, 2026, read per minute from the
+Foundry resource metrics, with both deployments at 230,000 tokens per minute
+(TPM) and 230 requests per minute (RPM):
 
-The table shows an **illustrative budget per participant** when each
-deployment has 230,000 tokens per minute (TPM) and 230 requests per minute
-(RPM). It applies independently to the agent and the evaluator. The last
-two columns reserve 20% headroom as a planning example and round down.
-They do not state what the lab actually consumes.
+| Deployment | Model | Busiest minute for one person | Tokens for one 8-case run |
+| --- | --- | ---: | ---: |
+| `agentops-agent` | gpt-5.4-mini, Global Standard | 7,651 TPM and 16 RPM | 7,211 |
+| `agentops-eval` | gpt-5-mini, Global Standard | 22,622 TPM and 15 RPM | 24,226 |
 
-| Simultaneous participants | TPM per person | RPM per person | TPM with headroom | RPM with headroom |
-| ---: | ---: | ---: | ---: | ---: |
-| 5 | 46,000 | 46 | 36,800 | 36 |
-| 10 | 23,000 | 23 | 18,400 | 18 |
-| 15 | 15,333 | 15 | 12,266 | 12 |
-| 20 | 11,500 | 11 | 9,200 | 9 |
-| 30 | 7,666 | 7 | 6,133 | 6 |
-| 40 | 5,750 | 5 | 4,600 | 4 |
-| 50 | 4,600 | 4 | 3,680 | 3 |
-| 100 | 2,300 | 2 | 1,840 | 1 |
+The agent and the evaluator peak in different minutes: the agent answers the
+cases first, then the evaluator scores them. The evaluator's token peak is the
+limit that binds first. One person uses about 10% of it.
 
-**Decision:** use the lower capacity of the two deployments. For example,
-if the evaluator peaks above 9,200 TPM or 9 RPM for one person, do not
-start all 20 people together under the example headroom budget. Stagger
-starts or ask the administrator to raise the appropriate limit. Without an
-isolated rehearsal, treat the table as a budget, not evidence that a group
-size fits. [Foundry rate limits](https://learn.microsoft.com/azure/foundry/openai/how-to/quota?view=foundry)
-can use estimated tokens at request arrival rather than processed tokens,
-and brief request bursts can still cause throttling.
+**How many people can start at the same time.** Keeping 20% of each limit free
+for retries and rate-limit estimates, **8 participants** can start the same
+evaluation together. Larger classes start in groups of up to 8, with 2 minutes
+between groups. A run takes about 2 to 3 minutes, so the last group waits at
+most the time shown in the table.
+
+**What one participant consumes in the whole workshop.** The estimate counts
+7 evaluations of 8 cases (2 in Evaluate, 2 pipeline runs in Ship, 3 in
+Advanced), 2 holdout evaluations of 4 cases and 9 direct agent calls (smoke
+tests and Observe). That is about 66,000 agent tokens and 194,000 evaluator
+tokens, 73 agent sessions.
+
+**Prices used (Azure retail, USD, December 2026):**
+
+- gpt-5.4-mini Global: $0.75 per million input tokens, $4.50 per million output tokens.
+- gpt-5-mini Global: $0.25 per million input tokens, $2.00 per million output tokens.
+- Hosted agent compute: $0.0994 per vCPU-hour and $0.0118 per GiB-hour.
+  The agent uses 0.5 vCPU and 1 GiB. Each session is billed until the
+  15-minute idle timeout, and the estimate assumes one session per call,
+  which is the upper bound.
+
+Per participant this gives about **$0.20 in model tokens** and **$1.16 in
+agent compute**, so about **$1.36**. The compute share dominates because idle
+sessions stay billed for 15 minutes.
+
+| Participants | Evaluator TPM if all start together | Agent RPM if all start together | Start groups of up to 8 | Extra wait for the last group | Model tokens | Agent compute | Class total with rehearsal and 50% margin |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 49% | 35% | 1 | none | $0.98 | $5.80 | $12 |
+| 10 | 98% | 70% | 2 | 2 min | $1.97 | $11.60 | $22 |
+| 15 | 148% | 104% | 2 | 2 min | $2.95 | $17.40 | $33 |
+| 20 | 197% | 139% | 3 | 4 min | $3.94 | $23.20 | $43 |
+| 30 | 295% | 209% | 4 | 6 min | $5.91 | $34.79 | $63 |
+| 40 | 393% | 278% | 5 | 8 min | $7.88 | $46.39 | $83 |
+| 50 | 492% | 348% | 7 | 12 min | $9.85 | $57.99 | $104 |
+| 100 | 984% | 696% | 13 | 24 min | $19.70 | $115.98 | $206 |
+
+The two percentage columns show the load if everyone started in the same
+minute, against each deployment's 230,000 TPM and 230 RPM limit. Above 100%,
+calls are throttled. The last column adds one instructor rehearsal and a 50%
+margin for repeated runs. It excludes Application Insights ingestion, which
+is a few cents for this volume.
+
+**Decision:**
+
+- Up to 8 participants: everyone can start together.
+- More than 8: tell the class to start the evaluation steps in the groups in
+  the table. Alternatively, ask the administrator to raise both deployments to
+  `participants × 28,000` TPM and `participants × 20` RPM, which keeps the
+  same 20% margin, or to the nearest available quota.
+- If the model, deployment size, dataset or lab steps change, the model above
+  no longer applies.
+
+[Foundry rate limits](https://learn.microsoft.com/azure/foundry/openai/how-to/quota?view=foundry)
+count estimated tokens when a request arrives, so short bursts can still be
+throttled below 100%. See
+[hosted agent costs](https://learn.microsoft.com/azure/foundry/agents/how-to/manage-hosted-agent-costs)
+for how session compute is billed.
 
 ### Ship
 
@@ -764,7 +797,7 @@ can hide access problems.
 
 The rehearsal shows that the labs work for one person. Whether the quota
 supports the whole class at once comes from the
-[capacity check](#plan-model-capacity-for-simultaneous-runs).
+[capacity and cost plan](#plan-model-capacity-and-cost).
 
 <a id="open-the-project-and-files-with-the-test-account"></a>
 <a id="try-one-evaluation-with-participant-permissions"></a>

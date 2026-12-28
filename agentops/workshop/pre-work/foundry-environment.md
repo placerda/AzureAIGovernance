@@ -177,9 +177,8 @@ For each row in the table:
    the current version expires, so the model does not change between your
    rehearsal and the class.
 6. Set **Tokens per Minute Rate Limit** within the available quota. Use the
-   [capacity check](technical-setup.md#plan-model-capacity-for-simultaneous-runs)
-   to compare the token and request peaks from a rehearsal against each
-   deployment's limits for the planned number of simultaneous participants.
+   [capacity and cost plan](technical-setup.md#plan-model-capacity-and-cost)
+   to check how many participants can start together and what the class costs.
 7. Keep the default **Guardrails** unless the owner requires another policy.
    Have the owner approve the model version and capacity, then select **Deploy**.
 8. Open **Build > Models** and wait for the deployment to show **Succeeded**.
