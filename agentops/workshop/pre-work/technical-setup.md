@@ -399,8 +399,9 @@ Choose the pipeline tool the class will use, GitHub Actions or Azure Pipelines,
 and create an **empty** repository, with no
 README, `.gitignore` or license:
 
-- **GitHub Actions:** a **public** GitHub repository, for example
-  `agentops-ship-class`, in an organization the participants belong to.
+- **GitHub Actions:** a **public** repository on github.com, under your own
+  account or an organization, named `agentops-ship-class-YYYYMMDD` with the
+  workshop date, for example `agentops-ship-class-20270115`.
   Why public: the lab pauses each release until someone approves it, using
   the GitHub rule **Required reviewers**. Public repositories have this rule
   on every plan. Private repositories have it only on GitHub Enterprise
@@ -409,8 +410,13 @@ README, `.gitignore` or license:
 - **Azure Pipelines:** an Azure Repos repository in an Azure DevOps project the
   participants can use. When you create it, clear **Add a README**.
 
-Give the participants write access: the **Write** role on GitHub, or the
-project's **Contributors** group on Azure DevOps, which can also create pipelines.
+Give the participants write access:
+
+- **GitHub, repository under your account:** **Settings > Collaborators >
+  Add people**. Each participant must accept the email invitation.
+- **GitHub, repository under an organization:** the **Write** role.
+- **Azure DevOps:** the project's **Contributors** group, which can also
+  create pipelines.
 
 **If the repository is public, anyone can see it.** That includes the Foundry
 project endpoint, which goes into `agentops.yaml` in the next step, and the
@@ -509,7 +515,7 @@ their own identity, never with a participant's password.
   repository's OIDC subject setting. Replace `<owner>` and
   `<class-repository>` with the class repository's owner and name.
   `--jq .sub_claim_prefix` prints only the prefix, for example
-  `repo:contoso@5544123/agentops-class@821093847`.
+  `repo:contoso@5544123/agentops-ship-class-20270115@821093847`.
 
   In each federated credential, choose **Other issuer**, set **Issuer** to
   `https://token.actions.githubusercontent.com` and set **Subject identifier**
