@@ -337,7 +337,15 @@ row. Some screens still show the previous **Azure AI** role names; see
 The traces live in Application Insights, and Application Insights stores them
 in its Log Analytics workspace. Foundry's **Add user** does not cover these
 resources, so assign each role in the Azure portal, on the scope in the
-**Where** column. Use the exact names created or connected in step 3.
+**Where** column. The two scopes are:
+
+- **Workshop resource group:** the one you created in 1b, for example
+  `rg-agentops-YYYYMMDD-initials`.
+- **Connected Application Insights:** the resource shown in the **Target**
+  column of the `AppInsights` row in Foundry **Manage > Project details >
+  Connections**. If you created it in step 3, it is
+  `appi-agentops-YYYYMMDD-initials`. If the portal created it in 1c, use the
+  name shown in **Target**.
 
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
