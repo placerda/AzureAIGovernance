@@ -324,17 +324,29 @@ The standard GitHub class repository is public, so its files and workflow run
 information can be visible outside the class. Do not commit credentials or
 personal data.
 
-1. **Tell Git who you are.** Your commits carry this name and email. Use details
-   approved for publication. For GitHub, you can use your
-   [GitHub-provided no-reply email address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
-   Run the block once.
-
-   **What this block does:** sets the name and email on your commits. Local only.
+1. **Tell Git who you are.** Your commits carry this name and email. First
+   check whether Git already has them:
 
    ```powershell
-   git config --global user.name "Your Name"
-   git config --global user.email "you@example.com"
+   git config --global user.name
+   git config --global user.email
    ```
+
+   Each command prints the saved value. **If both print a value, skip to the
+   next step.** If one prints nothing, set it with the matching command below.
+   Use details approved for publication. For GitHub, you can use your
+   [GitHub-provided no-reply email address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+
+   ```powershell
+   git config --global user.name "<Your Name>"
+   ```
+
+   ```powershell
+   git config --global user.email "<your email>"
+   ```
+
+   `--global` saves the value for every repository on this computer. Local
+   only, nothing is sent to GitHub.
 
 2. **Open the class repository.** Open **Class repository** from the invitation
    in the browser and sign in. You should see the repository files, including
