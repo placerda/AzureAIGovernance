@@ -392,57 +392,38 @@ for how session compute is billed.
 ### Ship
 
 Participants build their own release pipeline in a **class repository** that
-you prepare once for the whole class. Each participant works on a branch and
-deploys versions under one alias-specific agent identity, so nobody overwrites
-another participant.
-Allow 90 minutes for the GitHub Actions lab. Allow 120 minutes for
-Azure Pipelines because participants must also create and select their
-pipeline. The Azure administrator's preparation time is separate.
+you prepare once. Each participant works on their own branch and agent, so
+nobody overwrites anyone. The lab takes 90 minutes with GitHub Actions, or
+120 with Azure Pipelines, where participants also create their pipeline.
 
 #### 1. Create the empty class repository
 
-Choose the pipeline tool the class will use, GitHub Actions or Azure Pipelines,
-and create an **empty** repository, with no
-README, `.gitignore` or license:
+Create an **empty** repository, with no README, `.gitignore` or license:
 
 - **GitHub Actions:** a **public** repository on github.com, under your own
-  account, named `agentops-ship-class-YYYYMMDD` with the workshop date, for
-  example `agentops-ship-class-20270115`.
-  Why public: the lab pauses each release until you approve it, using the
-  GitHub rule **Required reviewers**. Public repositories have this rule on
-  every plan. Private repositories have it only on GitHub Enterprise
-  ([details](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers)).
-- **Azure Pipelines:** an Azure Repos repository in an Azure DevOps project the
-  participants can use. When you create it, clear **Add a README**.
+  account, named `agentops-ship-class-YYYYMMDD`, for example
+  `agentops-ship-class-20270115`. It must be public because the approval step
+  (**Required reviewers**) only works on private repositories with
+  [GitHub Enterprise](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
+- **Azure Pipelines:** an Azure Repos repository in the class's Azure DevOps
+  project. Clear **Add a README**.
 
-Give the participants write access, so they can push their branch and cancel
-their own runs:
+Give the participants write access:
 
 - **GitHub:** **Settings > Collaborators > Add people**. Each participant must
   accept the email invitation before class.
-- **Azure DevOps:** the project's **Contributors** group, which can also
-  create pipelines.
+- **Azure DevOps:** the project's **Contributors** group.
 
-**If the repository is public, anyone can see it.** That includes the Foundry
-project endpoint, which goes into `agentops.yaml` in the next step, and the
-pipeline logs with the evaluation results. So:
-
-- Use only the workshop Foundry project and its fictional data. Never
-  credentials, personal data or production information.
-- Give write access only to the class participants. Anyone who can push can
-  run a pipeline that signs in to Azure.
-- If the endpoint cannot be public, use a private repository on GitHub
-  Enterprise, or Azure Pipelines.
+A public repository is visible to anyone, including the project endpoint and
+the pipeline logs. Use only the workshop project and its fictional data, and
+give write access only to the class.
 
 #### 2. Push the starting files
 
-Use a PowerShell window where `$RepoRoot` is set. If you opened a new one, set
-it with the **Clone already exists** block in
-[Set the course folder](#set-the-course-folder).
-
-The starting files are already in the workshop files you downloaded in
-step 1, in the [class repository seed](../labs/02-ship/class-repo/README.md).
-You only copy that folder and push it.
+The starting files are in the [class repository seed](../labs/02-ship/class-repo/README.md),
+inside the course files. You copy that folder and push it. Use a PowerShell
+window where `$RepoRoot` is set
+([Set the course folder](#set-the-course-folder)).
 
 Your commits need a Git name and email. Check with
 `git config --global user.name` and `git config --global user.email`. If one
@@ -459,11 +440,8 @@ git config --global user.email "<your email>"
 The repository is public, so use details you are fine publishing, such as your
 [GitHub no-reply email](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
 
-**a) Copy the starting files.**
-
-Replace `<Project endpoint>` with the one from **Manage > Project details**.
-If the folder `agentops-ship-class` already exists in your user folder, move
-or remove it first.
+**a) Copy the starting files.** If the folder `agentops-ship-class` already
+exists in your user folder, move or remove it first.
 
 ```powershell
 Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
@@ -471,26 +449,29 @@ Set-Location "$HOME\agentops-ship-class"
 Remove-Item README.md
 ```
 
-```powershell
-(Get-Content agentops.yaml) -replace 'FOUNDRY_ENDPOINT', '<Project endpoint>' | Set-Content agentops.yaml
-```
-
 - `Copy-Item ... -Recurse` copies the seed folder, with all its files, to
   `agentops-ship-class` in your user folder.
 - `Set-Location` opens that folder, and `Remove-Item README.md` deletes the
   seed's own instructions, which the class does not need.
-- The last line writes your project endpoint in `agentops.yaml`, in place of
-  the text `FOUNDRY_ENDPOINT`.
+
+Replace `<Project endpoint>` with the one from **Manage > Project details**:
+
+```powershell
+(Get-Content agentops.yaml) -replace 'FOUNDRY_ENDPOINT', '<Project endpoint>' | Set-Content agentops.yaml
+```
+
+It writes your project endpoint in `agentops.yaml`, in place of the text
+`FOUNDRY_ENDPOINT`.
 
 **b) Push to the class repository.**
-
-Replace `<class repository URL>` with the URL of the empty class repository.
 
 ```powershell
 git init -b main
 git add -A
 git commit -m 'Prepare the Ship class repository'
 ```
+
+Replace `<class repository URL>` with the URL of the empty class repository:
 
 ```powershell
 git remote add origin <class repository URL>
@@ -499,58 +480,50 @@ git remote add origin <class repository URL>
 ```powershell
 git push -u origin main
 ```
+
 **Expected result:** the class repository shows `azure.yaml`, `agentops.yaml`,
 `turns.jsonl`, `scripts` and `src` on `main`.
 
 #### 3. Let the pipelines sign in to Azure
 
-**AZURE ADMINISTRATOR.** The pipelines deploy agents and run evaluations with
-their own identity, never with a participant's password.
+**AZURE ADMINISTRATOR.** The pipelines sign in to Azure with their own
+identity, never with a person's password.
 
-- **GitHub Actions:** create an app registration and add two
-  [federated credentials](https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect)
-  for the class repository, one for the `dev` environment and one for
-  `production`. Copy its **Application (client) ID**.
+**GitHub Actions:**
 
-  GitHub uses an
-  [immutable subject](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects)
-  for repositories created, renamed or transferred since July 15, 2026, so a
-  new class repository almost always uses it. The portal's **GitHub Actions**
-  scenario builds the older name-based subject, which then fails with
-  `AADSTS700213: No matching federated identity record found`. Read the
-  prefix that the class repository actually sends:
+1. In the Azure portal, create an **App registration**, for example
+   `agentops-ship-class`, and copy its **Application (client) ID**.
+2. Print the identifier GitHub uses for the class repository. Replace
+   `<owner>/<repository>`, for example `placerda/agentops-ship-class-20270115`:
 
-  **What this block does:** prints the subject prefix that GitHub puts in the
-  class repository's sign-in token. Read-only.
+   ```powershell
+   gh api repos/<owner>/<repository>/actions/oidc/customization/sub --jq .sub_claim_prefix
+   ```
 
-  ```powershell
-  gh api repos/<owner>/<class-repository>/actions/oidc/customization/sub --jq .sub_claim_prefix
-  ```
+   `gh api` reads the repository's sign-in setting from GitHub, and `--jq`
+   prints only the prefix, for example
+   `repo:contoso@5544123/agentops-ship-class-20270115@821093847`.
+3. In the app registration, open **Certificates & secrets > Federated
+   credentials** and add two credentials with **Other issuer**:
 
-  `gh api` calls the GitHub REST API with your GitHub CLI sign-in.
-  `repos/<owner>/<class-repository>/actions/oidc/customization/sub` is the
-  repository's OIDC subject setting. Replace `<owner>` and
-  `<class-repository>` with the class repository's owner and name.
-  `--jq .sub_claim_prefix` prints only the prefix, for example
-  `repo:contoso@5544123/agentops-ship-class-20270115@821093847`.
+   | Field | Credential 1 | Credential 2 |
+   | --- | --- | --- |
+   | Issuer | `https://token.actions.githubusercontent.com` | the same |
+   | Subject identifier | `<prefix>:environment:dev` | `<prefix>:environment:production` |
 
-  In each federated credential, choose **Other issuer**, set **Issuer** to
-  `https://token.actions.githubusercontent.com` and set **Subject identifier**
-  to the printed prefix followed by `:environment:dev` or
-  `:environment:production`. If the prefix has no `@` numbers, the repository
-  still uses name-based subjects, and the portal's **GitHub Actions** scenario
-  with entity type **Environment** works as is.
-- **Azure Pipelines:** in the Azure DevOps project, open **Project settings >
-  Service connections** and create an **Azure Resource Manager** connection with
-  [workload identity federation](https://learn.microsoft.com/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops),
-  scoped to the workshop resource group. Name it `agentops-azure` and select
-  **Grant access permission to all pipelines**.
+   `<prefix>` is the text printed in item 2.
 
-Then give that identity **Foundry User** on the parent Foundry resource so the
-evaluation judge can run inference. Preserve **Foundry User** and
-**Contributor** on the workshop Foundry project for deployment. Use the same
-**Access control (IAM)** steps as
-[environment setup step 4](foundry-environment.md#4-give-people-access).
+**Azure Pipelines:** in **Project settings > Service connections**, create an
+**Azure Resource Manager** connection with
+[workload identity federation](https://learn.microsoft.com/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops),
+scoped to the workshop resource group. Name it `agentops-azure` and select
+**Grant access permission to all pipelines**.
+
+**Both:** give that identity these roles, with the same **Access control
+(IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
+
+- **Foundry User** on the parent Foundry resource, to run the evaluation.
+- **Foundry User** and **Contributor** on the workshop project, to deploy.
 
 #### 4. Add the class settings
 
@@ -558,18 +531,15 @@ Every pipeline reads the same settings: which project to deploy to, which
 models to use and where to send traces. You enter them once, in the class
 repository.
 
-**a) Collect the values.**
-
-Most values are already saved from the agent deployment. Open the agent
-folder in PowerShell, as in
+**a) Collect the values.** Open the agent folder in PowerShell, as in
 [agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
-and print them:
+and print the values saved there:
 
 ```powershell
 azd env get-values
 ```
 
-Then fill in this table. The Project ID is in the same list.
+Then fill in this table:
 
 | Setting name | Value |
 | --- | --- |
@@ -584,44 +554,26 @@ Then fill in this table. The Project ID is in the same list.
 | `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
 | `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini`, the scoring model |
 | `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of the Project ID after `/accounts/` |
+| `AZURE_CLIENT_ID` | GitHub Actions only: the **Application (client) ID** from step 3 |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | The **Connection String** on the Application Insights resource's **Overview** page |
 
-**b) Copy two values from the portal.**
+**b) Enter them in the class repository**, with the exact names:
 
-- `APPLICATIONINSIGHTS_CONNECTION_STRING`: the **Connection String** on the
-  Application Insights resource's **Overview** page.
-- `AZURE_CLIENT_ID`, GitHub Actions only: the **Application (client) ID** from
-  step 3.
-
-Enter each value, with its exact name, in the class repository's settings:
-
-- **GitHub Actions:** **Settings > Secrets and variables > Actions > Variables >
-  New repository variable**. Add the connection string on the **Secrets** tab
-  as `APPLICATIONINSIGHTS_CONNECTION_STRING`.
+- **GitHub Actions:** **Settings > Secrets and variables > Actions**. Add
+  `APPLICATIONINSIGHTS_CONNECTION_STRING` on the **Secrets** tab, and every
+  other row on the **Variables** tab.
 - **Azure Pipelines:** **Pipelines > Library > + Variable group**, named
-  `agentops`. Leave out `AZURE_CLIENT_ID`, add
-  `APPLICATIONINSIGHTS_CONNECTION_STRING` with the lock icon selected, and add
-  `AZURE_SERVICE_CONNECTION` with the value `agentops-azure`. Under
-  **Pipeline permissions**, select **Open access**.
-
-Define every name even if a pipeline seems not to use it: Azure Pipelines
-passes an undefined `$(NAME)` through as literal text.
+  `agentops`. Leave out `AZURE_CLIENT_ID`. Lock
+  `APPLICATIONINSIGHTS_CONNECTION_STRING`, and add `AZURE_SERVICE_CONNECTION`
+  with the value `agentops-azure`. Under **Pipeline permissions**, select
+  **Open access**. Add every row, because Azure Pipelines turns a missing
+  name into literal text.
 
 #### 5. Create the approval environments
 
 The pipeline pauses before each release until **you** approve it. You are the
-only approver: each participant decides, cancels a flawed run on their own,
-and sends you the link of the corrected run to approve. This keeps the setup
-to one approver for any class size, and it matches production, where the
-person who approves is not the person who made the change.
-
-In GitHub or Azure DevOps, `dev` and `production` are the two stages of the
-pipeline: `production` holds the approval rule.
-
-In Azure, both pipeline environments use the same workshop Foundry project to
-keep setup short. The `dev` environment deploys and evaluates an exact version
-of `helpdesk-ALIAS`. The `production` environment protects the endpoint-selector
-change for that same identity. In a real rollout, environments usually bind to
-separate Foundry projects.
+only approver for any class size: each participant cancels a flawed run on
+their own and sends you the link of the corrected run.
 
 - **GitHub Actions:** **Settings > Environments**, create `dev` with no rules,
   then `production` with **Required reviewers** set to your own GitHub account.
@@ -632,95 +584,44 @@ separate Foundry projects.
 
 #### 6. Run the lab yourself
 
-Follow [the Ship lab](../labs/02-ship/lab.md) with the pipeline tool you chose and the
-alias `rehearsal`. Push with a repository account that has only the participant
-access from step 1, so a missing permission shows up now and not in class.
-Approve with your own account, as you will in class.
-Finish with one canceled run and one released run.
-
-<details>
-<summary>More about pipelines on each platform</summary>
-
-[azd GitHub pipeline](https://learn.microsoft.com/azure/developer/azure-developer-cli/pipeline-github-actions),
-[GitHub environments](https://docs.github.com/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment),
-[Azure Pipelines environments](https://learn.microsoft.com/azure/devops/pipelines/process/environments?view=azure-devops)
-and [approvals](https://learn.microsoft.com/azure/devops/pipelines/process/approvals?view=azure-devops).
-
-</details>
+Follow [the Ship lab](../labs/02-ship/lab.md) with the alias `rehearsal`.
+Push with the test account, which has participant access only, and approve
+with your own account, as in class. Finish with one canceled run and one
+released run.
 
 ### Observe and Operate
 
-Participants observe their own released agent from Ship, or your baseline agent
-if they skip Ship. They read its traces, query them, run the health check and
-create and test an alert. There is nothing to package.
+Participants observe their own agent from Ship, or your baseline agent if they
+skip Ship. They read its traces, query them and create an alert. The access
+was given in [environment setup step 4](foundry-environment.md#4-give-people-access).
 
-1. **Check trace access.** [Environment setup step 4](foundry-environment.md#4-give-people-access)
-   already gives everyone the monitoring roles, including **Privileged
-   Monitoring Data Reader** for the protected generative AI content.
-   **Set the trace data rules.** For protected tables,
-   protection applies only to `AppGenAIContent`, not to copies in other tables,
-   exports or datasets. In the connected Log Analytics workspace, open
-   **Settings > Tables**, find `AppGenAIContent` and note its retention
-   (90 days by default for Application Insights tables). Send only the lab's
-   synthetic requests during rehearsal. Tell participants the class group that may see
-   their evidence and the **Keep your work until** date they use in
+1. **Choose the date to delete the evidence.** The traces store the requests
+   and answers. Pick the **Keep your work until** date for the invitation.
+   Participants use it in
    [lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields).
-   See [protect generative AI content](https://learn.microsoft.com/azure/azure-monitor/app/protect-sensitive-content)
-   and [table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure).
-2. **Prepare alert creation.** Participants create the alert in
-   [lab step 7](../labs/03-observe-operate/lab.md#7-create-and-fire-the-alert)
-   with the **Monitoring Contributor** role from environment setup. Without a managed identity, the
-   [rule uses the last editor's permissions at the time of the edit](https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule#configure-alert-rule-details).
-   Use no action group unless recipients
-   agreed to receive notifications.
-3. **Discover and save the current telemetry mapping.** In the assigned
-   Application Insights resource's **Logs** view, run the lab's discovery
-   query with the Trace ID correlated to the rehearsal Response ID. Keep the
-   working agent, version, tool argument and tool result keys. Do not give
-   participants an unscoped query that searches the entire telemetry bag.
-4. **Fire the rehearsal alert.** Use the account that will save the rule to
-   run the alert query in the same **Logs** view. Create the rule after the
-   query returns a recent rehearsal failure. Send the Outlook request again
-   and retain the fired alert instance. Participants use this exact-version
-   result as the fallback if telemetry ingestion exceeds the class window.
-5. **Run the lab yourself** with the test account: follow
-   [the Observe and Operate lab](../labs/03-observe-operate/lab.md) with your
-   `rehearsal` agent from Ship, or your baseline agent. Traces can take a few
-   minutes to appear after each request.
+2. **Run the lab yourself** with the test account and your `rehearsal` agent
+   from Ship, or your baseline agent. Traces can take a few minutes to appear.
+   Do not add an action group to the alert unless the recipients agreed.
+3. **Keep the fired alert.** It is the fallback you show if the class's
+   telemetry arrives too late.
 
 ### Advanced (optional)
 
-Advanced uses the existing class project and each participant's Ship branch.
-Participants review a prepared insight first, then create their own dataset
-from their synthetic Outlook trace.
+Participants review a prepared insight, then add their own Outlook trace to a
+dataset. It continues each participant's Ship branch.
 
-1. Follow the [trace-to-dataset prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset#prerequisites)
-   and [trace-based workflow permissions](https://learn.microsoft.com/azure/foundry/observability/how-to/evaluation-permissions#add-permissions-for-trace-based-workflows).
-   Verify that the assigned project is in a supported region. In Foundry,
-   open **Manage > Project details > Users** and confirm the test participant
-   has **Foundry User** or higher; inherited access counts. Confirm the project's
-   identity roles from
-   [environment setup step 4](foundry-environment.md#give-the-projects-identity-access).
-   Ask the administrator to resolve missing access before class. Use only workshop-generated traces and keep
-   private-content redaction enabled where offered. Redaction is documented for
-   trace-based dataset generation jobs. Do not rely on it for the manual
-   **Add to dataset** action: participants review the row themselves. Because
-   the project identity reads protected content, a dataset row is visible to
-   people with project access who do not hold the protected-content role.
-2. Follow [Prepare Foundry Insights evidence for Advanced](../instructor-guide/insights-prep/README.md)
-   before class. Test the prepared evidence with the participant account.
-   If it cannot open the insight and its evidence under existing permissions,
-   select `Offline simulation` in **Advanced settings**. Participants do
-   not start scans or change monitor settings.
-3. Run [the Advanced lab](../labs/04-advanced/lab.md) as the test participant on
-   your `rehearsal` branch after Ship and Observe. Allow 185 minutes. In Action 2,
-   the account must complete the Insights decision using the assigned evidence,
-   add its exact Outlook trace to a new dataset, and read one matching row. If the
-   dataset step fails, resolve the access or regional limitation before
-   offering the hands-on lab.
-4. Retain the last-good, failed and recovery runs and their incident evidence.
-   Track the training dataset names and versions for cleanup after the workshop
-   retention date. Telemetry retention does not delete dataset versions.
+1. **Check the dataset access.** The project must be in a region that supports
+   [creating datasets from traces](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset#prerequisites),
+   and the test account needs **Foundry User** on the project (**Manage >
+   Project details > Users**).
+2. **Prepare the insight evidence** with
+   [Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
+   If the test account cannot open it, set **Advanced settings** to
+   `Offline simulation` in the invitation.
+3. **Run the lab yourself** as the test account on your `rehearsal` branch,
+   after Ship and Observe. Allow 185 minutes. Write down the dataset names, to
+   delete them after the **Keep your work until** date. Telemetry retention
+   does not delete datasets.
 
 ## 5. Invite and rehearse
 
