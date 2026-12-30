@@ -9,15 +9,12 @@ How to teach each module is in the [instructor guide](../instructor-guide/README
 
 **Your route.** This page is the start and the end. Steps 2 and 3 happen on
 other pages; each ends with a **Next** link that brings you to the following
-step. Keep the same PowerShell window open from step 1 to step 3.
+step.
 
-**New PowerShell window?** A new window has no variables. Run these two
-blocks first, every time:
-
-1. [Set the course folder](#set-the-course-folder) with the **Clone already exists** block.
-2. [Load the saved project values](foundry-environment.md#load-the-saved-project-values).
-
-Only exception: in the Evaluate section, follow the new-window note in item 2.
+**New PowerShell window?** Your files and the Azure sign-in stay. Only
+PowerShell variables such as `$RepoRoot` are lost: set it again with the
+**Clone already exists** block in [Set the course folder](#set-the-course-folder).
+In the Evaluate section, follow the new-window note in item 2.
 
 | Step | Where you do it | What you get |
 | --- | --- | --- |
@@ -317,7 +314,7 @@ fallback you show if a participant's run fails.
    `az account show` prints the account the Azure CLI is signed in with.
    `--query` keeps only the tenant and user, and `--output table` prints them
    as a table. If it fails or shows another tenant, sign in again with the
-   first block of
+   commands in
    [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
 
    Print your two version URLs, then open the lab folder:
@@ -333,7 +330,7 @@ fallback you show if a participant's run fails.
 
    | Variable | Value |
    | --- | --- |
-   | `$Project` | The project endpoint from [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). |
+   | `$Project` | The **Project endpoint** from Foundry **Manage > Project details**. |
    | `$Baseline` | The text after `Baseline: ` in `versions.txt`, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
    | `$Candidate` | The text after `Candidate: ` in the same file. |
    | `$ScoringModel` | The judge deployment name, for example `agentops-eval`. |
@@ -488,11 +485,9 @@ Pipelines before preparing the class.
 
 #### 2. Push the starting files
 
-Use the PowerShell window from [step 1](#1-get-the-files-and-tools) in which
-you also ran [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
-If it closed, set `$RepoRoot` with the **Clone already exists** block in
-[Set the course folder](#set-the-course-folder), then run
-[Load the saved project values](foundry-environment.md#load-the-saved-project-values).
+Use a PowerShell window where `$RepoRoot` is set. If you opened a new one, set
+it with the **Clone already exists** block in
+[Set the course folder](#set-the-course-folder).
 
 The starting files are already in the workshop files you downloaded in
 step 1, in the [class repository seed](../labs/02-ship/class-repo/README.md).
@@ -503,36 +498,33 @@ Before your first commit, follow **Tell Git who you are** in the
 
 **a) Copy the starting files.**
 
-**What this block does:** copies the seed folder to `agentops-ship-class` in your user folder and writes your project endpoint in `agentops.yaml`.
+Replace `<Project endpoint>` with the one from **Manage > Project details**.
+If the folder `agentops-ship-class` already exists in your user folder, move
+or remove it first.
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-if (-not $RepoRoot -or -not $ProjectEndpoint) { throw 'Set $RepoRoot and run Load the saved project values in this window first.' }
-$Class = Join-Path $HOME 'agentops-ship-class'
-if (Test-Path $Class) {
-    if (-not (Test-Path (Join-Path $Class '.git'))) {
-        throw "$Class already exists but is not the prepared class repository. Move or remove it."
-    }
-    $ActualClassRemote = [string](git -C $Class remote get-url origin)
-    $ActualClassRemote = $ActualClassRemote.Trim()
-    throw "$Class already exists with origin '$ActualClassRemote'. Reuse it only after comparing it with the class repository URL, or move it and start again."
-}
-Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" $Class -Recurse
-Remove-Item "$Class\README.md"
-(Get-Content "$Class\agentops.yaml") -replace 'FOUNDRY_ENDPOINT', $ProjectEndpoint |
-    Set-Content "$Class\agentops.yaml"
+Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
+Set-Location "$HOME\agentops-ship-class"
+Remove-Item README.md
+(Get-Content agentops.yaml) -replace 'FOUNDRY_ENDPOINT', '<Project endpoint>' | Set-Content agentops.yaml
 ```
+
+- `Copy-Item ... -Recurse` copies the seed folder, with all its files, to
+  `agentops-ship-class` in your user folder.
+- `Set-Location` opens that folder, and `Remove-Item README.md` deletes the
+  seed's own instructions, which the class does not need.
+- The last line writes your project endpoint in `agentops.yaml`, in place of
+  the text `FOUNDRY_ENDPOINT`.
 
 **b) Push to the class repository.**
 
-**What this block does:** asks for the empty class repository's URL, then commits the files and pushes them to its `main` branch.
+Replace `<class repository URL>` with the URL of the empty class repository.
 
 ```powershell
-Set-Location $Class
 git init -b main
 git add -A
 git commit -m 'Prepare the Ship class repository'
-git remote add origin (Read-Host 'Empty class repository URL').Trim()
+git remote add origin <class repository URL>
 git push -u origin main
 ```
 **Expected result:** the class repository shows `azure.yaml`, `agentops.yaml`,
@@ -594,41 +586,34 @@ Every pipeline reads the same settings: which project to deploy to, which
 models to use and where to send traces. You enter them once, in the class
 repository.
 
-**a) Print the values you already have.**
+**a) Collect the values.**
 
-**What this block does:** prints the project values from [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). Read-only. In a new window, run
-[Load the saved project values](foundry-environment.md#load-the-saved-project-values) first.
-
-```powershell
-[ordered]@{
-    AZURE_TENANT_ID = $TenantId
-    AZURE_SUBSCRIPTION_ID = $SubscriptionId
-    AZURE_RESOURCE_GROUP = $ResourceGroup
-    AZURE_AI_PROJECT_ID = $ProjectId
-    FOUNDRY_PROJECT_ENDPOINT = $ProjectEndpoint
-    AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $ProjectEndpoint
-    AZURE_AI_MODEL_DEPLOYMENT_NAME = $ModelDeployment
-    AZURE_OPENAI_DEPLOYMENT = $JudgeDeployment
-}
-```
-
-**b) Look up three more values.**
-
-**What this block does:** reads the Foundry resource's region and endpoint and the judge model's name from Azure. Read-only.
+Most values are already saved from the agent deployment. Open the agent
+folder in PowerShell, as in
+[agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
+and print them:
 
 ```powershell
-$Account = az cognitiveservices account show --name $FoundryResource --resource-group $ResourceGroup |
-    ConvertFrom-Json
-$Judge = az cognitiveservices account deployment show --name $FoundryResource `
-    --resource-group $ResourceGroup --deployment-name $JudgeDeployment | ConvertFrom-Json
-[ordered]@{
-    AZURE_LOCATION = $Account.location
-    AZURE_OPENAI_ENDPOINT = $Account.properties.endpoint
-    AZURE_OPENAI_MODEL_NAME = $Judge.properties.model.name
-}
+azd env get-values
 ```
 
-**c) Copy two values from the portal.**
+Then fill in this table. The Project ID is in the same list.
+
+| Setting name | Value |
+| --- | --- |
+| `AZURE_TENANT_ID` | `AZURE_TENANT_ID` from the list |
+| `AZURE_SUBSCRIPTION_ID` | `AZURE_SUBSCRIPTION_ID` from the list |
+| `AZURE_LOCATION` | `AZURE_LOCATION` from the list |
+| `AZURE_AI_PROJECT_ID` | `AZURE_AI_PROJECT_ID` from the list |
+| `AZURE_RESOURCE_GROUP` | The part of the Project ID after `/resourceGroups/` |
+| `FOUNDRY_PROJECT_ENDPOINT` | `FOUNDRY_PROJECT_ENDPOINT` from the list |
+| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT` | The same project endpoint |
+| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | `AZURE_AI_MODEL_DEPLOYMENT_NAME` from the list, normally `agentops-agent` |
+| `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
+| `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini`, the scoring model |
+| `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of the Project ID after `/accounts/` |
+
+**b) Copy two values from the portal.**
 
 - `APPLICATIONINSIGHTS_CONNECTION_STRING`: the **Connection String** on the
   Application Insights resource's **Overview** page.

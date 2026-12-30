@@ -36,7 +36,7 @@ instructions. Do not disable network restrictions to follow the course.
 - [2. Deploy the two models](#2-deploy-the-two-models)
 - [3. Connect monitoring](#3-connect-monitoring)
 - [4. Give people access](#4-give-people-access)
-- [5. Copy the project values and sign in](#5-copy-the-project-values-and-sign-in)
+- [5. Sign in from PowerShell](#5-copy-the-project-values-and-sign-in)
 
 ## 1. Create or reuse the project
 
@@ -189,7 +189,7 @@ Do not silently substitute a model; the instructor must rehearse the selected
 agent and judge together.
 
 **Reusing deployments?** Open each in **Build > Models**. Confirm its underlying
-model, version and successful status. Keep its actual deployment name for step 5;
+model, version and successful status. Keep its actual deployment name for the agent deployment;
 it does not have to be renamed to match the examples.
 
 **Expected:** both deployments appear in **Build > Models**. Save their names
@@ -404,164 +404,39 @@ locally. No additional role assignments or app registrations are required for
 the agent identity in this workshop. See
 [hosted-agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions#agent-access-beyond-defaults).
 
-## 5. Copy the project values and sign in
+<a id="5-copy-the-project-values-and-sign-in"></a>
 
-**INSTRUCTOR. Why this step:** deployment needs the Azure resource identifier;
-evaluation needs the HTTPS project endpoint. They are different values.
-Signing in to the browser does not sign in either command-line tool.
+## 5. Sign in from PowerShell
 
-Copy these values from your own screens. The examples only show the format;
-do not paste them. All but the deployment names are on one page: in Foundry,
-**Manage > Project details**.
+**INSTRUCTOR. Why this step:** signing in to Foundry in the browser does not
+sign in the command-line tools. The next page deploys the agent from
+PowerShell.
 
-| Value | Where to copy it | Example format |
-| --- | --- | --- |
-| Tenant ID | **Manage > Project details** > **Tenant ID** | `11111111-2222-3333-4444-555555555555` |
-| Project ID | **Manage > Project details** > **Project ID**. It also contains the subscription, resource group, parent resource and project names | `/subscriptions/66666666-7777-8888-9999-000000000000/resourceGroups/rg-agentops-contoso/providers/Microsoft.CognitiveServices/accounts/agentops-contoso-resource/projects/agentops-contoso` |
-| Project endpoint | **Manage > Project details** > **Project endpoint**. Not the resource endpoint: it must end in `/api/projects/<project name>` | `https://agentops-contoso-resource.services.ai.azure.com/api/projects/agentops-contoso` |
-| Agent model deployment name | **Build > Models** > **Deployments** tab > the deployment of `gpt-5.4-mini` from [step 2](#2-deploy-the-two-models) | `agentops-agent` |
-| Scoring deployment name | Same tab > the deployment of `gpt-5-mini` | `agentops-eval` |
+In Foundry, open **Manage > Project details** and copy the **Tenant ID** and
+the **Project ID**. The **Subscription ID** is the part of the Project ID
+after `/subscriptions/`.
 
-In the PowerShell window from machine preparation:
-
-**What this block does:** reads the five copied values, takes the
-subscription, resource group, parent resource and project names from the
-Project ID, and signs you in to Azure.
+In any PowerShell window, run these three commands.
+Replace each value between `< >` with yours, without the `< >`:
 
 ```powershell
-$TenantId = (Read-Host 'Tenant ID').Trim()
-$ProjectId = (Read-Host 'Project ID').Trim()
-$ProjectEndpoint = (Read-Host 'Project endpoint').Trim().TrimEnd('/')
-$ModelDeployment = Read-Host 'Agent model deployment name (normally agentops-agent)'
-$JudgeDeployment = Read-Host 'Scoring deployment name (normally agentops-eval)'
-$Parts = $ProjectId.Trim('/').Split('/')
-if ($Parts.Count -ne 10 -or $Parts[6] -ne 'accounts' -or $Parts[8] -ne 'projects') {
-    throw 'Copy the full Project ID from Manage > Project details.'
-}
-$SubscriptionId = $Parts[1]
-$ResourceGroup = $Parts[3]
-$FoundryResource = $Parts[7]
-$ProjectName = $Parts[9]
-if ($ProjectEndpoint -notmatch "/api/projects/$([regex]::Escape($ProjectName))$") {
-    throw 'Wrong Project endpoint. Copy Project endpoint from Manage > Project details; it ends in /api/projects/<project name>.'
-}
-az login --tenant $TenantId --output none
-if ($LASTEXITCODE -ne 0) { throw 'Azure CLI sign-in failed.' }
-az account set --subscription $SubscriptionId
-if ($LASTEXITCODE -ne 0) { throw 'Approved subscription unavailable.' }
-az account show --query '{tenantId:tenantId,id:id,name:name}' --output table
-```
-
-**Expected:** the table shows the copied Tenant ID and the subscription from the
-Project ID. Stop if either differs.
-
-**What this block does:** lets the deployment tool (`azd`) reuse the Azure CLI
-sign-in above, so you do not sign in a second time.
-
-```powershell
+az login --tenant <Tenant ID>
+az account set --subscription <Subscription ID>
 azd config set auth.useAzCliAuth true
-azd auth login --check-status
-if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI cannot use the Azure CLI sign-in.' }
 ```
 
-**What this block does:** confirms that the project exists. Read-only.
+- `az login --tenant` opens the browser to sign in to the workshop tenant.
+- `az account set --subscription` selects the project's subscription.
+- `azd config set auth.useAzCliAuth true` lets the deployment tool (`azd`) use
+  the same sign-in, so you do not sign in twice.
 
-```powershell
-if (-not $ProjectId) { throw 'No project values in this window. Run the first block of this step, or Load the saved project values if you already saved them.' }
-az resource show --ids $ProjectId --query id --output tsv
-if ($LASTEXITCODE -ne 0) { throw 'Project lookup failed. Check the Project ID and account with the administrator.' }
-"Resource group: $ResourceGroup | Parent resource: $FoundryResource | Project: $ProjectName"
-"Project endpoint: $ProjectEndpoint"
-```
-
-**Expected:** the command prints the same Project ID, then the three names,
-which must match **Manage > Project details**. The endpoint ends in
-`/api/projects/PROJECT`; it is not a browser address or an Azure OpenAI endpoint.
-
-**What this block does:** saves the values on your computer, so you never type
-them again. They go to the `azd` environment `agentops-workshop` of the agent
-folder, a file under its `.azure` folder that Git ignores. The agent deployment
-reads them from there. Creates nothing in Azure.
-
-```powershell
-if (-not $ProjectId -or -not $RepoRoot) { throw 'Set $RepoRoot and run the first block of this step in this window first.' }
-$AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
-$Location = az resource show --ids $ProjectId --query location --output tsv
-azd env new agentops-workshop --subscription $SubscriptionId --location $Location --no-prompt --cwd $AgentFolder
-if ($LASTEXITCODE -ne 0) { azd env select agentops-workshop --cwd $AgentFolder }
-$Settings = [ordered]@{
-    AZURE_TENANT_ID                = $TenantId
-    AZURE_SUBSCRIPTION_ID          = $SubscriptionId
-    AZURE_LOCATION                 = $Location
-    AZURE_RESOURCE_GROUP           = $ResourceGroup
-    AZURE_AI_PROJECT_ID            = $ProjectId
-    AZURE_AI_ACCOUNT_NAME          = $FoundryResource
-    AZURE_AI_PROJECT_NAME          = $ProjectName
-    AZURE_AI_PROJECT_ENDPOINT      = $ProjectEndpoint
-    FOUNDRY_PROJECT_ENDPOINT       = $ProjectEndpoint
-    AZURE_AI_MODEL_DEPLOYMENT_NAME = $ModelDeployment
-    AGENTOPS_JUDGE_DEPLOYMENT      = $JudgeDeployment
-}
-foreach ($name in $Settings.Keys) {
-    azd env set $name $Settings[$name] --cwd $AgentFolder
-    if ($LASTEXITCODE -ne 0) { throw "Could not save $name." }
-}
-azd env get-values --cwd $AgentFolder
-```
-
-- `az resource show ... --query location` reads the project's Azure region.
-- `azd env new agentops-workshop` creates the environment. If it already
-  exists, `azd env select` uses it. `--cwd $AgentFolder` runs `azd` as if
-  PowerShell were in the agent folder.
-- Each `azd env set NAME value` saves one value.
-- `azd env get-values` prints what was saved.
-
-**Expected:** the list shows your project ID and endpoint, `agentops-agent`
-and `agentops-eval` (or your deployment names).
-
-<a id="load-the-saved-project-values"></a>
-
-### Load the saved project values
-
-**Use this in every new PowerShell window**, after setting `$RepoRoot` with the
-**Clone already exists** block in
-[Set the course folder](technical-setup.md#set-the-course-folder).
-Do not run the blocks above again.
-
-**What this block does:** reads the saved values back into the same variables
-and selects the workshop subscription. Creates nothing in Azure.
-
-```powershell
-if (-not $RepoRoot) { throw 'Set $RepoRoot with the Clone already exists block first.' }
-$AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
-$Saved = azd env get-values --cwd $AgentFolder --output json | ConvertFrom-Json
-if (-not $Saved.AZURE_AI_PROJECT_ID) { throw 'Nothing saved yet. Run Foundry environment step 5 first.' }
-$TenantId        = $Saved.AZURE_TENANT_ID
-$SubscriptionId  = $Saved.AZURE_SUBSCRIPTION_ID
-$ResourceGroup   = $Saved.AZURE_RESOURCE_GROUP
-$ProjectId       = $Saved.AZURE_AI_PROJECT_ID
-$FoundryResource = $Saved.AZURE_AI_ACCOUNT_NAME
-$ProjectName     = $Saved.AZURE_AI_PROJECT_NAME
-$ProjectEndpoint = $Saved.AZURE_AI_PROJECT_ENDPOINT
-$ModelDeployment = $Saved.AZURE_AI_MODEL_DEPLOYMENT_NAME
-$JudgeDeployment = $Saved.AGENTOPS_JUDGE_DEPLOYMENT
-az account set --subscription $SubscriptionId
-if ($LASTEXITCODE -ne 0) { throw "Azure CLI sign-in expired. Run az login --tenant $TenantId, then this block again." }
-"Project: $ProjectName | Endpoint: $ProjectEndpoint"
-```
-
-- `azd env get-values --output json` prints the saved values as JSON, and
-  `ConvertFrom-Json` turns them into an object. Each next line copies one value
-  into its variable.
-- `az account set --subscription` selects the workshop subscription. The Azure
-  CLI sign-in stays valid in a new window, so you normally do not sign in again.
-
-**Expected:** the last line shows your project name and endpoint.
+**Expected:** no error. The sign-in stays valid in new PowerShell windows, so
+you do not repeat this step for each window.
 
 Keep the project browser link, names and model versions with the instructor's files,
 not in the public repository.
 
-**Next:** step 3 of the instructor technical setup, [deploy and test the baseline and candidate](../labs/shared/helpdesk-agent/README.md), in the same PowerShell window.
+**Next:** step 3 of the instructor technical setup, [deploy and test the baseline and candidate](../labs/shared/helpdesk-agent/README.md).
 The environment is prepared, but the help desk agent is not installed yet.
 The later [participant rehearsal](technical-setup.md#rehearse-with-participant-access)
 must demonstrate that the deployed agent and scoring model work together.

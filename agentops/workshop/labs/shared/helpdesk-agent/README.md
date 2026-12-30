@@ -42,27 +42,52 @@ simulations; do not use employee data.
 
 ## 1. Connect the folder to your project
 
-Use the PowerShell window from
-[Foundry environment step 5](../../../pre-work/foundry-environment.md#5-copy-the-project-values-and-sign-in).
-In a new window, first set `$RepoRoot` and run
-[Load the saved project values](../../../pre-work/foundry-environment.md#load-the-saved-project-values).
+In File Explorer, open `agentops\workshop\labs\shared\helpdesk-agent` in your
+course folder, type `powershell` in the address bar and press Enter. You signed
+in to Azure in
+[Foundry environment step 5](../../../pre-work/foundry-environment.md#5-copy-the-project-values-and-sign-in),
+and that sign-in also works in this new window.
 
 The agent is named `agentops-helpdesk`. In a reused project, check
 **Build > Agents** first: if another team already uses that name, change both
 `agentops-helpdesk` entries in `azure.yaml` and in the commands below.
 
-**What this block does:** opens the agent folder and selects the `azd`
-environment that step 5 saved. Deploys nothing yet.
+Copy these values from Foundry:
+
+| Value | Where to copy it |
+| --- | --- |
+| Tenant ID | **Manage > Project details** |
+| Project ID | **Manage > Project details** |
+| Project endpoint | **Manage > Project details**. It ends in `/api/projects/<project name>` |
+| Subscription ID | The part of the Project ID after `/subscriptions/` |
+| Region | The region you chose for the project, for example `westus3` |
+| Agent model deployment | **Build > Models > Deployments**, the `gpt-5.4-mini` deployment, normally `agentops-agent` |
+
+Run these commands, replacing each value between `< >` with yours, without the
+`< >`. They save the values for `azd` in this folder. They deploy nothing.
 
 ```powershell
-Set-Location (Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent') -ErrorAction Stop
-azd env select agentops-workshop
-if ($LASTEXITCODE -ne 0) { throw 'No saved environment. Run Foundry environment step 5 first.' }
+azd env new agentops-workshop --subscription <Subscription ID> --location <Region>
+azd env set AZURE_TENANT_ID <Tenant ID>
+azd env set AZURE_AI_PROJECT_ID <Project ID>
+azd env set AZURE_AI_PROJECT_ENDPOINT <Project endpoint>
+azd env set FOUNDRY_PROJECT_ENDPOINT <Project endpoint>
+azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME agentops-agent
 azd env get-values
 ```
 
-**Expected:** the list shows your project ID and endpoint and the agent model
-deployment (normally `agentops-agent`).
+- `azd env new agentops-workshop` creates a set of saved values named
+  `agentops-workshop`. `--subscription` and `--location` say where the project
+  is.
+- Each `azd env set NAME value` saves one value. The project endpoint goes in
+  twice because different `azd` commands read different names.
+- `azd env get-values` prints everything saved.
+
+**Expected:** the list shows your values. They stay in the `.azure` folder
+inside this folder, which Git ignores, so you do not type them again. If
+`azd env new` says the environment already exists, run
+`azd env select agentops-workshop` instead and continue with the other lines.
+To find the region, run `az resource show --ids <Project ID> --query location --output tsv`.
 
 Foundry
 supplies the project endpoint and monitoring connection to the running agent
@@ -168,11 +193,9 @@ need a reference that includes the version number.
 
 Run this in the same window as steps 2 and 3: it uses the version numbers
 they saved in `$BaselineVersion` and `$CandidateVersion`. If the window
-closed, do not redeploy. Set `$RepoRoot` and run
-[Load the saved project values](../../../pre-work/foundry-environment.md#load-the-saved-project-values),
-then set both numbers from **Build > Agents > agentops-helpdesk** in the
-Foundry portal, for example `$BaselineVersion = '1'` and
-`$CandidateVersion = '2'`.
+closed, do not redeploy. Open the agent folder again as in step 1, then set
+both numbers from **Build > Agents > agentops-helpdesk** in the Foundry
+portal, for example `$BaselineVersion = '1'` and `$CandidateVersion = '2'`.
 
 **What this block does:** builds the two references and saves them in
 `versions.txt`. You use them in the Evaluate lab and in the class invitation.
@@ -180,16 +203,16 @@ The file goes in the workshop's `.local` folder, which Git ignores, so your
 project details are never committed to the public repository.
 
 ```powershell
-if (-not $BaselineVersion -or -not $CandidateVersion -or $BaselineVersion -eq $CandidateVersion) {
-    throw 'Set $BaselineVersion and $CandidateVersion to two different version numbers first.'
-}
-$LocalRoot = "$RepoRoot\agentops\workshop\.local"
-New-Item -ItemType Directory -Force -Path $LocalRoot | Out-Null
-$Base = "$($ProjectEndpoint.TrimEnd('/'))/agents/agentops-helpdesk/versions"
-@("Baseline: $Base/$BaselineVersion", "Candidate: $Base/$CandidateVersion") |
-    Set-Content "$LocalRoot\versions.txt"
-Get-Content "$LocalRoot\versions.txt"
+$Endpoint = azd env get-value AZURE_AI_PROJECT_ENDPOINT
+$Base = "$Endpoint/agents/agentops-helpdesk/versions"
+New-Item -ItemType Directory -Force ..\..\..\.local | Out-Null
+"Baseline: $Base/$BaselineVersion", "Candidate: $Base/$CandidateVersion" | Set-Content ..\..\..\.local\versions.txt
+Get-Content ..\..\..\.local\versions.txt
 ```
+
+- `azd env get-value` reads the project endpoint you saved in step 1.
+- `..\..\..\.local` is the workshop's `.local` folder, three levels above the
+  agent folder.
 
 **Expected result:** two lines, `Baseline: ...` and `Candidate: ...`, each
 ending in `/versions/` and a number. The file is
@@ -212,21 +235,17 @@ If `pymanager` is unavailable, install the
 [Python install manager for Windows](https://www.python.org/downloads/windows/) first.
 Then run:
 
-**What this block does:** runs the agent on your computer, connected to your Foundry project.
+**What this block does:** runs the agent on your computer, connected to your
+Foundry project. Run it in the agent folder from step 1.
 
 ```powershell
-$AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
-py -3.13 -m venv (Join-Path $AgentFolder '.venv')
-if ($LASTEXITCODE -ne 0) { throw 'Host environment creation failed.' }
-$HostPython = Join-Path $AgentFolder '.venv\Scripts\python.exe'
-& $HostPython -m pip install -r (Join-Path $AgentFolder 'requirements.txt')
-if ($LASTEXITCODE -ne 0) { throw 'Host dependencies unavailable. Contact the package-feed administrator.' }
-$env:FOUNDRY_PROJECT_ENDPOINT = $ProjectEndpoint
-$env:AZURE_AI_MODEL_DEPLOYMENT_NAME = $ModelDeployment
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:FOUNDRY_PROJECT_ENDPOINT = azd env get-value FOUNDRY_PROJECT_ENDPOINT
+$env:AZURE_AI_MODEL_DEPLOYMENT_NAME = azd env get-value AZURE_AI_MODEL_DEPLOYMENT_NAME
 $env:HELPDESK_VARIANT = 'baseline'
 $env:OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT = 'false'
-Set-Location $AgentFolder
-& $HostPython .\main.py
+.\.venv\Scripts\python.exe .\main.py
 ```
 
 The server listens on `http://localhost:8088`. For visual inspection, install
