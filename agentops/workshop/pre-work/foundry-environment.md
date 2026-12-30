@@ -428,6 +428,20 @@ In the PowerShell window from machine preparation:
 resource group, parent resource and project names from the Project ID, and
 signs you in to Azure.
 
+These variables stay in this PowerShell window and are used later, so you do
+not type the values again:
+
+- `$SubscriptionId` selects the subscription for `az` here and for `azd` when
+  [deploying the agent](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project).
+- `$ResourceGroup`, `$FoundryResource` and `$ProjectName` are saved in the
+  `azd` environment of the agent deployment, which needs the resource group,
+  parent resource and project names.
+- `$ResourceGroup` and `$FoundryResource` also let the
+  [scoring model check](technical-setup.md) in the instructor technical setup
+  find the scoring deployment.
+- `$ProjectName` also confirms here that the endpoint belongs to the same
+  project as the Project ID.
+
 ```powershell
 $TenantId = (Read-Host 'Tenant ID').Trim()
 $ProjectId = (Read-Host 'Project ID').Trim()
