@@ -20,7 +20,7 @@ In the Evaluate section, follow the new-window note in item 2.
 | --- | --- | --- |
 | 1. [Get the files and tools](#1-get-the-files-and-tools) | This page | The course files and the tools on your computer |
 | 2. [Create or reuse the Foundry environment](#2-create-or-reuse-the-foundry-environment) | [Foundry environment setup](foundry-environment.md) | Project, models, monitoring, access and sign-in |
-| 3. [Deploy the help desk agent](#3-deploy-the-help-desk-agent) | [Help desk deployment](../labs/shared/helpdesk-agent/README.md) | Baseline and candidate versions, saved in `versions.txt` |
+| 3. [Deploy the help desk agent](#3-deploy-the-help-desk-agent) | [Help desk deployment](../labs/shared/helpdesk-agent/README.md) | Baseline and candidate versions, with their references in your notes |
 | 4. [Prepare your module](#4-prepare-your-module) | Back on this page | Each lab run once by you; for Ship, the class repository |
 | 5. [Invite and rehearse](#5-invite-and-rehearse) | This page | A participant-tested invitation |
 | 6. [Final check before the workshop](#final-check-before-the-workshop) | This page | A lab or demo decision for each module |
@@ -282,7 +282,7 @@ baseline and the candidate and sends test requests. Its last **Next** link
 brings you back here, to step 4.
 
 **Agent already deployed for an earlier workshop?** Skip the deployment and
-keep the `versions.txt` saved then.
+keep the Baseline and Candidate references from your notes.
 
 Continue below only after both versions answer and their tool results are
 visible. A successful local installation is not a deployed agent.
@@ -317,10 +317,9 @@ fallback you show if a participant's run fails.
    commands in
    [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
 
-   Print your two version URLs, then open the lab folder:
+   Open the lab folder:
 
    ```powershell
-   Get-Content "$RepoRoot\agentops\workshop\.local\versions.txt"
    Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
    ```
 
@@ -331,8 +330,8 @@ fallback you show if a participant's run fails.
    | Variable | Value |
    | --- | --- |
    | `$Project` | The **Project endpoint** from Foundry **Manage > Project details**. |
-   | `$Baseline` | The text after `Baseline: ` in `versions.txt`, saved at [the end of agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
-   | `$Candidate` | The text after `Candidate: ` in the same file. |
+   | `$Baseline` | The **Baseline** reference from your notes, saved in [agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
+   | `$Candidate` | The **Candidate** reference from your notes. |
    | `$ScoringModel` | The judge deployment name, for example `agentops-eval`. |
 
    **Expected:** action 3 shows your project and candidate, and `eval analyze`
@@ -829,7 +828,7 @@ not work, reply to this invitation before the session.
 - **Foundry project, Project name** and **Project endpoint:** the project's
   **Manage > Project details** page, as in [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
 - **Tenant ID:** the same step 5.
-- **Baseline agent** and **Candidate agent:** `versions.txt`, saved in
+- **Baseline agent** and **Candidate agent:** the references in your notes, from
   [agent deployment step 4](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).
   **Agent to observe if you skip Ship** is the name inside the baseline URL.
   **Agent version if you skip Ship** is the final version number in that URL.

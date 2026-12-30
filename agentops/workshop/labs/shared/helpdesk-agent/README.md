@@ -136,6 +136,16 @@ azd ai agent show agentops-helpdesk
 your **baseline version**. If the status is still starting, wait and run `show`
 again. If `azd deploy` fails, keep the error and inspect it before retrying.
 
+Print the reference of the version you just deployed:
+
+```powershell
+azd env get-value AGENT_AGENTOPS_HELPDESK_ENDPOINT
+```
+
+Copy the printed line to your instructor notes as **Baseline**. It ends in
+`/versions/` and the baseline version number. The Evaluate lab and the class
+invitation use it. Keep your notes outside the repository.
+
 **Why test now:** a finished deployment does not prove that the agent answers
 or uses its tools. Catch that before class.
 
@@ -195,6 +205,12 @@ azd ai agent show agentops-helpdesk
 **Expected:** **Status** is `active`. Write down the new **Version** number:
 this is your **candidate version**.
 
+Print its reference and copy it to your notes as **Candidate**:
+
+```powershell
+azd env get-value AGENT_AGENTOPS_HELPDESK_ENDPOINT
+```
+
 Send it the same two requests, replacing `<candidate version>`:
 
 ```powershell
@@ -217,41 +233,18 @@ These are the deliberate bugs. A fluent answer alone does not show them.
 
 ## 4. Save the two version references
 
-The AgentOps Accelerator CLI tests an exact version, so the evaluation settings
-need a reference that includes the version number.
+The AgentOps Accelerator CLI tests an exact version, so the Evaluate lab and
+the class invitation need the two references you copied in steps 2 and 3:
 
-Run this in the agent folder from step 1. Replace `<baseline version>` and
-`<candidate version>` with the two numbers you wrote down. If you lost them,
-they are in **Build > Agents > agentops-helpdesk** in the Foundry portal. Do
-not redeploy.
-
-```powershell
-$Endpoint = azd env get-value AZURE_AI_PROJECT_ENDPOINT
-New-Item -ItemType Directory -Force ..\..\..\.local
+```text
+Baseline:  https://<resource>.services.ai.azure.com/api/projects/<project>/agents/agentops-helpdesk/versions/<baseline version>
+Candidate: https://<resource>.services.ai.azure.com/api/projects/<project>/agents/agentops-helpdesk/versions/<candidate version>
 ```
 
-```powershell
-"Baseline: $Endpoint/agents/agentops-helpdesk/versions/<baseline version>" | Set-Content ..\..\..\.local\versions.txt
-```
-
-```powershell
-"Candidate: $Endpoint/agents/agentops-helpdesk/versions/<candidate version>" | Add-Content ..\..\..\.local\versions.txt
-```
-
-```powershell
-Get-Content ..\..\..\.local\versions.txt
-```
-
-- `azd env get-value` reads the project endpoint you saved in step 1.
-- `New-Item -ItemType Directory -Force` creates the workshop's `.local`
-  folder, three levels above the agent folder, if it does not exist. Git
-  ignores it, so your project details are never committed.
-- `Set-Content` writes the baseline line in `versions.txt`, and `Add-Content`
-  adds the candidate line below it.
-
-**Expected result:** two lines, `Baseline: ...` and `Candidate: ...`, each
-ending in `/versions/` and a number. The file is
-`agentops\workshop\.local\versions.txt` inside your clone.
+If you lost one, do not redeploy. Write it in this format: your
+**Project endpoint** from **Manage > Project details**, then
+`/agents/agentops-helpdesk/versions/` and the version number from
+**Build > Agents > agentops-helpdesk**.
 These are references for the CLI, not pages to open in a browser.
 
 **Next:** back to the instructor technical setup, [step 4: prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
