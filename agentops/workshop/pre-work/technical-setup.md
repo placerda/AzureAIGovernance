@@ -222,19 +222,32 @@ What each line does:
 > ```
 >
 On any machine, check that the packages are compatible and that the CLI
-prints its version:
+prints its version. The first line makes sure you are in the workshop folder,
+where `.venv` lives:
 
 ```powershell
+Set-Location "$RepoRoot\agentops\workshop" -ErrorAction Stop
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\agentops.exe --version
 ```
 
-`pip check` confirms that the installed packages satisfy each other's version
-requirements, whichever tool installed them.
+- `Set-Location "$RepoRoot\agentops\workshop"` goes to the workshop folder.
+  The `.\.venv\...` paths are relative to the current folder, so they work
+  only from there.
+- `-m pip check` confirms that the installed packages satisfy each other's
+  version requirements, whichever tool installed them.
+- `agentops.exe --version` prints the installed CLI version.
 
 **Expected result:** `No broken requirements found.` and `agentops 1.0.0`.
 The labs require exactly this version. If you see another version, run the
-install line again.
+install block above again.
+
+If PowerShell says that `.\.venv\Scripts\python.exe` **is not recognized**,
+you are in another folder, or `.venv` was not created. Run
+`Get-Location` to see the current folder. It must end in
+`AzureAIGovernance\agentops\workshop`. If `$RepoRoot` is empty in a new
+window, set it again as in step A. If the folder is right and `.venv` is
+missing, run the install block above.
 
 If a package fails to install, send the package name and `requirements.txt` to
 your software administrator. Ask them to publish those exact versions in your
