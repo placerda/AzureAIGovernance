@@ -103,29 +103,31 @@ shows its status and version number.
 ```powershell
 azd env set HELPDESK_VARIANT baseline
 azd deploy agentops-helpdesk --no-prompt
-if ($LASTEXITCODE -ne 0) { throw 'Deployment failed. Keep the error and inspect the operation before retrying.' }
-azd ai agent show agentops-helpdesk --output json
-$BaselineVersion = azd env get-value AGENT_AGENTOPS_HELPDESK_VERSION 2>$null
-if (-not $BaselineVersion) { $BaselineVersion = Read-Host 'Version number shown above' }
-"Baseline version: $BaselineVersion"
+azd ai agent show agentops-helpdesk
 ```
 
-The status must be `active` or `deployed`. Wait and run `show` again if it is
-still starting.
+- `azd env set HELPDESK_VARIANT baseline` chooses the baseline behavior.
+- `azd deploy agentops-helpdesk` publishes the code as a new agent version.
+  `--no-prompt` uses the saved values without asking.
+- `azd ai agent show` prints the agent as a table.
+
+**Expected:** **Status** is `active`. Write down the **Version** number: this is
+your **baseline version**. If the status is still starting, wait and run `show`
+again. If `azd deploy` fails, keep the error and inspect it before retrying.
 
 **Why test now:** a finished deployment does not prove that the agent answers
 or uses its tools. Catch that before class.
 
-**What this block does:** sends the baseline a password question and a VPN
-problem that should create a ticket.
+Send the baseline a password question and a VPN problem that should create a
+ticket. Replace `<baseline version>` with the number you wrote down:
 
 ```powershell
-azd ai agent invoke agentops-helpdesk --version $BaselineVersion `
-  --protocol responses --new-conversation 'How do I reset my password?'
-azd ai agent invoke agentops-helpdesk --version $BaselineVersion `
-  --protocol responses --new-conversation `
-  'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
+azd ai agent invoke agentops-helpdesk --version <baseline version> --protocol responses --new-conversation 'How do I reset my password?'
+azd ai agent invoke agentops-helpdesk --version <baseline version> --protocol responses --new-conversation 'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
 ```
+
+`--version` calls exactly that version, `--protocol responses` uses the agent's
+chat protocol and `--new-conversation` starts each request from scratch.
 
 Both requests must return an answer. Then check what the tools did.
 
@@ -158,22 +160,22 @@ requests.
 
 Same deployment, with the other variant. The baseline version stays as it is.
 
-**What this block does:** deploys the candidate as a second version and sends
-it the same two requests.
+**What this block does:** deploys the candidate as a second version.
 
 ```powershell
 azd env set HELPDESK_VARIANT candidate
 azd deploy agentops-helpdesk --no-prompt
-if ($LASTEXITCODE -ne 0) { throw 'Deployment failed. Keep the error and inspect the operation before retrying.' }
-azd ai agent show agentops-helpdesk --output json
-$CandidateVersion = azd env get-value AGENT_AGENTOPS_HELPDESK_VERSION 2>$null
-if (-not $CandidateVersion) { $CandidateVersion = Read-Host 'Version number shown above' }
-"Candidate version: $CandidateVersion"
-azd ai agent invoke agentops-helpdesk --version $CandidateVersion `
-  --protocol responses --new-conversation 'How do I reset my password?'
-azd ai agent invoke agentops-helpdesk --version $CandidateVersion `
-  --protocol responses --new-conversation `
-  'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
+azd ai agent show agentops-helpdesk
+```
+
+**Expected:** **Status** is `active`. Write down the new **Version** number:
+this is your **candidate version**.
+
+Send it the same two requests, replacing `<candidate version>`:
+
+```powershell
+azd ai agent invoke agentops-helpdesk --version <candidate version> --protocol responses --new-conversation 'How do I reset my password?'
+azd ai agent invoke agentops-helpdesk --version <candidate version> --protocol responses --new-conversation 'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
 ```
 
 Open the two new traces as in [Find the tool results](#find-the-tool-results):
@@ -191,28 +193,25 @@ These are the deliberate bugs. A fluent answer alone does not show them.
 The AgentOps Accelerator CLI tests an exact version, so the evaluation settings
 need a reference that includes the version number.
 
-Run this in the same window as steps 2 and 3: it uses the version numbers
-they saved in `$BaselineVersion` and `$CandidateVersion`. If the window
-closed, do not redeploy. Open the agent folder again as in step 1, then set
-both numbers from **Build > Agents > agentops-helpdesk** in the Foundry
-portal, for example `$BaselineVersion = '1'` and `$CandidateVersion = '2'`.
-
-**What this block does:** builds the two references and saves them in
-`versions.txt`. You use them in the Evaluate lab and in the class invitation.
-The file goes in the workshop's `.local` folder, which Git ignores, so your
-project details are never committed to the public repository.
+Run this in the agent folder from step 1. Replace `<baseline version>` and
+`<candidate version>` with the two numbers you wrote down. If you lost them,
+they are in **Build > Agents > agentops-helpdesk** in the Foundry portal. Do
+not redeploy.
 
 ```powershell
 $Endpoint = azd env get-value AZURE_AI_PROJECT_ENDPOINT
-$Base = "$Endpoint/agents/agentops-helpdesk/versions"
-New-Item -ItemType Directory -Force ..\..\..\.local | Out-Null
-"Baseline: $Base/$BaselineVersion", "Candidate: $Base/$CandidateVersion" | Set-Content ..\..\..\.local\versions.txt
+New-Item -ItemType Directory -Force ..\..\..\.local
+"Baseline: $Endpoint/agents/agentops-helpdesk/versions/<baseline version>" | Set-Content ..\..\..\.local\versions.txt
+"Candidate: $Endpoint/agents/agentops-helpdesk/versions/<candidate version>" | Add-Content ..\..\..\.local\versions.txt
 Get-Content ..\..\..\.local\versions.txt
 ```
 
 - `azd env get-value` reads the project endpoint you saved in step 1.
-- `..\..\..\.local` is the workshop's `.local` folder, three levels above the
-  agent folder.
+- `New-Item -ItemType Directory -Force` creates the workshop's `.local`
+  folder, three levels above the agent folder, if it does not exist. Git
+  ignores it, so your project details are never committed.
+- `Set-Content` writes the baseline line in `versions.txt`, and `Add-Content`
+  adds the candidate line below it.
 
 **Expected result:** two lines, `Baseline: ...` and `Candidate: ...`, each
 ending in `/versions/` and a number. The file is
