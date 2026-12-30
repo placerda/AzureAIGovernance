@@ -450,7 +450,8 @@ gh repo create <repository name> --public --source . --push
 ```
 
 - `gh repo create` creates the repository under the account you signed in to
-  with `gh auth login`.
+  with `gh auth login`. Use only the name. To create it in an organization
+  instead, write `<organization>/<repository name>`.
 - `--public` makes it public. It must be public because the approval step
   (**Required reviewers**) only works on private repositories with
   [GitHub Enterprise](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
