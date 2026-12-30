@@ -105,7 +105,7 @@ class ReleaseHoldoutTests(unittest.TestCase):
         end = lab.index("## 5. Prove that the gates stop the incident", start)
         release = lab[start:end]
         comparison = release.index(r'\scripts\holdout-compare.py')
-        self.assertLess(comparison, release.index("Approve only after"))
+        self.assertLess(comparison, release.index("send the run link to the instructor"))
         self.assertIn("--current-agent $CurrentAgent", release)
         self.assertIn("--candidate-agent $CandidateAgent", release)
         runbook = (ROOT / "assets" / "outlook-status-runbook.md").read_text(encoding="utf-8")
@@ -155,7 +155,7 @@ if ($Project -cne '{PROJECT}' -or $CurrentAgent -cne '{CURRENT}' -or $CandidateA
         end = lab.index("## 5. Prove that the gates stop the incident", start)
         release = lab[start:end]
         review = release.index("Open `cloud_evaluation.json`")
-        approval = release.index("Approve only after", review)
+        approval = release.index("send the run link to the instructor", review)
         trace_review = release[review:approval]
         self.assertIn("Response ID", trace_review)
         self.assertIn("Trace ID", trace_review)
@@ -166,7 +166,7 @@ if ($Project -cne '{PROJECT}' -or $CurrentAgent -cne '{CURRENT}' -or $CandidateA
         recovery_end = lab.index("## 7. Compare release windows and close the runbook")
         recovery = lab[recovery_start:recovery_end]
         self.assertIn("Candidate trace", recovery)
-        self.assertIn("approve only after criteria 1 through 4", recovery)
+        self.assertIn("only after criteria 1 through 4 pass, send the run link", " ".join(recovery.split()))
         runbook = (ROOT / "assets" / "outlook-status-runbook.md").read_text(encoding="utf-8")
         self.assertIn("Pre-approval tool-action review", runbook)
         self.assertIn("Evaluator scores and answer text do not", runbook)
