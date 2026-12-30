@@ -582,28 +582,18 @@ their own and sends you the link of the corrected run.
   add yourself. On both, open **Security > Pipeline permissions** and select
   **Open access**.
 
-#### 6. Run the lab yourself
-
-Follow [the Ship lab](../labs/02-ship/lab.md) with the alias `rehearsal`.
-Push with the test account, which has participant access only, and approve
-with your own account, as in class. Finish with one canceled run and one
-released run.
+You run the Ship lab once, in [the rehearsal](#rehearse-with-participant-access).
 
 ### Observe and Operate
 
 Participants observe their own agent from Ship, or your baseline agent if they
 skip Ship. They read its traces, query them and create an alert. The access
-was given in [environment setup step 4](foundry-environment.md#4-give-people-access).
-
-1. **Choose the date to delete the evidence.** The traces store the requests
-   and answers. Pick the **Keep your work until** date for the invitation.
-   Participants use it in
-   [lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields).
-2. **Run the lab yourself** with the test account and your `rehearsal` agent
-   from Ship, or your baseline agent. Traces can take a few minutes to appear.
-   Do not add an action group to the alert unless the recipients agreed.
-3. **Keep the fired alert.** It is the fallback you show if the class's
-   telemetry arrives too late.
+was given in [environment setup step 4](foundry-environment.md#4-give-people-access),
+so the only preparation is the date to delete the evidence: the traces store
+the requests and answers. Pick the **Keep your work until** date for the
+invitation. Participants use it in
+[lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields).
+You run the lab once, in [the rehearsal](#rehearse-with-participant-access).
 
 ### Advanced (optional)
 
@@ -618,10 +608,8 @@ dataset. It continues each participant's Ship branch.
    [Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
    If the test account cannot open it, set **Advanced settings** to
    `Offline simulation` in the invitation.
-3. **Run the lab yourself** as the test account on your `rehearsal` branch,
-   after Ship and Observe. Allow 185 minutes. Write down the dataset names, to
-   delete them after the **Keep your work until** date. Telemetry retention
-   does not delete datasets.
+
+You run the lab once, in [the rehearsal](#rehearse-with-participant-access).
 
 ## 5. Invite and rehearse
 
@@ -749,9 +737,18 @@ supports the whole class at once comes from the
 
    Keep the `.local\workspace` folder until class. Its results are your
    fallback if a participant's run fails.
-4. **Ship, Observe and Operate, Advanced:** your runs from [step 4](#4-prepare-your-module)
-   already used participant access. Open the class repository with the test
-   account and check that you can see your `ship/rehearsal` branch and its runs.
+4. **Ship:** follow [the Ship lab](../labs/02-ship/lab.md) with the alias
+   `rehearsal`. Push with the test account and approve with your own account,
+   as in class. Finish with one canceled run and one released run.
+5. **Observe and Operate:** follow
+   [the Observe and Operate lab](../labs/03-observe-operate/lab.md) with your
+   `rehearsal` agent from Ship. Traces can take a few minutes to appear. Do
+   not add an action group to the alert unless the recipients agreed. Keep the
+   fired alert: it is your fallback if the class's telemetry arrives late.
+6. **Advanced, if you teach it:** follow [the Advanced lab](../labs/04-advanced/lab.md)
+   on your `rehearsal` branch. Allow 185 minutes. Write down the dataset
+   names, to delete them after the **Keep your work until** date. Telemetry
+   retention does not delete datasets.
 
 If a run times out, use the Evaluate lab's recovery procedure instead of
 resubmitting. For access denied, give the administrator the failing action,
@@ -775,11 +772,12 @@ restrictions.
 Before the workshop day, decide for **each module you will teach** how you
 will run it:
 
-- **As a hands-on lab**, if you completed that module's checklist in
-  [step 4](#4-prepare-your-module) and ran the lab yourself from start to finish.
-- **As a demo**, if anything in that checklist is missing, such as the
-agent versions, the class repository or a rehearsal run. Present the module with the
-  slides and explain the steps, but do not ask participants to run it.
+- **As a hands-on lab**, if you prepared it in [step 4](#4-prepare-your-module)
+  and its lab worked from start to finish in
+  [the rehearsal](#rehearse-with-participant-access).
+- **As a demo**, if anything is missing, such as the agent versions, the class
+  repository or a rehearsal run. Present the module with the slides and
+  explain the steps, but do not ask participants to run it.
 
 Tell participants which format each module will use, in the invitation or in a
 follow-up message, so nobody prepares for a lab that will not run.
