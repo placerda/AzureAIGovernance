@@ -142,6 +142,7 @@ then reopen PowerShell:
 | Python 3.11 | `py -3.11 --version` prints `Python 3.11.x` | Install the [Python install manager](https://www.python.org/downloads/windows/), then run `pymanager install 3.11` |
 | Azure CLI | `az version` prints `azure-cli` | Run the [Windows installer](https://aka.ms/installazurecliwindowsx64) |
 | Azure Developer CLI | `azd version` prints a version | Run `winget install microsoft.azd` |
+| GitHub CLI, for Ship | `gh --version` prints a version | Run `winget install GitHub.cli`, then `gh auth login` |
 
 If you reopened PowerShell, set `$RepoRoot` again with the
 **Clone already exists** block in [Set the course folder](#set-the-course-folder).
@@ -390,50 +391,17 @@ you prepare once. Each participant works on their own branch and agent, so
 nobody overwrites anyone. The lab takes 90 minutes.
 
 These steps use GitHub Actions. If your class uses Azure Pipelines, follow
-[Ship with Azure Pipelines](ship-azure-pipelines.md) instead for steps 1, 3, 4
-and 5.
+[Ship with Azure Pipelines](ship-azure-pipelines.md) instead.
 
-#### 1. Create the empty class repository
-
-Create an **empty public** repository on github.com, under your own account,
-with no README, `.gitignore` or license. Name it `agentops-ship-class-YYYYMMDD`,
-for example `agentops-ship-class-20270115`. It must be public because the
-approval step (**Required reviewers**) only works on private repositories with
-[GitHub Enterprise](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
-
-Give the participants write access in **Settings > Collaborators > Add
-people**. Each participant must accept the email invitation before class.
-
-A public repository is visible to anyone, including the project endpoint and
-the pipeline logs. Use only the workshop project and its fictional data, and
-give write access only to the class.
-
-#### 2. Push the starting files
+#### 1. Create the class repository
 
 The starting files are in the [class repository seed](../labs/02-ship/class-repo/README.md),
-inside the course files. You copy that folder and push it. Use a PowerShell
-window where `$RepoRoot` is set
-([Set the course folder](#set-the-course-folder)).
+inside the course files. You copy them to a local folder, commit them, and
+the GitHub CLI creates the class repository and pushes them in one command.
 
-Your commits need a Git name and email. Check with
-`git config --global user.name` and `git config --global user.email`. If one
-prints nothing, set it, each in its own command:
-
-```powershell
-git config --global user.name "<Your Name>"
-```
-
-```powershell
-git config --global user.email "<your email>"
-```
-
-The repository is public, so use details you are fine publishing, such as your
-[GitHub no-reply email](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
-
-**a) Copy the starting files.** You build the files in a local folder,
-`agentops-ship-class`, then push them to the class repository in b). The local
-folder name does not need to match the repository name. If the folder already
-exists from an earlier class, delete it first.
+**a) Copy the starting files.** The local folder `agentops-ship-class` is only
+where you build the files. Its name does not need to match the repository
+name. If it already exists from an earlier class, delete it first.
 
 ```powershell
 Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
@@ -456,7 +424,7 @@ Replace `<Project endpoint>` with the one from **Manage > Project details**:
 It writes your project endpoint in `agentops.yaml`, in place of the text
 `FOUNDRY_ENDPOINT`.
 
-**b) Push to the class repository.**
+**b) Commit the files.**
 
 ```powershell
 git init -b main
@@ -464,20 +432,34 @@ git add -A
 git commit -m 'Prepare the Ship class repository'
 ```
 
-Replace `<class repository URL>` with the URL of the empty class repository:
+`git init -b main` starts a Git repository on the `main` branch, `git add -A`
+selects every file, and `git commit` saves them. If Git asks who you are, set
+`git config --global user.name` and `user.email` and commit again. The
+repository is public, so use details you are fine publishing, such as your
+[GitHub no-reply email](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
+
+**c) Create the repository and push.** Replace `<repository name>` with
+`agentops-ship-class-YYYYMMDD` and the workshop date, for example
+`agentops-ship-class-20270115`:
 
 ```powershell
-git remote add origin <class repository URL>
+gh repo create <repository name> --public --source . --push
 ```
 
-```powershell
-git push -u origin main
-```
+- `gh repo create` creates the repository under the account you signed in to
+  with `gh auth login`.
+- `--public` makes it public. It must be public because the approval step
+  (**Required reviewers**) only works on private repositories with
+  [GitHub Enterprise](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
+- `--source .` uses the current folder, and `--push` sends the commit.
 
-**Expected result:** the class repository shows `azure.yaml`, `agentops.yaml`,
-`turns.jsonl`, `scripts` and `src` on `main`.
+**Expected result:** the command prints the repository URL, and the repository
+shows `azure.yaml`, `agentops.yaml`, `turns.jsonl`, `scripts` and `src` on
+`main`. A public repository is visible to anyone, including the project
+endpoint and the pipeline logs. Use only the workshop project and its
+fictional data.
 
-#### 3. Let the pipelines sign in to Azure
+#### 2. Let the pipelines sign in to Azure
 
 **AZURE ADMINISTRATOR.** The pipelines sign in to Azure with their own
 identity, never with a person's password.
@@ -509,13 +491,14 @@ identity, never with a person's password.
    - **Foundry User** on the parent Foundry resource, to run the evaluation.
    - **Foundry User** and **Contributor** on the workshop project, to deploy.
 
-#### 4. Add the class settings
+#### 3. Configure the class repository
 
-Every pipeline reads the same settings: which project to deploy to, which
-models to use and where to send traces. You enter them once, in the class
-repository.
+Everything here is in the class repository's **Settings** on GitHub.
 
-**a) Collect the values.** Open the agent folder in PowerShell, as in
+**a) Participants.** In **Collaborators > Add people**, add each participant.
+They get write access and must accept the email invitation before class.
+
+**b) Settings the pipeline reads.** Open the agent folder in PowerShell, as in
 [agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
 and print the values saved there:
 
@@ -523,7 +506,9 @@ and print the values saved there:
 azd env get-values
 ```
 
-Then fill in this table:
+In **Secrets and variables > Actions**, add each row below with its exact
+name. `APPLICATIONINSIGHTS_CONNECTION_STRING` goes on the **Secrets** tab,
+every other row on the **Variables** tab.
 
 | Setting name | Value |
 | --- | --- |
@@ -538,22 +523,13 @@ Then fill in this table:
 | `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
 | `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini`, the scoring model |
 | `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of the Project ID after `/accounts/` |
-| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 3 |
+| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | The **Connection String** on the Application Insights resource's **Overview** page |
 
-**b) Enter them in the class repository**, with the exact names, in
-**Settings > Secrets and variables > Actions**. Add
-`APPLICATIONINSIGHTS_CONNECTION_STRING` on the **Secrets** tab, and every other
-row on the **Variables** tab.
-
-#### 5. Create the approval environments
-
-The pipeline pauses before each release until **you** approve it. You are the
-only approver for any class size: each participant cancels a flawed run on
-their own and sends you the link of the corrected run.
-
-In **Settings > Environments**, create `dev` with no rules, then `production`
-with **Required reviewers** set to your own GitHub account.
+**c) Approval.** The pipeline pauses before each release until **you**
+approve it, for any class size. In **Environments**, create `dev` with no
+rules, then `production` with **Required reviewers** set to your own GitHub
+account.
 
 ### Observe and Operate
 
