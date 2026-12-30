@@ -401,14 +401,18 @@ the GitHub CLI creates the class repository and pushes them in one command.
 
 **a) Copy the starting files.** The local folder `agentops-ship-class` is only
 where you build the files. Its name does not need to match the repository
-name. If it already exists from an earlier class, delete it first.
+name.
 
 ```powershell
+Remove-Item "$HOME\agentops-ship-class" -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
 Set-Location "$HOME\agentops-ship-class"
 Remove-Item README.md
 ```
 
+- `Remove-Item ... -Recurse -Force` deletes the folder left from an earlier
+  class, with everything inside it. `-ErrorAction SilentlyContinue` keeps it
+  quiet when there is no such folder.
 - `Copy-Item ... -Recurse` copies the seed folder, with all its files, to
   `agentops-ship-class` in your user folder. `$HOME` is that user folder, for
   example `C:\Users\maria`. PowerShell sets it for you.
