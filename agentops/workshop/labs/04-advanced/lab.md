@@ -359,11 +359,12 @@ passing average does not prove all four cases were scored. Keep the
 comparison file if it exists, and give the instructor the existing
 evaluation ID, run ID and error. Do not resubmit.
 
-#### Approve and retain
+#### Send for approval and retain
 
-Approve only after the evaluation, critical gate, smoke test, trace review and
-holdout pass. Retain the completed artifact, run URL, commit, version and
-runbook. This is the last-good release.
+Only after the evaluation, critical gate, smoke test, trace review and holdout
+pass, send the run link to the instructor, who approves it. Retain the
+completed artifact, run URL, commit, version and runbook. This is the
+last-good release.
 
 ## 5. Prove that the gates stop the incident
 
@@ -420,8 +421,9 @@ Use `git revert <defect-commit>`, review the diff, then run `git push`.
 4. **Candidate trace:** Before approval, verify one `execute_tool check_service_status`
    for `service="outlook"` with the unsupported-service result. Record the
    Response ID, Trace ID, reviewer and result. Missing evidence blocks approval.
-5. **Release:** In the approval screen, approve only after criteria 1 through 4
-   pass. Confirm the existing VPN smoke and the new manifest.
+5. **Release:** only after criteria 1 through 4 pass, send the run link to
+   the instructor, who approves it. Then confirm the existing VPN smoke and
+   the new manifest.
 6. **Monitoring:** Repeat Observe Actions 1–4 with the new manifest's
    `released.service` and `released.version`. Confirm the trace shows the honest
    Outlook answer, not an operational claim. Record the new trace and run URL.
