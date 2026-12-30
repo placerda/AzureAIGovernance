@@ -587,12 +587,10 @@ You run the Ship lab once, in [the rehearsal](#rehearse-with-participant-access)
 ### Observe and Operate
 
 Participants observe their own agent from Ship, or your baseline agent if they
-skip Ship. They read its traces, query them and create an alert. The access
-was given in [environment setup step 4](foundry-environment.md#4-give-people-access),
-so the only preparation is the date to delete the evidence: the traces store
-the requests and answers. Pick the **Keep your work until** date for the
-invitation. Participants use it in
-[lab action 6](../labs/03-observe-operate/lab.md#5-discover-the-telemetry-fields).
+skip Ship. They read its traces, query them and create an alert.
+
+Nothing to prepare here: the access was given in
+[environment setup step 4](foundry-environment.md#4-give-people-access).
 You run the lab once, in [the rehearsal](#rehearse-with-participant-access).
 
 ### Advanced (optional)
