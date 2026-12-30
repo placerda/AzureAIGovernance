@@ -297,61 +297,11 @@ Do this for each module you will teach, a few days before class.
 <a id="3-instructoradmin-rehearse-the-public-cli-and-retain-the-baseline"></a>
 <a id="3-run-both-evaluations-and-save-the-results"></a>
 
-Run the lab yourself once, exactly as participants will. This proves that
-the environment, the CLI and tracing work together, and your results are the
-fallback you show if a participant's run fails.
-
-1. **Create the workspace (lab actions 1 to 4).** Open PowerShell in the lab
-   folder as in [lab action 1](../labs/01-evaluate/lab.md), then check that
-   the Azure sign-in still works:
-
-   ```powershell
-   az account show --output table
-   ```
-
-   It prints the account and subscription the Azure CLI uses. If it fails or
-   shows another tenant, sign in again with
-   [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
-
-   Then follow [the Evaluate lab](../labs/01-evaluate/lab.md) actions 2 to 4
-   in this window. Action 2 explains each command and parameter. Paste these
-   values into its first block:
-
-   | Variable | Value |
-   | --- | --- |
-   | `$Project` | The **Project endpoint** from Foundry **Manage > Project details**. |
-   | `$Baseline` | The **Baseline** reference from your notes, saved in [agent deployment](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references). |
-   | `$Candidate` | The **Candidate** reference from your notes. |
-   | `$ScoringModel` | The judge deployment name, for example `agentops-eval`. |
-
-   **Expected:** action 3 shows your project and candidate, and `eval analyze`
-   reports `config ready` and `dataset ready`. The participants receive the
-   same four values in the invitation.
-2. **Run both evaluations (lab actions 7 to 9).** In the same window, run the
-   baseline, wait for it to finish, then run the candidate. Each takes up to
-   11 minutes and uses paid Azure services. Lab actions 5 and 6 only read the
-   workspace files; you can skip them in the rehearsal.
-
-   **Expected:** each run ends with exit `0` or `2` and writes its folder under
-   `.local\workspace\runs`. `2` only means an average fell below its threshold.
-   All eight requests have an answer and both scores, and action 9 shows that
-   each `target.raw` matches its version URL. Exit `1` or a timeout: do not run
-   again; see the recovery note below.
-
-   **Opened a new PowerShell window after the baseline?** This happens when
-   you close the window or restart the computer. The workspace and results are
-   saved, but the PowerShell variables are not. Open PowerShell in the lab
-   folder again as in lab action 1, run the first block of lab action 2 again,
-   then `Set-Location .local\workspace`, and run the candidate. Do not run the
-   baseline again.
-3. **Open the traces (lab step 5, actions 10 to 12).** **Expected:** the
-   traces for `password-basic` and `vpn-ticket` open and show the same request
-   and response. If they do not, fix monitoring before class
-   ([Foundry environment step 3](foundry-environment.md#3-connect-monitoring)).
-
-Keep your results folder until class. If a run times out, follow the lab's
-[recovery section](../labs/01-evaluate/lab.md#recovery-rule-for-timeout-or-failure)
-instead of running it again.
+Nothing to run here yet. You run the Evaluate lab once, with the test
+account, in [Rehearse with participant access](#rehearse-with-participant-access).
+That single run proves the environment and the permissions, and its results
+are the fallback you show in class if a participant's run fails. Here you only
+plan the capacity.
 
 #### Plan model capacity and cost
 
@@ -859,11 +809,17 @@ supports the whole class at once comes from the
 2. **Complete the pre-work** for your modules from the invitation's link, on a
    machine like the ones participants will use. Use **Network access** first if
    a VPN is required.
-3. **Evaluate:** run [lab step 4](../labs/01-evaluate/lab.md#4-evaluate-both-versions)
-   once, baseline then candidate, and check with
-   [step 5](../labs/01-evaluate/lab.md#5-correlate-results-and-actions)
-   that all eight requests have answers, both scores and no errors. Exit `2`
-   means a quality threshold failed, not that sign-in failed.
+3. **Evaluate:** follow [the Evaluate lab](../labs/01-evaluate/lab.md)
+   from action 1 to step 5, with the values from the draft invitation. This is
+   your only Evaluate run, so check that:
+   - all eight requests have answers, both scores and no errors. Exit `2`
+     means a quality threshold failed, not that sign-in failed.
+   - the traces for `password-basic` and `vpn-ticket` open. If they do not,
+     fix monitoring before class
+     ([Foundry environment step 3](foundry-environment.md#3-connect-monitoring)).
+
+   Keep the `.local\workspace` folder until class. Its results are your
+   fallback if a participant's run fails.
 4. **Ship, Observe and Operate, Advanced:** your runs from [step 4](#4-prepare-your-module)
    already used participant access. Open the class repository with the test
    account and check that you can see your `ship/rehearsal` branch and its runs.
