@@ -303,12 +303,6 @@ Do this for each module you will teach, a few days before class.
 <a id="3-instructoradmin-rehearse-the-public-cli-and-retain-the-baseline"></a>
 <a id="3-run-both-evaluations-and-save-the-results"></a>
 
-Nothing to run here yet. You run the Evaluate lab once, with the test
-account, in [Rehearse with participant access](#rehearse-with-participant-access).
-That single run proves the environment and the permissions, and its results
-are the fallback you show in class if a participant's run fails. Here you only
-plan the capacity.
-
 #### Plan model capacity and cost
 
 **Why this step:** each model deployment has a token and request limit per
@@ -582,8 +576,6 @@ their own and sends you the link of the corrected run.
   add yourself. On both, open **Security > Pipeline permissions** and select
   **Open access**.
 
-You run the Ship lab once, in [the rehearsal](#rehearse-with-participant-access).
-
 ### Observe and Operate
 
 Participants observe their own agent from Ship, or your baseline agent if they
@@ -591,7 +583,6 @@ skip Ship. They read its traces, query them and create an alert.
 
 Nothing to prepare here: the access was given in
 [environment setup step 4](foundry-environment.md#4-give-people-access).
-You run the lab once, in [the rehearsal](#rehearse-with-participant-access).
 
 ### Advanced (optional)
 
@@ -606,8 +597,6 @@ dataset. It continues each participant's Ship branch.
    [Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
    If the test account cannot open it, set **Advanced settings** to
    `Offline simulation` in the invitation.
-
-You run the lab once, in [the rehearsal](#rehearse-with-participant-access).
 
 ## 5. Invite and rehearse
 
