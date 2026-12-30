@@ -44,50 +44,27 @@ simulations; do not use employee data.
 
 Use the PowerShell window from
 [Foundry environment step 5](../../../pre-work/foundry-environment.md#5-copy-the-project-values-and-sign-in).
-It already holds the project values this block needs.
+In a new window, first set `$RepoRoot` and run
+[Load the saved project values](../../../pre-work/foundry-environment.md#load-the-saved-project-values).
 
 The agent is named `agentops-helpdesk`. In a reused project, check
 **Build > Agents** first: if another team already uses that name, change both
 `agentops-helpdesk` entries in `azure.yaml` and in the commands below.
 
-**What this block does:** opens the agent folder and saves your project values
-for `azd`. Deploys nothing yet, and creates nothing in Azure.
+**What this block does:** opens the agent folder and selects the `azd`
+environment that step 5 saved. Deploys nothing yet.
 
 ```powershell
 Set-Location (Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent') -ErrorAction Stop
-$Location = az resource show --ids $ProjectId --query location --output tsv
-azd env new agentops-workshop --subscription $SubscriptionId --location $Location --no-prompt
-if ($LASTEXITCODE -ne 0) { azd env select agentops-workshop }
-$Settings = [ordered]@{
-    AZURE_TENANT_ID                = $TenantId
-    AZURE_SUBSCRIPTION_ID          = $SubscriptionId
-    AZURE_LOCATION                 = $Location
-    AZURE_RESOURCE_GROUP           = $ResourceGroup
-    AZURE_AI_PROJECT_ID            = $ProjectId
-    AZURE_AI_ACCOUNT_NAME          = $FoundryResource
-    AZURE_AI_PROJECT_NAME          = $ProjectName
-    AZURE_AI_PROJECT_ENDPOINT      = $ProjectEndpoint
-    FOUNDRY_PROJECT_ENDPOINT       = $ProjectEndpoint
-    AZURE_AI_MODEL_DEPLOYMENT_NAME = $ModelDeployment
-    AGENTOPS_JUDGE_DEPLOYMENT      = $JudgeDeployment
-}
-foreach ($name in $Settings.Keys) {
-    azd env set $name $Settings[$name]
-    if ($LASTEXITCODE -ne 0) { throw "Could not save $name." }
-}
+azd env select agentops-workshop
+if ($LASTEXITCODE -ne 0) { throw 'No saved environment. Run Foundry environment step 5 first.' }
 azd env get-values
 ```
 
-**Expected:** the list shows your project ID and endpoint, the agent model
-deployment (normally `agentops-agent`) and the scoring deployment (normally
-`agentops-eval`). If a value is empty, repeat
-Foundry environment step 5 in this window, then this block.
+**Expected:** the list shows your project ID and endpoint and the agent model
+deployment (normally `agentops-agent`).
 
-The values stay in the ignored `.azure` folder on your computer. From now on,
-if the window closes, you do not type them again:
-[Restore the project values](../../../pre-work/technical-setup.md#restore-the-project-values)
-reads them back. `AGENTOPS_JUDGE_DEPLOYMENT` is saved only for that purpose,
-and the agent does not use it. Foundry
+Foundry
 supplies the project endpoint and monitoring connection to the running agent
 itself, so do not add them to `azure.yaml`.
 
@@ -192,7 +169,7 @@ need a reference that includes the version number.
 Run this in the same window as steps 2 and 3: it uses the version numbers
 they saved in `$BaselineVersion` and `$CandidateVersion`. If the window
 closed, do not redeploy. Set `$RepoRoot` and run
-[Restore the project values](../../../pre-work/technical-setup.md#restore-the-project-values),
+[Load the saved project values](../../../pre-work/foundry-environment.md#load-the-saved-project-values),
 then set both numbers from **Build > Agents > agentops-helpdesk** in the
 Foundry portal, for example `$BaselineVersion = '1'` and
 `$CandidateVersion = '2'`.

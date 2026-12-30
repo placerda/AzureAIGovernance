@@ -424,28 +424,9 @@ do not paste them. All but the deployment names are on one page: in Foundry,
 
 In the PowerShell window from machine preparation:
 
-**What this block does:** reads the copied values, takes the subscription,
-resource group, parent resource and project names from the Project ID, and
-signs you in to Azure.
-
-You type the five values only once. The other variables come from the Project
-ID. The next step,
-[deploying the agent](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
-saves all of them in the agent's `azd` environment. If the window closes after
-that, [Restore the project values](technical-setup.md#restore-the-project-values)
-reads them back, and you do not type them again. They are used in these places:
-
-- `$TenantId` and `$SubscriptionId` sign in and select the subscription here,
-  and `azd` deploys the agent to the same subscription.
-- `$ProjectId`, `$ResourceGroup`, `$FoundryResource` and `$ProjectName` tell
-  `azd` which project receives the agent.
-- `$ProjectEndpoint` is the address the evaluations and the Ship pipeline call.
-  `$ProjectName` also confirms here that the endpoint belongs to the same
-  project as the Project ID.
-- `$ModelDeployment` and `$JudgeDeployment` are the agent model and the scoring
-  model. With `$ResourceGroup` and `$FoundryResource`, they also fill in
-  [Add the class settings](technical-setup.md#4-add-the-class-settings) for
-  the Ship pipeline.
+**What this block does:** reads the five copied values, takes the
+subscription, resource group, parent resource and project names from the
+Project ID, and signs you in to Azure.
 
 ```powershell
 $TenantId = (Read-Host 'Tenant ID').Trim()
@@ -496,10 +477,84 @@ if ($LASTEXITCODE -ne 0) { throw 'Project lookup failed. Check the Project ID an
 which must match **Manage > Project details**. The endpoint ends in
 `/api/projects/PROJECT`; it is not a browser address or an Azure OpenAI endpoint.
 
-Keep the window open for deployment. If it closes before the agent deployment
-saves the values, set `$RepoRoot` again with the **Clone already exists** block in
-[Set the course folder](technical-setup.md#set-the-course-folder), then repeat
-this section. None of those steps creates resources.
+**What this block does:** saves the values on your computer, so you never type
+them again. They go to the `azd` environment `agentops-workshop` of the agent
+folder, a file under its `.azure` folder that Git ignores. The agent deployment
+reads them from there. Creates nothing in Azure.
+
+```powershell
+$AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
+$Location = az resource show --ids $ProjectId --query location --output tsv
+azd env new agentops-workshop --subscription $SubscriptionId --location $Location --no-prompt --cwd $AgentFolder
+if ($LASTEXITCODE -ne 0) { azd env select agentops-workshop --cwd $AgentFolder }
+$Settings = [ordered]@{
+    AZURE_TENANT_ID                = $TenantId
+    AZURE_SUBSCRIPTION_ID          = $SubscriptionId
+    AZURE_LOCATION                 = $Location
+    AZURE_RESOURCE_GROUP           = $ResourceGroup
+    AZURE_AI_PROJECT_ID            = $ProjectId
+    AZURE_AI_ACCOUNT_NAME          = $FoundryResource
+    AZURE_AI_PROJECT_NAME          = $ProjectName
+    AZURE_AI_PROJECT_ENDPOINT      = $ProjectEndpoint
+    FOUNDRY_PROJECT_ENDPOINT       = $ProjectEndpoint
+    AZURE_AI_MODEL_DEPLOYMENT_NAME = $ModelDeployment
+    AGENTOPS_JUDGE_DEPLOYMENT      = $JudgeDeployment
+}
+foreach ($name in $Settings.Keys) {
+    azd env set $name $Settings[$name] --cwd $AgentFolder
+    if ($LASTEXITCODE -ne 0) { throw "Could not save $name." }
+}
+azd env get-values --cwd $AgentFolder
+```
+
+- `az resource show ... --query location` reads the project's Azure region.
+- `azd env new agentops-workshop` creates the environment. If it already
+  exists, `azd env select` uses it. `--cwd $AgentFolder` runs `azd` as if
+  PowerShell were in the agent folder.
+- Each `azd env set NAME value` saves one value.
+- `azd env get-values` prints what was saved.
+
+**Expected:** the list shows your project ID and endpoint, `agentops-agent`
+and `agentops-eval` (or your deployment names).
+
+<a id="load-the-saved-project-values"></a>
+
+### Load the saved project values
+
+**Use this in every new PowerShell window**, after setting `$RepoRoot` with the
+**Clone already exists** block in
+[Set the course folder](technical-setup.md#set-the-course-folder).
+Do not run the blocks above again.
+
+**What this block does:** reads the saved values back into the same variables
+and selects the workshop subscription. Creates nothing in Azure.
+
+```powershell
+$AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
+$Saved = azd env get-values --cwd $AgentFolder --output json | ConvertFrom-Json
+if (-not $Saved.AZURE_AI_PROJECT_ID) { throw 'Nothing saved yet. Run Foundry environment step 5 first.' }
+$TenantId        = $Saved.AZURE_TENANT_ID
+$SubscriptionId  = $Saved.AZURE_SUBSCRIPTION_ID
+$ResourceGroup   = $Saved.AZURE_RESOURCE_GROUP
+$ProjectId       = $Saved.AZURE_AI_PROJECT_ID
+$FoundryResource = $Saved.AZURE_AI_ACCOUNT_NAME
+$ProjectName     = $Saved.AZURE_AI_PROJECT_NAME
+$ProjectEndpoint = $Saved.AZURE_AI_PROJECT_ENDPOINT
+$ModelDeployment = $Saved.AZURE_AI_MODEL_DEPLOYMENT_NAME
+$JudgeDeployment = $Saved.AGENTOPS_JUDGE_DEPLOYMENT
+az account set --subscription $SubscriptionId
+if ($LASTEXITCODE -ne 0) { throw "Azure CLI sign-in expired. Run az login --tenant $TenantId, then this block again." }
+"Project: $ProjectName | Endpoint: $ProjectEndpoint"
+```
+
+- `azd env get-values --output json` prints the saved values as JSON, and
+  `ConvertFrom-Json` turns them into an object. Each next line copies one value
+  into its variable.
+- `az account set --subscription` selects the workshop subscription. The Azure
+  CLI sign-in stays valid in a new window, so you normally do not sign in again.
+
+**Expected:** the last line shows your project name and endpoint.
+
 Keep the project browser link, names and model versions with the instructor's files,
 not in the public repository.
 

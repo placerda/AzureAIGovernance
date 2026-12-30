@@ -11,75 +11,13 @@ How to teach each module is in the [instructor guide](../instructor-guide/README
 other pages; each ends with a **Next** link that brings you to the following
 step. Keep the same PowerShell window open from step 1 to step 3.
 
-**Opened a new PowerShell window?** Closing the window or restarting the
-computer keeps your files, the workspace, the results and the Azure resources.
-It loses only the PowerShell variables, such as `$RepoRoot`, `$ProjectEndpoint`
-and `$Baseline`. In the new window, before continuing:
+**New PowerShell window?** A new window has no variables. Run these two
+blocks first, every time:
 
-1. Set `$RepoRoot` with the **Clone already exists** block in
-   [Set the course folder](#set-the-course-folder).
-2. **Before** [step 1 of the agent deployment](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project)
-   saves the project values, run the first block of
-   [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in)
-   again. It reads the project values and signs you in.
-3. **After** that step, run [Restore the project values](#restore-the-project-values)
-   instead. It reads the saved values, so you do not type them again.
-4. In the Evaluate section, follow the new-window note in item 2. You only
-   paste the four values again; the workspace already exists.
+1. [Set the course folder](#set-the-course-folder) with the **Clone already exists** block.
+2. [Load the saved project values](foundry-environment.md#load-the-saved-project-values).
 
-<a id="restore-the-project-values"></a>
-
-#### Restore the project values
-
-Step 1 of the agent deployment saves the project values in the agent's `azd`
-environment, a file in the `.azure` folder of the agent folder. That file stays
-on your computer after the window closes, and Git ignores it.
-
-**What this block does:** reads the saved values back into the same
-PowerShell variables that Foundry environment step 5 creates, then selects the
-workshop subscription. It creates nothing in Azure.
-
-```powershell
-$AgentFolder = "$RepoRoot\agentops\workshop\labs\shared\helpdesk-agent"
-$Saved = azd env get-values --cwd $AgentFolder --output json | ConvertFrom-Json
-if (-not $Saved.AZURE_AI_PROJECT_ID) {
-    throw 'No saved project values. Run Foundry environment step 5 and step 1 of the agent deployment first.'
-}
-$TenantId = $Saved.AZURE_TENANT_ID
-$SubscriptionId = $Saved.AZURE_SUBSCRIPTION_ID
-$ResourceGroup = $Saved.AZURE_RESOURCE_GROUP
-$ProjectId = $Saved.AZURE_AI_PROJECT_ID
-$FoundryResource = $Saved.AZURE_AI_ACCOUNT_NAME
-$ProjectName = $Saved.AZURE_AI_PROJECT_NAME
-$ProjectEndpoint = $Saved.AZURE_AI_PROJECT_ENDPOINT
-$ModelDeployment = $Saved.AZURE_AI_MODEL_DEPLOYMENT_NAME
-$JudgeDeployment = $Saved.AGENTOPS_JUDGE_DEPLOYMENT
-if (-not $JudgeDeployment) {
-    $JudgeDeployment = (Read-Host 'Scoring deployment name (normally agentops-eval)').Trim()
-    azd env set AGENTOPS_JUDGE_DEPLOYMENT $JudgeDeployment --cwd $AgentFolder
-}
-az account set --subscription $SubscriptionId
-if ($LASTEXITCODE -ne 0) {
-    az login --tenant $TenantId --output none
-    az account set --subscription $SubscriptionId
-    if ($LASTEXITCODE -ne 0) { throw 'Approved subscription unavailable.' }
-}
-"Project: $ProjectName | Endpoint: $ProjectEndpoint"
-```
-
-- `azd env get-values` prints every value saved in the `azd` environment.
-  `--cwd $AgentFolder` runs it as if PowerShell were in the agent folder, so
-  it works from any folder. `--output json` prints the values as JSON, and
-  `ConvertFrom-Json` turns them into an object whose fields have the same names.
-- Each `$Name = $Saved.NAME` line copies one saved value into the variable the
-  later steps use.
-- The scoring deployment name is asked only if the environment was saved
-  before this value was added to it. `azd env set` then saves it too.
-- `az account set --subscription` selects the workshop subscription. The Azure
-  CLI sign-in survives a new window, so `az login --tenant` runs only when the
-  sign-in has expired.
-
-**Expected result:** the last line shows your project name and endpoint.
+Only exception: in the Evaluate section, follow the new-window note in item 2.
 
 | Step | Where you do it | What you get |
 | --- | --- | --- |
@@ -554,7 +492,7 @@ Use the PowerShell window from [step 1](#1-get-the-files-and-tools) in which
 you also ran [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
 If it closed, set `$RepoRoot` with the **Clone already exists** block in
 [Set the course folder](#set-the-course-folder), then run
-[Restore the project values](#restore-the-project-values).
+[Load the saved project values](foundry-environment.md#load-the-saved-project-values).
 
 The starting files are already in the workshop files you downloaded in
 step 1, in the [class repository seed](../labs/02-ship/class-repo/README.md).
@@ -569,7 +507,7 @@ Before your first commit, follow **Tell Git who you are** in the
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-if (-not $RepoRoot -or -not $ProjectEndpoint) { throw 'Set $RepoRoot and run Restore the project values in this window first.' }
+if (-not $RepoRoot -or -not $ProjectEndpoint) { throw 'Set $RepoRoot and run Load the saved project values in this window first.' }
 $Class = Join-Path $HOME 'agentops-ship-class'
 if (Test-Path $Class) {
     if (-not (Test-Path (Join-Path $Class '.git'))) {
@@ -659,7 +597,7 @@ repository.
 **a) Print the values you already have.**
 
 **What this block does:** prints the project values from [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in). Read-only. In a new window, run
-[Restore the project values](#restore-the-project-values) first.
+[Load the saved project values](foundry-environment.md#load-the-saved-project-values) first.
 
 ```powershell
 [ordered]@{
