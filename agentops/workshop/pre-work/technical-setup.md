@@ -589,14 +589,10 @@ Nothing to prepare here: the access was given in
 Participants review a prepared insight, then add their own Outlook trace to a
 dataset. It continues each participant's Ship branch.
 
-1. **Check the dataset access.** The project must be in a region that supports
-   [creating datasets from traces](https://learn.microsoft.com/azure/foundry/observability/how-to/traces-to-dataset#prerequisites),
-   and the test account needs **Foundry User** on the project (**Manage >
-   Project details > Users**).
-2. **Prepare the insight evidence** with
-   [Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
-   If the test account cannot open it, set **Advanced settings** to
-   `Offline simulation` in the invitation.
+Prepare the insight evidence with
+[Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
+If participants cannot open it, set **Advanced settings** to
+`Offline simulation` in the invitation.
 
 ## 5. Invite and rehearse
 
