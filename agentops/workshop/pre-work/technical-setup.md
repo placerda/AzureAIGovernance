@@ -387,26 +387,22 @@ for how session compute is billed.
 
 Participants build their own release pipeline in a **class repository** that
 you prepare once. Each participant works on their own branch and agent, so
-nobody overwrites anyone. The lab takes 90 minutes with GitHub Actions, or
-120 with Azure Pipelines, where participants also create their pipeline.
+nobody overwrites anyone. The lab takes 90 minutes.
+
+These steps use GitHub Actions. If your class uses Azure Pipelines, follow
+[Ship with Azure Pipelines](ship-azure-pipelines.md) instead for steps 1, 3, 4
+and 5.
 
 #### 1. Create the empty class repository
 
-Create an **empty** repository, with no README, `.gitignore` or license:
+Create an **empty public** repository on github.com, under your own account,
+with no README, `.gitignore` or license. Name it `agentops-ship-class-YYYYMMDD`,
+for example `agentops-ship-class-20270115`. It must be public because the
+approval step (**Required reviewers**) only works on private repositories with
+[GitHub Enterprise](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
 
-- **GitHub Actions:** a **public** repository on github.com, under your own
-  account, named `agentops-ship-class-YYYYMMDD`, for example
-  `agentops-ship-class-20270115`. It must be public because the approval step
-  (**Required reviewers**) only works on private repositories with
-  [GitHub Enterprise](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
-- **Azure Pipelines:** an Azure Repos repository in the class's Azure DevOps
-  project. Clear **Add a README**.
-
-Give the participants write access:
-
-- **GitHub:** **Settings > Collaborators > Add people**. Each participant must
-  accept the email invitation before class.
-- **Azure DevOps:** the project's **Contributors** group.
+Give the participants write access in **Settings > Collaborators > Add
+people**. Each participant must accept the email invitation before class.
 
 A public repository is visible to anyone, including the project endpoint and
 the pipeline logs. Use only the workshop project and its fictional data, and
@@ -486,8 +482,6 @@ git push -u origin main
 **AZURE ADMINISTRATOR.** The pipelines sign in to Azure with their own
 identity, never with a person's password.
 
-**GitHub Actions:**
-
 1. In the Azure portal, create an **App registration**, for example
    `agentops-ship-class`, and copy its **Application (client) ID**.
 2. Print the identifier GitHub uses for the class repository. Replace
@@ -509,18 +503,11 @@ identity, never with a person's password.
    | Subject identifier | `<prefix>:environment:dev` | `<prefix>:environment:production` |
 
    `<prefix>` is the text printed in item 2.
+4. Give the app registration these roles, with the same **Access control
+   (IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
 
-**Azure Pipelines:** in **Project settings > Service connections**, create an
-**Azure Resource Manager** connection with
-[workload identity federation](https://learn.microsoft.com/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops),
-scoped to the workshop resource group. Name it `agentops-azure` and select
-**Grant access permission to all pipelines**.
-
-**Both:** give that identity these roles, with the same **Access control
-(IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
-
-- **Foundry User** on the parent Foundry resource, to run the evaluation.
-- **Foundry User** and **Contributor** on the workshop project, to deploy.
+   - **Foundry User** on the parent Foundry resource, to run the evaluation.
+   - **Foundry User** and **Contributor** on the workshop project, to deploy.
 
 #### 4. Add the class settings
 
@@ -551,20 +538,13 @@ Then fill in this table:
 | `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
 | `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini`, the scoring model |
 | `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of the Project ID after `/accounts/` |
-| `AZURE_CLIENT_ID` | GitHub Actions only: the **Application (client) ID** from step 3 |
+| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 3 |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | The **Connection String** on the Application Insights resource's **Overview** page |
 
-**b) Enter them in the class repository**, with the exact names:
-
-- **GitHub Actions:** **Settings > Secrets and variables > Actions**. Add
-  `APPLICATIONINSIGHTS_CONNECTION_STRING` on the **Secrets** tab, and every
-  other row on the **Variables** tab.
-- **Azure Pipelines:** **Pipelines > Library > + Variable group**, named
-  `agentops`. Leave out `AZURE_CLIENT_ID`. Lock
-  `APPLICATIONINSIGHTS_CONNECTION_STRING`, and add `AZURE_SERVICE_CONNECTION`
-  with the value `agentops-azure`. Under **Pipeline permissions**, select
-  **Open access**. Add every row, because Azure Pipelines turns a missing
-  name into literal text.
+**b) Enter them in the class repository**, with the exact names, in
+**Settings > Secrets and variables > Actions**. Add
+`APPLICATIONINSIGHTS_CONNECTION_STRING` on the **Secrets** tab, and every other
+row on the **Variables** tab.
 
 #### 5. Create the approval environments
 
@@ -572,12 +552,8 @@ The pipeline pauses before each release until **you** approve it. You are the
 only approver for any class size: each participant cancels a flawed run on
 their own and sends you the link of the corrected run.
 
-- **GitHub Actions:** **Settings > Environments**, create `dev` with no rules,
-  then `production` with **Required reviewers** set to your own GitHub account.
-- **Azure Pipelines:** **Pipelines > Environments**, create `dev` and
-  `production`. On `production`, open **Approvals and checks > Approvals** and
-  add yourself. On both, open **Security > Pipeline permissions** and select
-  **Open access**.
+In **Settings > Environments**, create `dev` with no rules, then `production`
+with **Required reviewers** set to your own GitHub account.
 
 ### Observe and Operate
 
