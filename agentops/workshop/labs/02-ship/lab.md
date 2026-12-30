@@ -15,7 +15,7 @@ Azure Pipelines also requires participants to create and bind a pipeline.
 Action 7 is a conditional recovery procedure and is not included in this
 standard-path estimate unless a release fails.
 
-**What you keep:** one rejected run, one released run, the evaluation evidence,
+**What you keep:** one canceled run, one released run, the evaluation evidence,
 the approval record, the exact-version smoke-test log, and
 `release-manifest.json`.
 
@@ -110,10 +110,10 @@ side of promotion and the manifest step after the second test.
 
 - **Purpose:** Use evaluation and trace evidence to stop a known VPN regression.
 - **Navigation:** Push your branch, then open the run for this commit.
-- **Result:** The evaluation identifies `Software Support`, you reject the approval, and no release is created.
+- **Result:** The evaluation identifies `Software Support`, you cancel the run, and no release is created.
 - **If it fails:** Stop at the first failed task. Do not approve a run that lacks its report, exact candidate version or trace.
 - **Save:** Download and extract `agentops-dev-results` from the run summary.
-  Retain the rejected run URL.
+  Retain the canceled run URL.
 - **Time:** 15 minutes active, plus 10 to 20 minutes cloud wait.
 
 Stage and commit only the workshop configuration. Push after the commit succeeds.
@@ -134,10 +134,11 @@ git push -u origin "ship/$Alias"
 2. Download `agentops-dev-results` using your pipeline guide. From
    `cloud_evaluation.json`, open `report_url` and find the exact `vpn-ticket`
    trace. Read `queue` on the `execute_tool create_ticket` span.
-3. If it says `Software Support`, reject **Approve and promote** and record
-   that reason. If evaluation already failed, leave the run blocked and
-   retain its evidence. In either case, **Verify and record release** must
-   not start.
+3. If it says `Software Support`, cancel the run while it waits at
+   **Approve and promote**, and record that reason. Only the instructor can
+   approve, so canceling is how you reject. If evaluation already failed,
+   leave the run blocked and retain its evidence. In either case,
+   **Verify and record release** must not start.
 
 ## 5. Fix and approve the release
 
@@ -148,7 +149,7 @@ git push -u origin "ship/$Alias"
 - **Result:** Evaluation passes, approval is recorded, the exact candidate
   smoke test passes before promotion, and an unpinned request through the
   production route returns the expected tool evidence.
-- **If it fails:** Reject or leave the approval pending. Fix the failed control and start a complete new run.
+- **If it fails:** Do not send the run for approval. Fix the failed control and start a complete new run.
 - **Save:** Keep the released run URL, evaluation artifact and smoke-test log.
 - **Time:** 15 minutes active, plus 10 to 20 minutes cloud wait.
 
@@ -162,12 +163,13 @@ git add azure.yaml
 git commit -m "Restore the reviewed help desk behavior"
 ```
 
-After the commit succeeds, run `git push`. Open the new run, not the rejected one.
+After the commit succeeds, run `git push`. Open the new run, not the canceled one.
 
 1. Read the exact candidate's evaluation report. Check the critical cases and
    confirm `source: KB-PASSWORD-v1` in the `password-basic` trace and
    `queue: Network Support` in the `vpn-ticket` trace.
-2. Approve only when the corrected commit and evidence match.
+2. When the corrected commit and evidence match, send the run link to the
+   instructor in the class chat. The instructor approves it.
 3. In the promote and verify logs, look for `Smoke test passed`. Both tests
    require the structured `create_ticket` result for `SIM-VPN-001` in
    `Network Support`. Answer text alone is not proof. A failed verification
@@ -192,7 +194,7 @@ After the commit succeeds, run `git push`. Open the new run, not the rejected on
 2. Match `evaluated.version` and `released.version` to the candidate from
    stage 1 and the smoke log. Match `promotion.previous_selector` to the
    saved selector and `provenance.git_commit` to the successful run's commit.
-3. Keep the rejected and released run URLs with the manifest. In Observe
+3. Keep the canceled and released run URLs with the manifest. In Observe
    you will use `released.service` and `released.version`.
 
 ## 7. Recover from a bad release

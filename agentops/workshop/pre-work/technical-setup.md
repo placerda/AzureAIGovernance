@@ -399,30 +399,21 @@ Choose the pipeline tool the class will use, GitHub Actions or Azure Pipelines,
 and create an **empty** repository, with no
 README, `.gitignore` or license:
 
-- **GitHub Actions:** a **public** repository on github.com, named
-  `agentops-ship-class-YYYYMMDD` with the workshop date, for example
-  `agentops-ship-class-20270115`.
-  Why public: the lab pauses each release until someone approves it, using
-  the GitHub rule **Required reviewers**. Public repositories have this rule
-  on every plan. Private repositories have it only on GitHub Enterprise
+- **GitHub Actions:** a **public** repository on github.com, under your own
+  account, named `agentops-ship-class-YYYYMMDD` with the workshop date, for
+  example `agentops-ship-class-20270115`.
+  Why public: the lab pauses each release until you approve it, using the
+  GitHub rule **Required reviewers**. Public repositories have this rule on
+  every plan. Private repositories have it only on GitHub Enterprise
   ([details](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers)).
-  So use a private repository only if your organization has GitHub Enterprise.
-
-  Where to create it: that rule accepts at most six people or teams, and
-  teams exist only in organizations. So:
-  - **Up to six participants:** your own account works.
-  - **More than six:** use an organization, which can be a
-    [free one](https://github.com/account/organizations/new), and create a
-    team with all the participants, for example `agentops-class`.
 - **Azure Pipelines:** an Azure Repos repository in an Azure DevOps project the
   participants can use. When you create it, clear **Add a README**.
 
-Give the participants write access:
+Give the participants write access, so they can push their branch and cancel
+their own runs:
 
-- **GitHub, repository under your account:** **Settings > Collaborators >
-  Add people**. Each participant must accept the email invitation.
-- **GitHub, repository under an organization:** **Settings > Collaborators
-  and teams > Add teams**, select the participants' team and the **Write** role.
+- **GitHub:** **Settings > Collaborators > Add people**. Each participant must
+  accept the email invitation before class.
 - **Azure DevOps:** the project's **Contributors** group, which can also
   create pipelines.
 
@@ -599,9 +590,14 @@ passes an undefined `$(NAME)` through as literal text.
 
 #### 5. Create the approval environments
 
-The pipeline pauses before each release until a person approves it. In GitHub
-or Azure DevOps, `dev` and `production` are the two stages of the pipeline:
-`production` holds the approval rule.
+The pipeline pauses before each release until **you** approve it. You are the
+only approver: each participant decides, cancels a flawed run on their own,
+and sends you the link of the corrected run to approve. This keeps the setup
+to one approver for any class size, and it matches production, where the
+person who approves is not the person who made the change.
+
+In GitHub or Azure DevOps, `dev` and `production` are the two stages of the
+pipeline: `production` holds the approval rule.
 
 In Azure, both pipeline environments use the same workshop Foundry project to
 keep setup short. The `dev` environment deploys and evaluates an exact version
@@ -610,20 +606,19 @@ change for that same identity. In a real rollout, environments usually bind to
 separate Foundry projects.
 
 - **GitHub Actions:** **Settings > Environments**, create `dev` with no rules,
-  then `production` with **Required reviewers**. Add the participants' team,
-  or, for a repository under your own account, each participant (up to six).
-  Clear **Prevent self-review**, so each participant can approve their own release.
+  then `production` with **Required reviewers** set to your own GitHub account.
 - **Azure Pipelines:** **Pipelines > Environments**, create `dev` and
-  `production`. On `production`, open **Approvals and checks > Approvals**, add
-  the participants and allow approvers to approve their own runs. On both, open
-  **Security > Pipeline permissions** and select **Open access**.
+  `production`. On `production`, open **Approvals and checks > Approvals** and
+  add yourself. On both, open **Security > Pipeline permissions** and select
+  **Open access**.
 
 #### 6. Run the lab yourself
 
 Follow [the Ship lab](../labs/02-ship/lab.md) with the pipeline tool you chose and the
-alias `rehearsal`. Use a repository account that has only the participant
+alias `rehearsal`. Push with a repository account that has only the participant
 access from step 1, so a missing permission shows up now and not in class.
-Finish with one rejected run and one released run.
+Approve with your own account, as you will in class.
+Finish with one canceled run and one released run.
 
 <details>
 <summary>More about pipelines on each platform</summary>
@@ -850,7 +845,7 @@ restrictions.
 
 - [ ] A person with participant permissions completed the pre-work and started each hands-on lab.
 - [ ] Evaluate uses the versions named in the invitation; all eight requests were reviewed.
-- [ ] Ship: the class repository has its settings and environments, and your `rehearsal` branch has one rejected and one released run.
+- [ ] Ship: the class repository has its settings and environments, you are the only approver, and your `rehearsal` branch has one canceled and one released run.
 - [ ] Observe and Operate: the deterministic trace appears, the scoped query works, and a fired rehearsal alert is retained.
 - [ ] Each rehearsal fits the lab time, with a capacity plan for simultaneous runs.
 

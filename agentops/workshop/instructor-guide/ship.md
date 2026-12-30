@@ -37,7 +37,7 @@ calling Azure.
 python -m unittest discover agentops\workshop\labs\02-ship\class-repo\tests -v
 ```
 
-9. Rehearse one rejected run and one released run.
+9. Rehearse one canceled run and one released run.
 10. Download the evaluation artifact and release manifest from the rehearsal.
 11. Test the invitation with participant-level repository and project access.
 
@@ -68,22 +68,25 @@ During the first wait:
 1. Ask participants to find the stable selector and candidate version.
 2. Ask them to download the evaluation artifact.
 3. Ask them to locate the failed VPN tool result.
-4. Ask them to reject the release.
+4. Ask them to cancel the flawed run.
 
 During the second wait:
 
 1. Ask participants to match the evaluated version to the pipeline output.
-2. Ask them to approve only after they see `Network Support`.
+2. Ask them to send you the run link only after they see `Network Support`.
+   Open each link and approve it under **Review deployments** (GitHub) or
+   **Review** (Azure Pipelines).
 3. Ask them to match the released version to the exact-version smoke test.
 4. Ask them to download and read `release-manifest.json`.
 
-Participants approve their own workshop runs to keep the activity moving.
-Explain that a normal production process uses an independent approver.
+You are the only approver, so the setup is the same for 5 or 20
+participants. Explain that this matches production: the person who approves
+a release is not the person who made the change.
 
 ## Demonstrate in 20 minutes
 
 1. Open the four-stage pipeline.
-2. Open the rejected run and its VPN trace.
+2. Open the canceled run and its VPN trace.
 3. Open the released run and its approval.
 4. Open the exact-version smoke-test log.
 5. Open `release-manifest.json`.

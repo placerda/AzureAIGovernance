@@ -10,9 +10,10 @@ on your `ship/<alias>` branch. You do not paste or rename YAML.
 2. On the run summary, scroll to **Artifacts** and download
    `agentops-dev-results`. In Downloads, open the ZIP and select **Extract all**.
    Read the report and trace using Ship Action 4.
-3. If the run reaches **Review deployments**, choose the `production`
-   environment. Reject the flawed run. Review the corrected run separately
-   and approve only when Ship Action 5's evidence matches.
+3. If the run reaches **Review deployments** with the flawed candidate,
+   select **Cancel workflow** at the top of the run. For the corrected run,
+   send its link to the instructor, who approves it, only when Ship Action 5's
+   evidence matches.
 4. After **Verify and record release** passes, download and extract
    `ship-release-manifest` from the same run summary.
 

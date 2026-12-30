@@ -24,11 +24,12 @@ its approval and wait for it to finish before pushing again.
 1. On the run **Summary**, open **Related > Published**. Select
    `agentops-dev-results`, select **Download artifacts**, and extract the ZIP.
    Read the report and trace using Ship Action 4.
-2. If the run reaches **Approve and promote**, select **Review** and reject
-   the flawed run. Wait for it to finish before pushing the corrected source.
-3. Review the corrected run separately. Approve only when Ship Action 5's
-   evidence matches. After verification, download `ship-release-manifest`
-   from **Related > Published**.
+2. If the run reaches **Approve and promote** with the flawed candidate,
+   select **Cancel** at the top of the run. Wait for it to finish before
+   pushing the corrected source.
+3. For the corrected run, send its link to the instructor, who approves it,
+   only when Ship Action 5's evidence matches. After verification, download
+   `ship-release-manifest` from **Related > Published**.
 
 If a stage fails, open the first failed task and keep the run. For a failed
 release use the [Ship recovery procedure](../lab.md#7-recover-from-a-bad-release).
