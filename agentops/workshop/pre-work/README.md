@@ -16,28 +16,14 @@ for your session; Advanced is optional.
 
 **On this page**
 
-- [Optimizer practice (optional)](#optimizer-practice-optional)
 - [Common preparation](#common-preparation)
 - [Evaluate](#evaluate)
 - [Ship](#ship)
 - [Observe and Operate](#observe-and-operate)
 - [Advanced (optional)](#advanced-optional)
+- [Optimizer practice (optional)](#optimizer-practice-optional)
 - [Ready for the workshop?](#ready-for-the-workshop)
 - [Keep your files for the next activity](#keep-your-files-for-the-next-activity)
-
-## Optimizer practice (optional)
-
-**PARTICIPANT:** From [Get the lab files](#get-the-lab-files), follow only the
-repository download steps. Open `agentops/workshop/labs/04-advanced/optimizer`
-and look for `lab.md`, `tuning.csv`, and `holdout.csv`. If your download does not
-include them, use the workshop revision named in your invitation or ask the
-instructor for it.
-
-**INSTRUCTOR/ADMIN:** Name the workshop revision containing the exercise in
-the invitation. No Foundry project, Azure sign-in, Accelerator installation,
-or earlier module is required for this local exercise.
-
-Start [Decide whether to promote an Optimizer candidate](../labs/04-advanced/optimizer/lab.md).
 
 ## Common preparation
 
@@ -91,195 +77,107 @@ If installation is blocked, contact the instructor for an approved machine.
 
 The course files are in the [placerda/AzureAIGovernance](https://github.com/placerda/AzureAIGovernance)
 repository on GitHub: lab instructions, the sample agent's code, test requests
-and evaluation settings. Open **Start > PowerShell** and run:
+and evaluation settings.
 
-**What this block does:** downloads the course repository to Documents\AgentOps-workshop.
+In File Explorer, open the folder where you want to keep them, for example
+**Documents**. Type `powershell` in the address bar and press Enter. Then run:
 
 ```powershell
-$Root = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'AgentOps-workshop'
-New-Item -ItemType Directory -Force $Root | Out-Null
-$Repo = Join-Path $Root 'AzureAIGovernance'
-$ExpectedRemote = 'https://github.com/placerda/AzureAIGovernance.git'
-if (-not (Test-Path $Repo)) {
-    git clone --filter=blob:none --sparse $ExpectedRemote $Repo
-    if ($LASTEXITCODE -ne 0) { throw 'Download failed. Contact the instructor.' }
-    git -C $Repo sparse-checkout set agentops
-    if ($LASTEXITCODE -ne 0) { throw 'Download failed. Contact the instructor.' }
-} else {
-    $ActualRemote = [string](git -C $Repo remote get-url origin)
-    $ActualRemote = $ActualRemote.Trim()
-    if ($LASTEXITCODE -ne 0 -or $ActualRemote -ne $ExpectedRemote) {
-        throw "Existing folder has origin '$ActualRemote', not '$ExpectedRemote'. Move or remove $Repo, then retry."
-    }
-    git -C $Repo fetch origin main
-    if ($LASTEXITCODE -ne 0) { throw 'Repository refresh failed. Contact the instructor.' }
-    git -C $Repo switch main
-    git -C $Repo pull --ff-only origin main
-    if ($LASTEXITCODE -ne 0) { throw 'Repository has local changes or cannot fast-forward. Contact the instructor.' }
-}
+git clone https://github.com/placerda/AzureAIGovernance.git
 ```
 
-This creates **Documents > AgentOps-workshop > AzureAIGovernance** with only
-the workshop's `agentops` folder, not the repository's other projects.
-Instructions call this folder the **repository root**. If it already exists from an earlier
-attempt, keep it and continue.
+`git clone` downloads the repository into a new `AzureAIGovernance` folder.
+The workshop is in its `agentops\workshop` folder. You can ignore the other
+folders. Instructions call `AzureAIGovernance` the **repository root**.
 
-On a prepared machine, this folder is already in place; skip this block.
+**Already downloaded it earlier?** Get the latest version instead:
+
+```powershell
+git -C AzureAIGovernance pull
+```
+
+`-C AzureAIGovernance` runs Git inside that folder, and `pull` downloads the
+changes.
+
+On a prepared machine, the folder is already in place. Skip this step.
 
 ### Sign in to the assigned account
 
 **Why sign in here:** the labs use your permission to work in the workshop's
 Azure project. Signing in to the browser alone does not sign in PowerShell.
 
-Open **Start > PowerShell** and run the block below.
-Paste **Tenant ID** from the invitation when prompted. Azure CLI is the tool
-you use to sign in from PowerShell; the tenant ID makes sure you sign in to the
-organization that owns the workshop project.
-
-**What this block does:** signs you in to the workshop's organization.
+In PowerShell, replace `<Tenant ID>` with the **Tenant ID** from the
+invitation and run:
 
 ```powershell
-$TenantId = Read-Host 'Tenant ID from the invitation'
-az login --tenant $TenantId --allow-no-subscriptions --output none
-if ($LASTEXITCODE -ne 0) { throw 'Sign-in failed. Contact the instructor.' }
-az account show --query '{tenantId:tenantId,user:user.name}' --output table
-if ($LASTEXITCODE -ne 0) { throw 'Cannot check the selected account.' }
+az login --tenant <Tenant ID> --allow-no-subscriptions
 ```
 
-**Check the selected account:**
+`az login` opens the browser to sign in. `--tenant` picks the organization
+that owns the workshop project. `--allow-no-subscriptions` lets the sign-in
+finish even if your account sees no Azure subscription.
 
-1. Compare the output's `TenantId` with **Tenant ID** in the invitation.
-2. Check that `User` is the invitation's **Sign-in account**.
+Then check who you are signed in as:
 
-If either differs, stop and send the instructor the output; do not continue
-with another account.
+```powershell
+az account show --query "{tenant:tenantId, user:user.name}" --output table
+```
+
+**Expected result:** `Tenant` is the invitation's **Tenant ID**, and `User` is
+its **Sign-in account**. If either differs, stop and send the output to the
+instructor. Do not continue with another account.
 
 <a id="1-participant-install-the-public-cli"></a>
 
 ### Install the AgentOps Accelerator CLI
 
 **What this gives you:** Evaluate, Observe and the optional Advanced holdout
-use this local CLI. Ship installs its own copy in the pipeline.
+use this command-line tool. Ship installs its own copy in the pipeline. On a
+prepared machine, skip to **Check the installation**.
 
-In File Explorer, open `agentops\workshop` inside the repository.
-Type `powershell` in its address bar and press Enter.
-On a prepared machine, skip the installation block. Otherwise, run the complete
-block:
-
-**What this block does:** installs the AgentOps Accelerator CLI in its own Python environment.
+In File Explorer, open `AzureAIGovernance\agentops\workshop`, type `powershell`
+in the address bar and press Enter. Run one line at a time:
 
 ```powershell
 py -3.11 -m venv .venv
-if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed. Contact the instructor.' }
 .\.venv\Scripts\Activate.ps1
 python -m pip install uv
-if ($LASTEXITCODE -ne 0) { throw 'uv installation failed. Use the pip alternative below or contact the instructor.' }
-python -m uv pip install -r .\requirements.txt
-if ($LASTEXITCODE -ne 0) { throw 'Package installation failed. Contact the instructor.' }
-agentops --version
-if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact the instructor.' }
+python -m uv pip install -r requirements.txt
 ```
 
-What each line does:
+- `py -3.11 -m venv .venv` creates a separate Python 3.11 environment in the
+  `.venv` folder, so the workshop packages do not mix with other projects.
+- `.\.venv\Scripts\Activate.ps1` turns it on. The prompt starts with `(.venv)`.
+- `python -m pip install uv` installs [uv](https://docs.astral.sh/uv/), a
+  faster package installer.
+- `python -m uv pip install -r requirements.txt` installs the workshop
+  packages, in the exact versions listed in `requirements.txt`.
 
-- `py -3.11 -m venv .venv` creates a Python 3.11 environment in the `.venv`
-  folder. `-m venv` runs Python's environment module, and `.venv` is the
-  folder name that every lab expects.
-- `.\.venv\Scripts\Activate.ps1` **activates** the environment. The prompt
-  starts with `(.venv)`, and from now on `python` and `agentops` in this window
-  come from `.venv`, whatever folder you are in.
-- `python -m pip install uv` uses pip once to install
-  [uv](https://docs.astral.sh/uv/), a faster package installer, inside `.venv`.
-- `python -m uv pip install` installs the workshop packages with uv into the
-  active `.venv`. `-r .\requirements.txt` reads the pinned package list.
-  uv checks the SHA-256 hash of the AgentOps Accelerator file and stops if it
-  does not match.
-- `agentops --version` confirms that the CLI runs.
-- Each `if ($LASTEXITCODE -ne 0)` line stops the block with a clear message
-  when the command before it fails.
-
-**Check:** installation finishes and `agentops` prints its version.
-The `.venv` folder keeps the tool's Python packages separate from other projects.
-
-> **Note: activate in every new window.** Activation lasts only for the
-> current PowerShell window. Whenever you open a new window for a lab, activate
-> again with the full path, which works from any folder:
->
-> ```powershell
-> & "<repository folder>\agentops\workshop\.venv\Scripts\Activate.ps1"
-> ```
->
-> Replace `<repository folder>` with the full path of the `AzureAIGovernance`
-> folder, the one you cloned or extracted, which contains the `agentops`
-> folder. For example, if you cloned it into `C:\Users\maria\source`, the
-> command is:
->
-> ```powershell
-> & "C:\Users\maria\source\AzureAIGovernance\agentops\workshop\.venv\Scripts\Activate.ps1"
-> ```
->
-> To find the path, open the `AzureAIGovernance` folder in File Explorer and
-> click the address bar. `&` runs the script at that path. Each lab also starts
-> with this step.
-
-> **Note: if PowerShell says that running scripts is disabled.** Run this line
-> once in the window, then activate again:
->
-> ```powershell
-> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-> ```
->
-> `-Scope Process` changes the policy only for this window and ends when you
-> close it. `-ExecutionPolicy Bypass` lets this window run local scripts such
-> as `Activate.ps1`.
-
-> **Note: if uv is not available or not approved.** Some organizations allow
-> only pip. Replace the uv lines with this single pip command. It installs the
-> same pinned versions and checks the same hash, but it takes longer:
->
-> ```powershell
-> python -m pip install -r .\requirements.txt
-> ```
->
-> `-m pip install` runs pip from the active `.venv`, and `-r` reads the same
-> `requirements.txt`.
-
-> **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
-> Accelerator 1.0.0 from its
-> [GitHub release](https://github.com/Azure/agentops/releases/tag/v1.0.0).
-> It is the same file that PyPI publishes, and uv or pip checks its SHA-256 hash.
-> To install the same version from PyPI instead, run:
->
-> ```powershell
-> python -m pip install "agentops-accelerator==1.0.0"
-> ```
->
-> `"agentops-accelerator==1.0.0"` asks for exactly version 1.0.0 from your
-> configured package source.
->
-On every machine, including a prepared machine, run this from the
-`agentops\workshop` folder:
-
-**What this block does:** activates the environment and checks that it has no
-broken or conflicting dependencies.
+**Check the installation.** In the same window, run:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
 python -m pip check
-if ($LASTEXITCODE -ne 0) { throw 'Evaluation dependencies conflict. Contact the instructor.' }
 agentops --version
-if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact the instructor.' }
 ```
 
-`pip check` compares the installed packages with the versions each package
-requires. It works the same way whether uv or pip installed them.
+`pip check` confirms that the installed packages work together.
+`agentops --version` prints the tool's version.
 
-**Expected result:** `pip check` prints `No broken requirements found`, and the
-CLI prints `agentops 1.0.0`.
+**Expected result:** `No broken requirements found.` and `agentops 1.0.0`.
 
-**Package unavailable or version not found:** stop and send the error to the
-instructor. They must provide access to the required packages or a prepared
-machine. Do not select an older version or change your package source.
+**If something fails:**
+
+- **`running scripts is disabled`:** run
+  `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then activate
+  again. It applies only to this window.
+- **uv is blocked by your organization:** replace the last two install lines
+  with `python -m pip install -r requirements.txt`. Same versions, just slower.
+- **A package or version is not found:** stop and send the error to the
+  instructor. Do not pick another version.
+
+**Opening a new window later?** The `.venv` turns off when you close
+PowerShell. Each lab starts by turning it on again, so you do not need to
+remember the command.
 
 ## Evaluate
 
@@ -365,22 +263,21 @@ and an alert. Ship participants take the agent name and version from their
 `release-manifest.json`. Participants taking Observe and Operate standalone use
 the fallback identity and version in the invitation.
 
-Install and authenticate the command that invokes the exact agent version.
-
-**What this block does:** installs or checks the Foundry agents extension and
-lets `azd` reuse your Azure CLI sign-in from the start of this page.
+Install the `azd` extension that sends requests to an exact agent version, and
+let `azd` reuse your Azure CLI sign-in. Run one line at a time:
 
 ```powershell
-azd version
-if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI is unavailable. Install it from the table above, reopen PowerShell, and retry.' }
 azd ext install azure.ai.agents --version 1.0.0-beta.23
-if ($LASTEXITCODE -ne 0) { throw 'Foundry agents extension installation failed. Contact the instructor.' }
-azd ai agent version
-if ($LASTEXITCODE -ne 0) { throw 'Foundry agent commands are unavailable.' }
 azd config set auth.useAzCliAuth true
 azd auth login --check-status
-if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI cannot use your Azure CLI sign-in. Rerun the sign-in block above.' }
 ```
+
+- `azd ext install azure.ai.agents` installs the Foundry agents extension.
+  `--version` pins the version the labs were tested with.
+- `azd config set auth.useAzCliAuth true` makes `azd` use your `az login`
+  sign-in, so you do not sign in twice.
+- `azd auth login --check-status` only checks the sign-in. It should say you
+  are logged in. If not, run the sign-in step above again.
 
 1. Open **Foundry project** from the invitation and select **Agents**. You
    should see the identity and released version from `release-manifest.json`,
@@ -423,6 +320,20 @@ read the original protected table. It stays until the workshop organizer
 deletes the dataset version. Telemetry retention does not remove it.
 Add only your synthetic Outlook trace, and apply the **Trace data decision**
 from Observe and Operate to the dataset row.
+
+## Optimizer practice (optional)
+
+**PARTICIPANT:** From [Get the lab files](#get-the-lab-files), follow only the
+repository download steps. Open `agentops/workshop/labs/04-advanced/optimizer`
+and look for `lab.md`, `tuning.csv`, and `holdout.csv`. If your download does not
+include them, use the workshop revision named in your invitation or ask the
+instructor for it.
+
+**INSTRUCTOR/ADMIN:** Name the workshop revision containing the exercise in
+the invitation. No Foundry project, Azure sign-in, Accelerator installation,
+or earlier module is required for this local exercise.
+
+Start [Decide whether to promote an Optimizer candidate](../labs/04-advanced/optimizer/lab.md).
 
 <a id="readiness-gate"></a>
 
