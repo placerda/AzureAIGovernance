@@ -36,7 +36,6 @@ simulations; do not use employee data.
 - [1. Connect the folder to your project](#1-connect-the-folder-to-your-project)
 - [2. Deploy and test the baseline](#2-deploy-and-test-the-baseline)
 - [3. Deploy and test the candidate](#3-deploy-and-test-the-candidate)
-- [4. Save the two version references](#4-save-the-two-version-references)
 - [Optional: debug locally](#optional-debug-locally)
 - [Use these versions in the workshop](#use-these-versions-in-the-workshop)
 
@@ -230,22 +229,13 @@ Open the two new traces as in [Find the tool results](#find-the-tool-results):
 These are the deliberate bugs. A fluent answer alone does not show them.
 
 <a id="6-keep-the-two-versioned-references"></a>
+<a id="4-save-the-two-version-references"></a>
 
-## 4. Save the two version references
-
-The AgentOps Accelerator CLI tests an exact version, so the Evaluate lab and
-the class invitation need the two references you copied in steps 2 and 3:
-
-```text
-Baseline:  https://<resource>.services.ai.azure.com/api/projects/<project>/agents/agentops-helpdesk/versions/<baseline version>
-Candidate: https://<resource>.services.ai.azure.com/api/projects/<project>/agents/agentops-helpdesk/versions/<candidate version>
-```
-
-If you lost one, do not redeploy. Write it in this format: your
-**Project endpoint** from **Manage > Project details**, then
-`/agents/agentops-helpdesk/versions/` and the version number from
+You now have the **Baseline** and **Candidate** references in your notes. The
+Evaluate lab and the class invitation use them. If you lose one, do not
+redeploy: it is your **Project endpoint**, then
+`/agents/agentops-helpdesk/versions/` and the version number shown in
 **Build > Agents > agentops-helpdesk**.
-These are references for the CLI, not pages to open in a browser.
 
 **Next:** back to the instructor technical setup, [step 4: prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
 

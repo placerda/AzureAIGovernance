@@ -829,7 +829,7 @@ not work, reply to this invitation before the session.
   **Manage > Project details** page, as in [environment setup step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
 - **Tenant ID:** the same step 5.
 - **Baseline agent** and **Candidate agent:** the references in your notes, from
-  [agent deployment step 4](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).
+  [agent deployment steps 2 and 3](../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).
   **Agent to observe if you skip Ship** is the name inside the baseline URL.
   **Agent version if you skip Ship** is the final version number in that URL.
 - **Scoring-model deployment:** **Build > Models** in the Foundry project.
