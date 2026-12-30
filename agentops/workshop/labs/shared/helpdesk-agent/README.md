@@ -69,6 +69,7 @@ $Settings = [ordered]@{
     AZURE_AI_PROJECT_ENDPOINT      = $ProjectEndpoint
     FOUNDRY_PROJECT_ENDPOINT       = $ProjectEndpoint
     AZURE_AI_MODEL_DEPLOYMENT_NAME = $ModelDeployment
+    AGENTOPS_JUDGE_DEPLOYMENT      = $JudgeDeployment
 }
 foreach ($name in $Settings.Keys) {
     azd env set $name $Settings[$name]
@@ -77,11 +78,16 @@ foreach ($name in $Settings.Keys) {
 azd env get-values
 ```
 
-**Expected:** the list ends with your project ID, endpoint and agent model
-deployment (normally `agentops-agent`). If a value is empty, repeat
+**Expected:** the list shows your project ID and endpoint, the agent model
+deployment (normally `agentops-agent`) and the scoring deployment (normally
+`agentops-eval`). If a value is empty, repeat
 Foundry environment step 5 in this window, then this block.
 
-The values stay in the ignored `.azure` folder on your computer. Foundry
+The values stay in the ignored `.azure` folder on your computer. From now on,
+if the window closes, you do not type them again:
+[Restore the project values](../../../pre-work/technical-setup.md#restore-the-project-values)
+reads them back. `AGENTOPS_JUDGE_DEPLOYMENT` is saved only for that purpose,
+and the agent does not use it. Foundry
 supplies the project endpoint and monitoring connection to the running agent
 itself, so do not add them to `azure.yaml`.
 
@@ -185,8 +191,8 @@ need a reference that includes the version number.
 
 Run this in the same window as steps 2 and 3: it uses the version numbers
 they saved in `$BaselineVersion` and `$CandidateVersion`. If the window
-closed, do not redeploy. Restore `$RepoRoot` and `$ProjectEndpoint` as in
-[Foundry environment step 5](../../../pre-work/foundry-environment.md#5-copy-the-project-values-and-sign-in),
+closed, do not redeploy. Set `$RepoRoot` and run
+[Restore the project values](../../../pre-work/technical-setup.md#restore-the-project-values),
 then set both numbers from **Build > Agents > agentops-helpdesk** in the
 Foundry portal, for example `$BaselineVersion = '1'` and
 `$CandidateVersion = '2'`.

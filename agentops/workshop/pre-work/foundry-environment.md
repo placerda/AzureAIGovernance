@@ -428,20 +428,24 @@ In the PowerShell window from machine preparation:
 resource group, parent resource and project names from the Project ID, and
 signs you in to Azure.
 
-These variables stay in this PowerShell window and are used later, so you do
-not type the values again:
+You type the five values only once. The other variables come from the Project
+ID. The next step,
+[deploying the agent](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
+saves all of them in the agent's `azd` environment. If the window closes after
+that, [Restore the project values](technical-setup.md#restore-the-project-values)
+reads them back, and you do not type them again. They are used in these places:
 
-- `$SubscriptionId` selects the subscription for `az` here and for `azd` when
-  [deploying the agent](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project).
-- `$ResourceGroup`, `$FoundryResource` and `$ProjectName` are saved in the
-  `azd` environment of the agent deployment, which needs the resource group,
-  parent resource and project names.
-- `$ResourceGroup` and `$FoundryResource` are also used in
-  [Add the class settings](technical-setup.md#4-add-the-class-settings) of the
-  instructor technical setup, together with `$JudgeDeployment`, to read the
-  scoring deployment for the Ship pipeline.
-- `$ProjectName` also confirms here that the endpoint belongs to the same
+- `$TenantId` and `$SubscriptionId` sign in and select the subscription here,
+  and `azd` deploys the agent to the same subscription.
+- `$ProjectId`, `$ResourceGroup`, `$FoundryResource` and `$ProjectName` tell
+  `azd` which project receives the agent.
+- `$ProjectEndpoint` is the address the evaluations and the Ship pipeline call.
+  `$ProjectName` also confirms here that the endpoint belongs to the same
   project as the Project ID.
+- `$ModelDeployment` and `$JudgeDeployment` are the agent model and the scoring
+  model. With `$ResourceGroup` and `$FoundryResource`, they also fill in
+  [Add the class settings](technical-setup.md#4-add-the-class-settings) for
+  the Ship pipeline.
 
 ```powershell
 $TenantId = (Read-Host 'Tenant ID').Trim()
@@ -492,8 +496,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Project lookup failed. Check the Project ID an
 which must match **Manage > Project details**. The endpoint ends in
 `/api/projects/PROJECT`; it is not a browser address or an Azure OpenAI endpoint.
 
-Keep the window open for deployment. If it closes, set `$RepoRoot` again with
-the **Clone already exists** block in
+Keep the window open for deployment. If it closes before the agent deployment
+saves the values, set `$RepoRoot` again with the **Clone already exists** block in
 [Set the course folder](technical-setup.md#set-the-course-folder), then repeat
 this section. None of those steps creates resources.
 Keep the project browser link, names and model versions with the instructor's files,
