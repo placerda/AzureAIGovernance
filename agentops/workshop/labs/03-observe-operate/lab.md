@@ -334,12 +334,12 @@ Run the local health check from the evidence folder so its report stays with
 the native monitoring evidence.
 
 ```powershell
-$AgentOps = (Resolve-Path ..\..\.venv\Scripts\agentops.exe -ErrorAction Stop).Path
+..\..\.venv\Scripts\Activate.ps1
 $PreviousEndpoint = $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT
 Push-Location $Evidence
 try {
     $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Endpoint
-    & $AgentOps doctor --severity-fail none
+    agentops doctor --severity-fail none
     if ($LASTEXITCODE -ne 0) { throw "Health check failed (exit $LASTEXITCODE)." }
     $Report = (Resolve-Path .agentops\agent\report.md -ErrorAction Stop).Path
     notepad $Report
@@ -349,6 +349,9 @@ try {
 }
 ```
 
+The first line activates the workshop's Python environment from pre-work, so
+`agentops` runs the CLI. `..\..\` goes from `03-observe-operate` up to the
+workshop folder.
 `doctor` inspects the assigned Foundry project and writes the local report.
 `--severity-fail none` keeps reported findings from causing a nonzero exit
 code. It does not make an execution error successful. The folder and endpoint

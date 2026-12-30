@@ -171,11 +171,12 @@ block:
 ```powershell
 py -3.11 -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw 'Python environment creation failed. Contact the instructor.' }
-.\.venv\Scripts\python.exe -m pip install uv
+.\.venv\Scripts\Activate.ps1
+python -m pip install uv
 if ($LASTEXITCODE -ne 0) { throw 'uv installation failed. Use the pip alternative below or contact the instructor.' }
-.\.venv\Scripts\python.exe -m uv pip install --python .\.venv\Scripts\python.exe -r .\requirements.txt
+python -m uv pip install -r .\requirements.txt
 if ($LASTEXITCODE -ne 0) { throw 'Package installation failed. Contact the instructor.' }
-.\.venv\Scripts\agentops.exe --version
+agentops --version
 if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact the instructor.' }
 ```
 
@@ -184,31 +185,55 @@ What each line does:
 - `py -3.11 -m venv .venv` creates a Python 3.11 environment in the `.venv`
   folder. `-m venv` runs Python's environment module, and `.venv` is the
   folder name that every lab expects.
-- `python.exe -m pip install uv` uses pip once to install
+- `.\.venv\Scripts\Activate.ps1` **activates** the environment. The prompt
+  starts with `(.venv)`, and from now on `python` and `agentops` in this window
+  come from `.venv`, whatever folder you are in.
+- `python -m pip install uv` uses pip once to install
   [uv](https://docs.astral.sh/uv/), a faster package installer, inside `.venv`.
-- `python.exe -m uv pip install` installs the workshop packages with uv.
-  `--python .\.venv\Scripts\python.exe` tells uv to install into this `.venv`
-  and nowhere else. `-r .\requirements.txt` reads the pinned package list.
+- `python -m uv pip install` installs the workshop packages with uv into the
+  active `.venv`. `-r .\requirements.txt` reads the pinned package list.
   uv checks the SHA-256 hash of the AgentOps Accelerator file and stops if it
   does not match.
-- `agentops.exe --version` confirms that the CLI runs.
+- `agentops --version` confirms that the CLI runs.
 - Each `if ($LASTEXITCODE -ne 0)` line stops the block with a clear message
   when the command before it fails.
 
 **Check:** installation finishes and `agentops` prints its version.
 The `.venv` folder keeps the tool's Python packages separate from other projects.
-The labs use it directly; you do not need to activate it.
+
+> **Note: activate in every new window.** Activation lasts only for the
+> current PowerShell window. Whenever you open a new window for a lab, activate
+> again with the full path, which works from any folder:
+>
+> ```powershell
+> & "<repository folder>\agentops\workshop\.venv\Scripts\Activate.ps1"
+> ```
+>
+> Replace `<repository folder>` with the folder where you cloned or extracted
+> the repository. `&` runs the script at that path. Each lab also starts with
+> this step.
+
+> **Note: if PowerShell says that running scripts is disabled.** Run this line
+> once in the window, then activate again:
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
+>
+> `-Scope Process` changes the policy only for this window and ends when you
+> close it. `-ExecutionPolicy Bypass` lets this window run local scripts such
+> as `Activate.ps1`.
 
 > **Note: if uv is not available or not approved.** Some organizations allow
 > only pip. Replace the uv lines with this single pip command. It installs the
 > same pinned versions and checks the same hash, but it takes longer:
 >
 > ```powershell
-> .\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+> python -m pip install -r .\requirements.txt
 > ```
 >
-> `-m pip install` runs pip from the `.venv` environment, and `-r` reads the
-> same `requirements.txt`.
+> `-m pip install` runs pip from the active `.venv`, and `-r` reads the same
+> `requirements.txt`.
 
 > **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
 > Accelerator 1.0.0 from its
@@ -217,21 +242,23 @@ The labs use it directly; you do not need to activate it.
 > To install the same version from PyPI instead, run:
 >
 > ```powershell
-> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==1.0.0"
+> python -m pip install "agentops-accelerator==1.0.0"
 > ```
 >
 > `"agentops-accelerator==1.0.0"` asks for exactly version 1.0.0 from your
 > configured package source.
 >
-On every machine, including a prepared machine, run:
+On every machine, including a prepared machine, run this from the
+`agentops\workshop` folder:
 
-**What this block does:** checks that the prepared Python environment has no
+**What this block does:** activates the environment and checks that it has no
 broken or conflicting dependencies.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\Activate.ps1
+python -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'Evaluation dependencies conflict. Contact the instructor.' }
-.\.venv\Scripts\agentops.exe --version
+agentops --version
 if ($LASTEXITCODE -ne 0) { throw 'AgentOps Accelerator CLI unavailable. Contact the instructor.' }
 ```
 

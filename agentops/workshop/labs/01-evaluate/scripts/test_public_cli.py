@@ -143,11 +143,11 @@ class PublicCliTests(unittest.TestCase):
         (root / "assets").mkdir(parents=True)
         for name in ("turns.jsonl", "agentops.yaml"):
             shutil.copyfile(ASSETS / name, root / "assets" / name)
-        agentops = Path(sysconfig.get_path("scripts")) / "agentops.exe"
+        scripts = Path(sysconfig.get_path("scripts"))
         candidate = f"{TARGET[:-1]}2"
         for old, new in (
-            ("(Resolve-Path ..\\..\\.venv\\Scripts\\agentops.exe).Path",
-             "'" + str(agentops).replace("'", "''") + "'"),
+            ("..\\..\\.venv\\Scripts\\Activate.ps1",
+             "$env:PATH = '" + str(scripts).replace("'", "''") + ";' + $env:PATH"),
             ("PASTE the Project endpoint", TARGET.split("/agents/")[0]),
             ("PASTE the Baseline agent", TARGET),
             ("PASTE the Candidate agent", candidate),

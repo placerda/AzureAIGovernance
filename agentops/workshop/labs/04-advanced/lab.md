@@ -249,8 +249,7 @@ and the exact candidate URL from the pipeline result.
 ```powershell
 $ShipRoot = $PWD.Path
 $WorkshopRoot = (Resolve-Path "$AdvancedRoot\..\..").Path
-$AgentOps = (Resolve-Path "$WorkshopRoot\.venv\Scripts\agentops.exe" -ErrorAction Stop).Path
-$Python = (Resolve-Path "$WorkshopRoot\.venv\Scripts\python.exe" -ErrorAction Stop).Path
+& "$WorkshopRoot\.venv\Scripts\Activate.ps1"
 $PipelineResult = (Read-Host 'Path to results.json from this pipeline run').Trim().Trim('"')
 $ManifestPath = (Read-Host 'Path to the Ship release-manifest.json').Trim().Trim('"')
 $Released = (Get-Content -LiteralPath $ManifestPath -Raw -ErrorAction Stop | ConvertFrom-Json).released
@@ -271,7 +270,9 @@ $CurrentAgent
 $CandidateAgent
 ```
 
-`-LiteralPath` uses the pasted paths as written. `-Raw` reads each whole
+`& "$WorkshopRoot\.venv\Scripts\Activate.ps1"` activates the workshop's
+Python environment from pre-work, so `agentops` and `python` below come from
+it. `-LiteralPath` uses the pasted paths as written. `-Raw` reads each whole
 JSON document. The version check prevents a comparison against a different
 agent, the latest version by default, or the same version twice.
 
@@ -294,11 +295,11 @@ Push-Location -LiteralPath $Run -ErrorAction Stop
 try {
     $env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT = $Project
     $env:AZURE_OPENAI_DEPLOYMENT = $ScoringModel
-    & $AgentOps eval run --config agentops.yaml --agent $CurrentAgent --output current
+    agentops eval run --config agentops.yaml --agent $CurrentAgent --output current
     if ($LASTEXITCODE -notin 0, 2 -or -not (Test-Path current\results.json)) {
         throw 'Released-version evaluation failed or did not return results. Do not resubmit.'
     }
-    & $AgentOps eval run --config agentops.yaml --agent $CandidateAgent --output candidate --baseline current\results.json
+    agentops eval run --config agentops.yaml --agent $CandidateAgent --output candidate --baseline current\results.json
     if ($LASTEXITCODE -notin 0, 2 -or -not (Test-Path candidate\results.json)) {
         throw 'Candidate evaluation failed or did not return results. Do not resubmit.'
     }
@@ -321,7 +322,7 @@ Run the workshop comparator to check holdout independence and case-level
 results before approval. It does not call Azure.
 
 ```powershell
-& $Python "$AdvancedRoot\scripts\holdout-compare.py" --holdout "$Run\release-holdout.jsonl" `
+python "$AdvancedRoot\scripts\holdout-compare.py" --holdout "$Run\release-holdout.jsonl" `
   --regression-dataset "$ShipRoot\turns.jsonl" --current "$Run\current\results.json" `
   --candidate "$Run\candidate\results.json" --current-agent $CurrentAgent `
   --candidate-agent $CandidateAgent --output "$Run\holdout-comparison.json"

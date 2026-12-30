@@ -120,7 +120,7 @@ class ReleaseHoldoutTests(unittest.TestCase):
             work = Path(folder)
             cli = work / ".venv" / "Scripts"
             cli.mkdir(parents=True)
-            for name in ("agentops.exe", "python.exe"):
+            for name in ("agentops.exe", "python.exe", "Activate.ps1"):
                 (cli / name).touch()
             (work / "labs" / "advanced").mkdir(parents=True)
             (work / "results.json").write_text(json.dumps({"target": {"raw": CANDIDATE}}))

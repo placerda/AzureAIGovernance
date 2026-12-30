@@ -100,23 +100,29 @@ Do not submit another run to recover workshop time.
   invitation's **Evaluate settings**, keeping the quotes, and run the block.
 
 ```powershell
-$AgentOps = (Resolve-Path ..\..\.venv\Scripts\agentops.exe).Path
+..\..\.venv\Scripts\Activate.ps1
 $Project = 'PASTE the Project endpoint'
 $Baseline = 'PASTE the Baseline agent'
 $Candidate = 'PASTE the Candidate agent'
 $ScoringModel = 'PASTE the Scoring-model deployment'
 ```
 
+The first line activates the workshop's Python environment, installed in
+pre-work. `..\..\` goes two folders up, from `01-evaluate` to the workshop
+folder. The prompt then starts with `(.venv)`, and `agentops` runs the CLI
+from any folder in this window. If PowerShell says that running scripts is
+disabled, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+and repeat the line.
+
 | Variable | What it holds |
 | --- | --- |
-| `$AgentOps` | The full path of the CLI installed in pre-work. The later commands start with `& $AgentOps`, which runs it. |
 | `$Project` | The Foundry project endpoint, ending in `/api/projects/<project name>`. The evaluations run there. |
 | `$Baseline` | The exact earlier version of the agent, ending in `/versions/<number>`. |
 | `$Candidate` | The exact version under review. Same agent, different number. |
 | `$ScoringModel` | The model deployment that scores the answers, also called the judge. |
 
-These variables exist only in this window. If you close it or open another
-one, repeat action 1 and this first block, then run
+The activation and these variables exist only in this window. If you close it
+or open another one, repeat action 1 and this first block, then run
 `Set-Location .local\workspace`. Your files and results are not lost.
 
 Then create the workspace. Run this second block **once**:
@@ -125,7 +131,7 @@ Then create the workspace. Run this second block **once**:
 New-Item -ItemType Directory -Force .local\workspace | Out-Null
 Copy-Item assets\turns.jsonl, assets\agentops.yaml .local\workspace
 Set-Location .local\workspace
-& $AgentOps init --no-prompt --project-endpoint $Project --agent $Candidate --dataset turns.jsonl
+agentops init --no-prompt --project-endpoint $Project --agent $Candidate --dataset turns.jsonl
 Add-Content .agentops\.env "AZURE_OPENAI_DEPLOYMENT=$ScoringModel"
 ```
 
@@ -150,8 +156,9 @@ Add-Content .agentops\.env "AZURE_OPENAI_DEPLOYMENT=$ScoringModel"
   `agentops.yaml` updated with `agent`, and `.agentops\.env` updated with
   `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`. It also creates starter files, such as
   `.agentops\data\smoke.jsonl`, that this lab does not use.
-- **If it fails:** If `Resolve-Path` fails, the CLI is missing: ask the
-  instructor to repair the prepared environment. For any other error, keep it
+- **If it fails:** If `Activate.ps1` or `agentops` is not recognized, the
+  pre-work environment is missing: ask the instructor to repair the prepared
+  environment. For any other error, keep it
   visible, delete `.local\workspace`, and repeat this action.
 - **Save:** Keep `.local\workspace`; it contains `turns.jsonl`,
   `agentops.yaml`, and `.agentops\.env`.
@@ -165,9 +172,9 @@ Add-Content .agentops\.env "AZURE_OPENAI_DEPLOYMENT=$ScoringModel"
 - **Command:** Run each command in the same window. None of them calls Azure.
 
 ```powershell
-& $AgentOps init show
+agentops init show
 Get-Content .agentops\.env
-& $AgentOps eval analyze
+agentops eval analyze
 ```
 
 | Command | What it shows |
@@ -257,7 +264,7 @@ configured averages are useful signals, not a release policy.
   paid Azure services.
 
 ```powershell
-& $AgentOps eval run --config agentops.yaml --agent $Baseline --output runs\baseline
+agentops eval run --config agentops.yaml --agent $Baseline --output runs\baseline
 ```
 
 | Part | What it does |
@@ -286,7 +293,7 @@ version, so you could not evaluate the baseline once a newer version exists.
   paid Azure services.
 
 ```powershell
-& $AgentOps eval run --config agentops.yaml --agent $Candidate --output runs\candidate --baseline runs\baseline\results.json
+agentops eval run --config agentops.yaml --agent $Candidate --output runs\candidate --baseline runs\baseline\results.json
 ```
 
 The first three options work as in action 7. The new one:

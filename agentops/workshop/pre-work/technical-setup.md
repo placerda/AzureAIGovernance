@@ -181,34 +181,43 @@ Set-Location "$RepoRoot\agentops\workshop" -ErrorAction Stop
 
 If PowerShell cannot find the path, `$RepoRoot` is wrong: set it again.
 
-If the tool is not installed yet, create its Python environment and install
-the pinned packages. Run one line at a time. If `.venv` already exists, skip
-the first line. The same lines upgrade an existing `.venv` to the pinned
-version.
+If the tool is not installed yet, create its Python environment, activate it
+and install the pinned packages. Run one line at a time. If `.venv` already
+exists, skip the first line. The same lines upgrade an existing `.venv` to the
+pinned version.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install uv
-.\.venv\Scripts\python.exe -m uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install uv
+python -m uv pip install -r requirements.txt
 ```
 
 What each line does:
 
 - `py -3.11 -m venv .venv` creates a Python 3.11 environment in `.venv`, the
   folder every lab uses.
-- `-m pip install uv` uses pip once to install
+- `.\.venv\Scripts\Activate.ps1` activates it. The prompt starts with
+  `(.venv)`, and `python` and `agentops` in this window now come from `.venv`,
+  from any folder.
+- `python -m pip install uv` uses pip once to install
   [uv](https://docs.astral.sh/uv/), a faster package installer, inside `.venv`.
-- `-m uv pip install` installs the packages with uv.
-  `--python .\.venv\Scripts\python.exe` makes uv install into this `.venv`.
-  `-r requirements.txt` reads the pinned list. uv verifies the SHA-256 hash of
-  the AgentOps Accelerator wheel and stops if it differs.
+- `python -m uv pip install` installs the packages with uv into the active
+  `.venv`. `-r requirements.txt` reads the pinned list. uv verifies the SHA-256
+  hash of the AgentOps Accelerator wheel and stops if it differs.
+
+Activation lasts only for the current window. In a new window, activate again
+with `& "$RepoRoot\agentops\workshop\.venv\Scripts\Activate.ps1"`, which works
+from any folder. If PowerShell says that running scripts is disabled, run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first. It applies
+only to that window.
 
 > **Note: if uv is not available or not approved.** Replace the last two lines
 > with one pip command. It installs the same pinned versions and checks the
 > same hash:
 >
 > ```powershell
-> .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+> python -m pip install -r requirements.txt
 > ```
 
 > **Note: where the CLI comes from.** `requirements.txt` installs AgentOps
@@ -218,36 +227,32 @@ What each line does:
 > To install the same version from PyPI instead, run:
 >
 > ```powershell
-> .\.venv\Scripts\python.exe -m pip install "agentops-accelerator==1.0.0"
+> python -m pip install "agentops-accelerator==1.0.0"
 > ```
 >
 On any machine, check that the packages are compatible and that the CLI
-prints its version. The first line makes sure you are in the workshop folder,
-where `.venv` lives:
+prints its version:
 
 ```powershell
-Set-Location "$RepoRoot\agentops\workshop" -ErrorAction Stop
-.\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\agentops.exe --version
+& "$RepoRoot\agentops\workshop\.venv\Scripts\Activate.ps1"
+python -m pip check
+agentops --version
 ```
 
-- `Set-Location "$RepoRoot\agentops\workshop"` goes to the workshop folder.
-  The `.\.venv\...` paths are relative to the current folder, so they work
-  only from there.
-- `-m pip check` confirms that the installed packages satisfy each other's
-  version requirements, whichever tool installed them.
-- `agentops.exe --version` prints the installed CLI version.
+- The first line activates the workshop `.venv` from any folder. `&` runs the
+  script at that full path.
+- `python -m pip check` confirms that the installed packages satisfy each
+  other's version requirements, whichever tool installed them.
+- `agentops --version` prints the installed CLI version.
 
 **Expected result:** `No broken requirements found.` and `agentops 1.0.0`.
 The labs require exactly this version. If you see another version, run the
 install block above again.
 
-If PowerShell says that `.\.venv\Scripts\python.exe` **is not recognized**,
-you are in another folder, or `.venv` was not created. Run
-`Get-Location` to see the current folder. It must end in
-`AzureAIGovernance\agentops\workshop`. If `$RepoRoot` is empty in a new
-window, set it again as in step A. If the folder is right and `.venv` is
-missing, run the install block above.
+If PowerShell says that `Activate.ps1` **is not recognized**, `$RepoRoot` is
+empty or wrong in this window, or `.venv` was not created. Set `$RepoRoot`
+again as in step A. If it is right and `.venv` is missing, run the install
+block above.
 
 If a package fails to install, send the package name and `requirements.txt` to
 your software administrator. Ask them to publish those exact versions in your
