@@ -203,10 +203,6 @@ What each line does:
   `-r requirements.txt` reads the pinned list. uv verifies the SHA-256 hash of
   the AgentOps Accelerator wheel and stops if it differs.
 
-In an authoring test on December 28, 2026, the uv path, including the uv
-installation, finished in 99 seconds. The equivalent pip installation took
-496 seconds.
-
 > **Note: if uv is not available or not approved.** Replace the last two lines
 > with one pip command. It installs the same pinned versions and checks the
 > same hash:
