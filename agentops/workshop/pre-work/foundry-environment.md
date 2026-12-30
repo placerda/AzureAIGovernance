@@ -436,9 +436,10 @@ not type the values again:
 - `$ResourceGroup`, `$FoundryResource` and `$ProjectName` are saved in the
   `azd` environment of the agent deployment, which needs the resource group,
   parent resource and project names.
-- `$ResourceGroup` and `$FoundryResource` also let the
-  [scoring model check](technical-setup.md) in the instructor technical setup
-  find the scoring deployment.
+- `$ResourceGroup` and `$FoundryResource` are also used in
+  [Add the class settings](technical-setup.md#4-add-the-class-settings) of the
+  instructor technical setup, together with `$JudgeDeployment`, to read the
+  scoring deployment for the Ship pipeline.
 - `$ProjectName` also confirms here that the endpoint belongs to the same
   project as the Project ID.
 
