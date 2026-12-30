@@ -691,11 +691,12 @@ The workshop organizer is the support contact.
 
 ### Rehearse with participant access
 
-The administrator has already assigned access during [environment setup](foundry-environment.md#4-give-people-access).
-Now sign in with the test account the administrator created for you, which has
-exactly the participant roles, and follow the draft invitation as a participant
-would. Do not use your own instructor account: it has broader permissions and
-can hide access problems.
+Follow the draft invitation as a participant would, with your own account.
+
+**Tip:** your account may have more permissions than the participants, for
+example **Owner**, and that can hide an access problem. If a colleague or one
+participant can do the pre-work and the Evaluate lab before class, that
+confirms participant access.
 
 The rehearsal shows that the labs work for one person. Whether the quota
 supports the whole class at once comes from the
@@ -704,8 +705,8 @@ supports the whole class at once comes from the
 <a id="open-the-project-and-files-with-the-test-account"></a>
 <a id="try-one-evaluation-with-participant-permissions"></a>
 
-1. **Open the project.** Open **Foundry project** from the invitation with the
-   test account and compare the displayed name with **Project name**.
+1. **Open the project.** Open **Foundry project** from the invitation and
+   compare the displayed name with **Project name**.
 2. **Complete the pre-work** for your modules from the invitation's link, on a
    machine like the ones participants will use. Use **Network access** first if
    a VPN is required.
@@ -721,8 +722,7 @@ supports the whole class at once comes from the
    Keep the `.local\workspace` folder until class. Its results are your
    fallback if a participant's run fails.
 4. **Ship:** follow [the Ship lab](../labs/02-ship/lab.md) with the alias
-   `rehearsal`. Push with the test account and approve with your own account,
-   as in class. Finish with one canceled run and one released run.
+   `rehearsal`. You push as a participant would and approve as the instructor. Finish with one canceled run and one released run.
 5. **Observe and Operate:** follow
    [the Observe and Operate lab](../labs/03-observe-operate/lab.md) with your
    `rehearsal` agent from Ship. Traces can take a few minutes to appear. Do

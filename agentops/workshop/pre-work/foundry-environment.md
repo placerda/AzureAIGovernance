@@ -247,8 +247,7 @@ workshop resource group, and keep its name for the next part. See
 
 **Protect the generative AI content.** Use the standard Azure Monitor log
 authorization model and configure `AppGenAIContent` as a protected table
-before the workshop. Validate trace access using the instructor's non-admin
-test account.
+before the workshop.
 
 1. In the workspace, open **Settings > Properties**. Keep **Access control
    mode** at **Use resource or workspace permissions**, and keep **Data
@@ -256,7 +255,7 @@ test account.
 2. Open **Settings > Tables**, select the ellipsis (**...**) next to
    `AppGenAIContent`, then **Manage table**. Set **Protection level** to
    **Protected** and select **Save**.
-3. After [step 4](#4-give-people-access), sign in with the test account. In
+3. After [step 4](#4-give-people-access), in
    Application Insights, open **Logs**, switch to **KQL mode** and run
    `genAIContent | take 5`. Rows appear once the help desk agent has been
    invoked. Run `AppGenAIContent | take 5` from the workspace's own **Logs**:
@@ -284,8 +283,7 @@ traces, so there are two places to assign roles: Foundry for the agent and
 models, and the Azure portal for the traces.
 
 **One set of roles for everyone.** This is a workshop on a dedicated resource
-group, so the instructor, the attendees and the instructor's test account all
-get the same roles.
+group, so the instructor and the attendees get the same roles.
 
 > [!NOTE]
 > **Class group or individual assignments.** If your organization allows it,
@@ -299,7 +297,7 @@ get the same roles.
 
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
-| Class group: instructor, attendees and test account | Foundry User | Parent Foundry resource, in Foundry | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
+| Class group: instructor and attendees | Foundry User | Parent Foundry resource, in Foundry | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
 | Class group, only when the class includes **Advanced** | Foundry Project Manager | Project, in the Azure portal | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
 
 **1. Foundry User on the parent resource (in Foundry)**
@@ -368,7 +366,7 @@ resources, so assign each role in the Azure portal, on the scope in the
 
 **Expected:** each scope's **Access control (IAM) > Role assignments** lists
 its role for the class group. New assignments can take up to 10 minutes to
-apply to log queries. Then run the test account check in
+apply to log queries. Then run the trace check in
 [step 3](#3-connect-monitoring). If **Add role assignment** is disabled, the
 resource group's access administrator must do it.
 

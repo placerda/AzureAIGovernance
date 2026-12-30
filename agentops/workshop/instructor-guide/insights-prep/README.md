@@ -82,10 +82,9 @@ scans or increase traffic during class to force a result.
 
 ## 4. Set the participant evidence route
 
-1. As the test participant, try the prepared insight, two Outlook traces and
-   the VPN control. The control is outside the Outlook group. Use native
-   evidence only if the existing participant account can open all three
-   traces and the insight.
+1. Try the prepared insight, two Outlook traces and the VPN control. The
+   control is outside the Outlook group. Use native evidence only if you can
+   open all three traces and the insight.
 2. Fill in **Insights evidence** under **Advanced settings** in the class
    invitation with the insight link, the training agent and version, and
    links to the two Outlook examples and the VPN control. If you have only

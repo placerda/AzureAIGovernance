@@ -39,7 +39,7 @@ python -m unittest discover agentops\workshop\labs\02-ship\class-repo\tests -v
 
 9. Rehearse one canceled run and one released run.
 10. Download the evaluation artifact and release manifest from the rehearsal.
-11. Test the invitation with participant-level repository and project access.
+11. Test the invitation in the rehearsal.
 
 The lab pins the beta `azure.ai.agents` extension at `1.0.0-beta.23`. The
 pipeline prints `azd ai agent version`. Rehearse again before delivery if the
