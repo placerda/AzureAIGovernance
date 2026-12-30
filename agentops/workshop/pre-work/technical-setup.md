@@ -404,20 +404,19 @@ where you build the files. Its name does not need to match the repository
 name.
 
 ```powershell
-Remove-Item "$HOME\agentops-ship-class" -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
+robocopy "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" /MIR /XF README.md
 Set-Location "$HOME\agentops-ship-class"
-Remove-Item README.md
 ```
 
-- `Remove-Item ... -Recurse -Force` deletes the folder left from an earlier
-  class, with everything inside it. `-ErrorAction SilentlyContinue` keeps it
-  quiet when there is no such folder.
-- `Copy-Item ... -Recurse` copies the seed folder, with all its files, to
-  `agentops-ship-class` in your user folder. `$HOME` is that user folder, for
-  example `C:\Users\maria`. PowerShell sets it for you.
-- `Set-Location` opens that folder, and `Remove-Item README.md` deletes the
-  seed's own instructions, which the class does not need.
+- `robocopy` copies the seed folder to `agentops-ship-class` in your user
+  folder. `$HOME` is that user folder, for example `C:\Users\maria`.
+  PowerShell sets it for you.
+- `/MIR` makes the folder an exact copy: it creates it if needed and deletes
+  anything left from an earlier class.
+- `/XF README.md` skips the seed's own instructions, which the class does not
+  need.
+- `robocopy` prints a summary table. That is its normal output.
+- `Set-Location` opens the folder.
 
 Replace `<Project endpoint>` with the one from **Manage > Project details**:
 
