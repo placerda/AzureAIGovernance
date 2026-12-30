@@ -434,8 +434,10 @@ git config --global user.email "<your email>"
 The repository is public, so use details you are fine publishing, such as your
 [GitHub no-reply email](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
 
-**a) Copy the starting files.** If the folder `agentops-ship-class` already
-exists in your user folder, move or remove it first.
+**a) Copy the starting files.** You build the files in a local folder,
+`agentops-ship-class`, then push them to the class repository in b). The local
+folder name does not need to match the repository name. If the folder already
+exists from an earlier class, delete it first.
 
 ```powershell
 Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
