@@ -399,14 +399,21 @@ Choose the pipeline tool the class will use, GitHub Actions or Azure Pipelines,
 and create an **empty** repository, with no
 README, `.gitignore` or license:
 
-- **GitHub Actions:** a **public** repository on github.com, under your own
-  account or an organization, named `agentops-ship-class-YYYYMMDD` with the
-  workshop date, for example `agentops-ship-class-20270115`.
+- **GitHub Actions:** a **public** repository on github.com, named
+  `agentops-ship-class-YYYYMMDD` with the workshop date, for example
+  `agentops-ship-class-20270115`.
   Why public: the lab pauses each release until someone approves it, using
   the GitHub rule **Required reviewers**. Public repositories have this rule
   on every plan. Private repositories have it only on GitHub Enterprise
   ([details](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers)).
   So use a private repository only if your organization has GitHub Enterprise.
+
+  Where to create it: that rule accepts at most six people or teams, and
+  teams exist only in organizations. So:
+  - **Up to six participants:** your own account works.
+  - **More than six:** use an organization, which can be a
+    [free one](https://github.com/account/organizations/new), and create a
+    team with all the participants, for example `agentops-class`.
 - **Azure Pipelines:** an Azure Repos repository in an Azure DevOps project the
   participants can use. When you create it, clear **Add a README**.
 
@@ -414,7 +421,8 @@ Give the participants write access:
 
 - **GitHub, repository under your account:** **Settings > Collaborators >
   Add people**. Each participant must accept the email invitation.
-- **GitHub, repository under an organization:** the **Write** role.
+- **GitHub, repository under an organization:** **Settings > Collaborators
+  and teams > Add teams**, select the participants' team and the **Write** role.
 - **Azure DevOps:** the project's **Contributors** group, which can also
   create pipelines.
 
@@ -602,8 +610,8 @@ change for that same identity. In a real rollout, environments usually bind to
 separate Foundry projects.
 
 - **GitHub Actions:** **Settings > Environments**, create `dev` with no rules,
-  then `production` with **Required reviewers** set to a team that contains
-  the participants.
+  then `production` with **Required reviewers**. Add the participants' team,
+  or, for a repository under your own account, each participant (up to six).
   Clear **Prevent self-review**, so each participant can approve their own release.
 - **Azure Pipelines:** **Pipelines > Environments**, create `dev` and
   `production`. On `production`, open **Approvals and checks > Approvals**, add
