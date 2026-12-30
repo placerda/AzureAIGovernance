@@ -446,7 +446,8 @@ Remove-Item README.md
 ```
 
 - `Copy-Item ... -Recurse` copies the seed folder, with all its files, to
-  `agentops-ship-class` in your user folder.
+  `agentops-ship-class` in your user folder. `$HOME` is that user folder, for
+  example `C:\Users\maria`. PowerShell sets it for you.
 - `Set-Location` opens that folder, and `Remove-Item README.md` deletes the
   seed's own instructions, which the class does not need.
 
