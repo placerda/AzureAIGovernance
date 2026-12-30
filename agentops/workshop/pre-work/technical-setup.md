@@ -48,8 +48,8 @@ and Operate, or Advanced.
 
 ### A. Get the course files and open PowerShell
 
-Open PowerShell and run `git --version`. If Git is missing, use the
-[Git installation instructions](README.md#use-a-prepared-machine-or-install-only-missing-tools).
+Open PowerShell and run `git --version`. If it is not recognized, install
+[Git for Windows](https://git-scm.com/download/win) and reopen PowerShell.
 Run one block at a time. If a command fails, stop before running the next one.
 
 #### Set the course folder
@@ -134,10 +134,16 @@ If you change course files, push them to `main` before the class.
 
 ### B. Install the deployment tools
 
-Follow the [Python 3.11 and Azure CLI tool checks](README.md#use-a-prepared-machine-or-install-only-missing-tools).
-Then run `azd version`. If it is not recognized, run `winget install microsoft.azd`
-or use the [Windows azd installer](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd?pivots=os-windows).
-If you install a tool, reopen PowerShell and set `$RepoRoot` again with the
+Run each check below. Install only the tool whose command is not recognized,
+then reopen PowerShell:
+
+| Tool | Check | If missing |
+| --- | --- | --- |
+| Python 3.11 | `py -3.11 --version` prints `Python 3.11.x` | Install the [Python install manager](https://www.python.org/downloads/windows/), then run `pymanager install 3.11` |
+| Azure CLI | `az version` prints `azure-cli` | Run the [Windows installer](https://aka.ms/installazurecliwindowsx64) |
+| Azure Developer CLI | `azd version` prints a version | Run `winget install microsoft.azd` |
+
+If you reopened PowerShell, set `$RepoRoot` again with the
 **Clone already exists** block in [Set the course folder](#set-the-course-folder).
 
 Check that Azure Developer CLI can deploy Foundry agents:
@@ -438,8 +444,20 @@ The starting files are already in the workshop files you downloaded in
 step 1, in the [class repository seed](../labs/02-ship/class-repo/README.md).
 You only copy that folder and push it.
 
-Before your first commit, follow **Tell Git who you are** in the
-[Ship pre-work](README.md#ship) if you have not set a Git name and email.
+Your commits need a Git name and email. Check with
+`git config --global user.name` and `git config --global user.email`. If one
+prints nothing, set it, each in its own command:
+
+```powershell
+git config --global user.name "<Your Name>"
+```
+
+```powershell
+git config --global user.email "<your email>"
+```
+
+The repository is public, so use details you are fine publishing, such as your
+[GitHub no-reply email](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
 
 **a) Copy the starting files.**
 
