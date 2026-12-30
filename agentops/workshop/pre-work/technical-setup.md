@@ -276,7 +276,7 @@ The **baseline** is the earlier version used for comparison. The **candidate**
 is the version participants will test.
 
 **Done on another page.** Open [help desk deployment](../labs/shared/helpdesk-agent/README.md)
-and follow steps 1 to 4. You deploy straight from your clone: the folder
+and follow steps 1 to 3. You deploy straight from your clone: the folder
 already holds the agent code and its deployment settings. It deploys the
 baseline and the candidate and sends test requests. Its last **Next** link
 brings you back here, to step 4.
@@ -301,27 +301,17 @@ Run the lab yourself once, exactly as participants will. This proves that
 the environment, the CLI and tracing work together, and your results are the
 fallback you show if a participant's run fails.
 
-1. **Create the workspace (lab actions 1 to 4).** You can use the PowerShell
-   window from the agent deployment or a new one, on another day. In a new
-   window, first set `$RepoRoot` with the **Clone already exists** block in
-   [Set the course folder](#set-the-course-folder), then check that the Azure
-   sign-in still works:
+1. **Create the workspace (lab actions 1 to 4).** Open PowerShell in the lab
+   folder as in [lab action 1](../labs/01-evaluate/lab.md), then check that
+   the Azure sign-in still works:
 
    ```powershell
-   az account show --query '{tenantId:tenantId,user:user.name}' --output table
+   az account show --output table
    ```
 
-   `az account show` prints the account the Azure CLI is signed in with.
-   `--query` keeps only the tenant and user, and `--output table` prints them
-   as a table. If it fails or shows another tenant, sign in again with the
-   commands in
+   It prints the account and subscription the Azure CLI uses. If it fails or
+   shows another tenant, sign in again with
    [Foundry environment step 5](foundry-environment.md#5-copy-the-project-values-and-sign-in).
-
-   Open the lab folder:
-
-   ```powershell
-   Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"
-   ```
 
    Then follow [the Evaluate lab](../labs/01-evaluate/lab.md) actions 2 to 4
    in this window. Action 2 explains each command and parameter. Paste these
@@ -350,10 +340,10 @@ fallback you show if a participant's run fails.
 
    **Opened a new PowerShell window after the baseline?** This happens when
    you close the window or restart the computer. The workspace and results are
-   saved, but the PowerShell variables are not. Set `$RepoRoot`, run
-   `Set-Location "$RepoRoot\agentops\workshop\labs\01-evaluate"`, run the first
-   block of lab action 2 again, then `Set-Location .local\workspace`, and run
-   the candidate. Do not run the baseline again.
+   saved, but the PowerShell variables are not. Open PowerShell in the lab
+   folder again as in lab action 1, run the first block of lab action 2 again,
+   then `Set-Location .local\workspace`, and run the candidate. Do not run the
+   baseline again.
 3. **Open the traces (lab step 5, actions 10 to 12).** **Expected:** the
    traces for `password-basic` and `vpn-ticket` open and show the same request
    and response. If they do not, fix monitoring before class
