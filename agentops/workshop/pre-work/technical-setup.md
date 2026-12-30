@@ -399,28 +399,29 @@ Choose the pipeline tool the class will use, GitHub Actions or Azure Pipelines,
 and create an **empty** repository, with no
 README, `.gitignore` or license:
 
-- **GitHub Actions:** a public GitHub repository, for example
+- **GitHub Actions:** a **public** GitHub repository, for example
   `agentops-ship-class`, in an organization the participants belong to.
-  If policy requires a private repository on GitHub.com, use GitHub Enterprise
-  with **Required reviewers** available for that repository. GitHub Team does
-  not support that rule for private repositories. See
-  [GitHub deployment protection rule availability](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers).
+  Why public: the lab pauses each release until someone approves it, using
+  the GitHub rule **Required reviewers**. Public repositories have this rule
+  on every plan. Private repositories have it only on GitHub Enterprise
+  ([details](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#required-reviewers)).
+  So use a private repository only if your organization has GitHub Enterprise.
 - **Azure Pipelines:** an Azure Repos repository in an Azure DevOps project the
   participants can use. When you create it, clear **Add a README**.
 
 Give the participants write access: the **Write** role on GitHub, or the
 project's **Contributors** group on Azure DevOps, which can also create pipelines.
 
-For a public GitHub repository, files and workflow run information are visible
-outside the class. The next step puts the Foundry project endpoint in
-`agentops.yaml`, and pipeline logs and artifacts can contain workshop details
-and evaluation results. Use only a dedicated workshop environment and
-synthetic data approved for public disclosure. Do not commit credentials,
-personal data or production information. Grant write access only to trusted
-participants because pipeline code can use the configured Azure identity and
-secrets. If the endpoint or expected outputs cannot be shared publicly, use a
-private repository with the required approval capability or choose Azure
-Pipelines before preparing the class.
+**If the repository is public, anyone can see it.** That includes the Foundry
+project endpoint, which goes into `agentops.yaml` in the next step, and the
+pipeline logs with the evaluation results. So:
+
+- Use only the workshop Foundry project and its fictional data. Never
+  credentials, personal data or production information.
+- Give write access only to the class participants. Anyone who can push can
+  run a pipeline that signs in to Azure.
+- If the endpoint cannot be public, use a private repository on GitHub
+  Enterprise, or Azure Pipelines.
 
 #### 2. Push the starting files
 
