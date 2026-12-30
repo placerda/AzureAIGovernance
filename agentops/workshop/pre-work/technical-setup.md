@@ -587,7 +587,8 @@ Nothing to prepare here: the access was given in
 ### Advanced (optional)
 
 Participants review a prepared insight, then add their own Outlook trace to a
-dataset. It continues each participant's Ship branch.
+dataset. They must have done Ship and Observe first, because Advanced keeps
+working in the branch and pipeline they created in Ship.
 
 Prepare the insight evidence with
 [Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
