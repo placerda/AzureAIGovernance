@@ -467,6 +467,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Azure Developer CLI cannot use the Azure CLI s
 **What this block does:** confirms that the project exists. Read-only.
 
 ```powershell
+if (-not $ProjectId) { throw 'No project values in this window. Run the first block of this step, or Load the saved project values if you already saved them.' }
 az resource show --ids $ProjectId --query id --output tsv
 if ($LASTEXITCODE -ne 0) { throw 'Project lookup failed. Check the Project ID and account with the administrator.' }
 "Resource group: $ResourceGroup | Parent resource: $FoundryResource | Project: $ProjectName"
@@ -483,6 +484,7 @@ folder, a file under its `.azure` folder that Git ignores. The agent deployment
 reads them from there. Creates nothing in Azure.
 
 ```powershell
+if (-not $ProjectId -or -not $RepoRoot) { throw 'Set $RepoRoot and run the first block of this step in this window first.' }
 $AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
 $Location = az resource show --ids $ProjectId --query location --output tsv
 azd env new agentops-workshop --subscription $SubscriptionId --location $Location --no-prompt --cwd $AgentFolder
@@ -530,6 +532,7 @@ Do not run the blocks above again.
 and selects the workshop subscription. Creates nothing in Azure.
 
 ```powershell
+if (-not $RepoRoot) { throw 'Set $RepoRoot with the Clone already exists block first.' }
 $AgentFolder = Join-Path $RepoRoot 'agentops\workshop\labs\shared\helpdesk-agent'
 $Saved = azd env get-values --cwd $AgentFolder --output json | ConvertFrom-Json
 if (-not $Saved.AZURE_AI_PROJECT_ID) { throw 'Nothing saved yet. Run Foundry environment step 5 first.' }
