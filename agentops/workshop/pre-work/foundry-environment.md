@@ -421,7 +421,13 @@ Replace each value between `< >` with yours, without the `< >`:
 
 ```powershell
 az login --tenant <Tenant ID>
+```
+
+```powershell
 az account set --subscription <Subscription ID>
+```
+
+```powershell
 azd config set auth.useAzCliAuth true
 ```
 

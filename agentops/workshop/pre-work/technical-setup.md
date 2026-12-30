@@ -506,6 +506,9 @@ or remove it first.
 Copy-Item "$RepoRoot\agentops\workshop\labs\02-ship\class-repo" "$HOME\agentops-ship-class" -Recurse
 Set-Location "$HOME\agentops-ship-class"
 Remove-Item README.md
+```
+
+```powershell
 (Get-Content agentops.yaml) -replace 'FOUNDRY_ENDPOINT', '<Project endpoint>' | Set-Content agentops.yaml
 ```
 
@@ -524,7 +527,13 @@ Replace `<class repository URL>` with the URL of the empty class repository.
 git init -b main
 git add -A
 git commit -m 'Prepare the Ship class repository'
+```
+
+```powershell
 git remote add origin <class repository URL>
+```
+
+```powershell
 git push -u origin main
 ```
 **Expected result:** the class repository shows `azure.yaml`, `agentops.yaml`,

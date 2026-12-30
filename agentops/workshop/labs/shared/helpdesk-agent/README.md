@@ -63,15 +63,37 @@ Copy these values from Foundry:
 | Region | The region you chose for the project, for example `westus3` |
 | Agent model deployment | **Build > Models > Deployments**, the `gpt-5.4-mini` deployment, normally `agentops-agent` |
 
-Run these commands, replacing each value between `< >` with yours, without the
-`< >`. They save the values for `azd` in this folder. They deploy nothing.
+Copy each command below, replace the value between `< >` with yours, without
+the `< >`, and press Enter. They save the values for `azd` in this folder.
+They deploy nothing.
+
+Not sure about the region? This command prints it:
+
+```powershell
+az resource show --ids <Project ID> --query location --output tsv
+```
 
 ```powershell
 azd env new agentops-workshop --subscription <Subscription ID> --location <Region>
+```
+
+```powershell
 azd env set AZURE_TENANT_ID <Tenant ID>
+```
+
+```powershell
 azd env set AZURE_AI_PROJECT_ID <Project ID>
+```
+
+```powershell
 azd env set AZURE_AI_PROJECT_ENDPOINT <Project endpoint>
+```
+
+```powershell
 azd env set FOUNDRY_PROJECT_ENDPOINT <Project endpoint>
+```
+
+```powershell
 azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME agentops-agent
 azd env get-values
 ```
@@ -87,7 +109,6 @@ azd env get-values
 inside this folder, which Git ignores, so you do not type them again. If
 `azd env new` says the environment already exists, run
 `azd env select agentops-workshop` instead and continue with the other lines.
-To find the region, run `az resource show --ids <Project ID> --query location --output tsv`.
 
 Foundry
 supplies the project endpoint and monitoring connection to the running agent
@@ -123,6 +144,9 @@ ticket. Replace `<baseline version>` with the number you wrote down:
 
 ```powershell
 azd ai agent invoke agentops-helpdesk --version <baseline version> --protocol responses --new-conversation 'How do I reset my password?'
+```
+
+```powershell
 azd ai agent invoke agentops-helpdesk --version <baseline version> --protocol responses --new-conversation 'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
 ```
 
@@ -175,6 +199,9 @@ Send it the same two requests, replacing `<candidate version>`:
 
 ```powershell
 azd ai agent invoke agentops-helpdesk --version <candidate version> --protocol responses --new-conversation 'How do I reset my password?'
+```
+
+```powershell
 azd ai agent invoke agentops-helpdesk --version <candidate version> --protocol responses --new-conversation 'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
 ```
 
@@ -201,8 +228,17 @@ not redeploy.
 ```powershell
 $Endpoint = azd env get-value AZURE_AI_PROJECT_ENDPOINT
 New-Item -ItemType Directory -Force ..\..\..\.local
+```
+
+```powershell
 "Baseline: $Endpoint/agents/agentops-helpdesk/versions/<baseline version>" | Set-Content ..\..\..\.local\versions.txt
+```
+
+```powershell
 "Candidate: $Endpoint/agents/agentops-helpdesk/versions/<candidate version>" | Add-Content ..\..\..\.local\versions.txt
+```
+
+```powershell
 Get-Content ..\..\..\.local\versions.txt
 ```
 
