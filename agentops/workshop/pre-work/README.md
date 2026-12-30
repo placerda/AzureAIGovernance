@@ -209,9 +209,18 @@ The `.venv` folder keeps the tool's Python packages separate from other projects
 > & "<repository folder>\agentops\workshop\.venv\Scripts\Activate.ps1"
 > ```
 >
-> Replace `<repository folder>` with the folder where you cloned or extracted
-> the repository. `&` runs the script at that path. Each lab also starts with
-> this step.
+> Replace `<repository folder>` with the full path of the `AzureAIGovernance`
+> folder, the one you cloned or extracted, which contains the `agentops`
+> folder. For example, if you cloned it into `C:\Users\maria\source`, the
+> command is:
+>
+> ```powershell
+> & "C:\Users\maria\source\AzureAIGovernance\agentops\workshop\.venv\Scripts\Activate.ps1"
+> ```
+>
+> To find the path, open the `AzureAIGovernance` folder in File Explorer and
+> click the address bar. `&` runs the script at that path. Each lab also starts
+> with this step.
 
 > **Note: if PowerShell says that running scripts is disabled.** Run this line
 > once in the window, then activate again:
