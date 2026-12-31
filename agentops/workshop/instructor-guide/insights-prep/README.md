@@ -75,9 +75,14 @@ pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion 
    - **Tool call.** In `execute_tool check_service_status`, the Outlook trace
      has `{"service": "Outlook"}` and `Only the simulated VPN service is supported.`
      The VPN trace has `{"service": "VPN"}` and `"status": "operational"`.
-2. Open the **Insights** tab. In **Settings > Monitor settings > Insights**,
-   add **Tool call failures** as a priority. Keep scheduling off and select
-   **Run now** once.
+2. Still in **agentops-helpdesk**, open the **Insights** tab, then
+   **Settings > Monitor settings > Insights**. Check three things and select
+   **Save**:
+   - **Judge model** is a GPT-5 or newer deployment.
+   - **Priorities** include **Tool call failures**. It is there by default.
+   - **Scheduled analysis** stays paused.
+
+   Close the settings and select **Run now** once.
 3. When the scan finishes (**History** icon), save the insight link and the
    three trace links.
 
