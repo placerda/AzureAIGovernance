@@ -550,21 +550,20 @@ azd env get-values
 In **Secrets and variables > Actions > Variables**, select **New repository
 variable** for each setting below. Use the exact names.
 
-**Copy these from the list, with the same name and value:**
-`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_LOCATION`,
-`AZURE_AI_PROJECT_ID`, `FOUNDRY_PROJECT_ENDPOINT` and
-`AZURE_AI_MODEL_DEPLOYMENT_NAME`.
-
-**Fill in these:**
-
-| Variable | Value | What it is for |
-| --- | --- | --- |
-| `AZURE_RESOURCE_GROUP` | The part of `AZURE_AI_PROJECT_ID` after `/resourceGroups/` | Where to publish |
-| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT` | The same value as `FOUNDRY_PROJECT_ENDPOINT` | Where to publish |
-| `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` | Which models |
-| `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini` | Which models |
-| `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of `AZURE_AI_PROJECT_ID` after `/accounts/` | Which models |
-| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 | How to sign in |
+| Variable | Value |
+| --- | --- |
+| `AZURE_TENANT_ID` | `AZURE_TENANT_ID` from the list |
+| `AZURE_SUBSCRIPTION_ID` | `AZURE_SUBSCRIPTION_ID` from the list |
+| `AZURE_LOCATION` | `AZURE_LOCATION` from the list |
+| `AZURE_AI_PROJECT_ID` | `AZURE_AI_PROJECT_ID` from the list |
+| `FOUNDRY_PROJECT_ENDPOINT` | `FOUNDRY_PROJECT_ENDPOINT` from the list |
+| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | `AZURE_AI_MODEL_DEPLOYMENT_NAME` from the list |
+| `AZURE_RESOURCE_GROUP` | The part of `AZURE_AI_PROJECT_ID` after `/resourceGroups/` |
+| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT` | The same value as `FOUNDRY_PROJECT_ENDPOINT` |
+| `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
+| `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini` |
+| `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of `AZURE_AI_PROJECT_ID` after `/accounts/` |
+| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 |
 
 <!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/06-variables.png
      Capture: Secrets and variables > Actions > Variables tab with all 12 variables.
