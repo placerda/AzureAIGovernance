@@ -468,10 +468,9 @@ fictional data.
 **AZURE ADMINISTRATOR.** The pipelines sign in to Azure with their own
 identity, never with a person's password.
 
-1. In the Azure portal, create an **App registration** with your alias and
-   the repository name, for example
-   `paulolacerda-agentops-ship-class-20270115`, so it is easy to find in a
-   shared tenant. Copy its **Application (client) ID**.
+1. In the Azure portal, create an **App registration** with the repository
+   name, for example `agentops-ship-class-20270115`. Copy its
+   **Application (client) ID**.
 2. Print the identifier GitHub uses for the class repository. Replace
    `<owner>/<repository>`, for example `placerda/agentops-ship-class-20270115`:
 
