@@ -78,7 +78,8 @@ pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion 
 2. Still in **agentops-helpdesk**, open the **Insights** tab, then
    **Settings > Monitor settings > Insights**. Check three things and select
    **Save**:
-   - **Judge model** is a GPT-5 or newer deployment.
+   - **Judge model** is `agentops-eval`, the workshop's scoring model. The
+     portal may preselect `agentops-agent`, the model the agent itself uses.
    - **Priorities** include **Tool call failures**. It is there by default.
    - **Scheduled analysis** stays paused.
 
