@@ -31,9 +31,13 @@ about Outlook. Prepare it before class: send traffic, run one scan, share the li
 
 ## 2. Send the traffic
 
-In File Explorer, open `agentops\workshop\instructor-guide\insights-prep` in
-your workshop clone. Enter `powershell` in the address bar. The commands below
-only work from this folder.
+Go to the script folder. `$RepoRoot` is your workshop clone, set in
+[Instructor technical setup](../../pre-work/technical-setup.md). If you opened
+a new PowerShell window, set it again first.
+
+```powershell
+Set-Location "$RepoRoot\agentops\workshop\instructor-guide\insights-prep"
+```
 
 Save the baseline URL from step 1. Replace `<baseline version URL>` before
 you run it:
