@@ -68,9 +68,10 @@ pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion 
 
 1. In Foundry, open **Build > Agents**, select the agent and open **Traces**.
    Open one Outlook trace and one VPN trace, and check two things:
-   - **Version.** The inner spans, such as `execute_tool check_service_status`,
-     show `gen_ai.agent.version` with the baseline number. Ignore the first
-     `invoke_agent` span: it shows the version the endpoint routes to.
+   - **Version.** The **Agent** column and the spans show the baseline number.
+     If the list shows another number, the endpoint is not pointed at the
+     baseline. Do [agent deployment step 4](../../labs/shared/helpdesk-agent/README.md#4-point-the-endpoint-to-the-baseline)
+     and send the traffic again.
    - **Tool call.** In `execute_tool check_service_status`, the Outlook trace
      has `{"service": "Outlook"}` and `Only the simulated VPN service is supported.`
      The VPN trace has `{"service": "VPN"}` and `"status": "operational"`.

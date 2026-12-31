@@ -36,6 +36,7 @@ simulations; do not use employee data.
 - [1. Connect the folder to your project](#1-connect-the-folder-to-your-project)
 - [2. Deploy and test the baseline](#2-deploy-and-test-the-baseline)
 - [3. Deploy and test the candidate](#3-deploy-and-test-the-candidate)
+- [4. Point the endpoint to the baseline](#4-point-the-endpoint-to-the-baseline)
 - [Optional: debug locally](#optional-debug-locally)
 - [Use these versions in the workshop](#use-these-versions-in-the-workshop)
 
@@ -236,6 +237,51 @@ Evaluate lab and the class invitation use them. If you lose one, do not
 redeploy: it is your **Project endpoint**, then
 `/agents/agentops-helpdesk/versions/` and the version number shown in
 **Build > Agents > agentops-helpdesk**.
+
+## 4. Point the endpoint to the baseline
+
+**Why:** by default, the agent's endpoint sends requests to the latest version,
+which is now the candidate. Foundry also labels every trace with the version
+the endpoint points to. Point it to the baseline, the released version in the
+workshop scenario. Requests that name a version, as every lab does, still reach
+that version.
+
+1. Open `azure.yaml` in this folder. Under `name: agentops-helpdesk`, before
+   `protocols:`, add this block. Replace `<baseline version>` with your
+   baseline number, for example `"1"`:
+
+   ```yaml
+           agentEndpoint:
+               versionSelector:
+                   versionSelectionRules:
+                       - type: FixedRatio
+                         agentVersion: "<baseline version>"
+                         trafficPercentage: 100
+   ```
+
+   - `agentEndpoint` sets where requests without a version go.
+   - `FixedRatio` with `trafficPercentage: 100` sends all of them to one version.
+   - `agentVersion` is that version. Type the number: `azd` variables do not
+     work here.
+
+2. Apply it. This updates only the endpoint and creates no new version:
+
+   ```powershell
+   azd ai agent endpoint update agentops-helpdesk --no-prompt
+   ```
+
+   `endpoint update` reads the block from `azure.yaml`. `--no-prompt` runs
+   without questions.
+
+3. Check it:
+
+   ```powershell
+   azd ai agent endpoint show agentops-helpdesk --output json --no-prompt
+   ```
+
+   **Expected:** `agent_version` shows your baseline number and
+   `traffic_percentage` shows `100`. Keep the block in `azure.yaml`, so a
+   later deploy keeps the same endpoint.
 
 **Next:** back to the instructor technical setup, [step 4: prepare your module](../../../pre-work/technical-setup.md#4-prepare-your-module).
 
