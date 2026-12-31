@@ -471,6 +471,8 @@ identity, never with a person's password.
 1. In the Azure portal, create an **App registration** with the repository
    name, for example `agentops-ship-class-20270115`. Copy its
    **Application (client) ID**.
+
+   ![App registration Overview page with the Application (client) ID highlighted](../assets/screenshots/ship/01-app-registration.png)
 2. Get the repository's **prefix**, the text that identifies it to Azure.
    Replace `<owner>/<repository>` with the class repository, for example
    `placerda/agentops-ship-class-20270115`. `<owner>` is your GitHub
@@ -483,16 +485,26 @@ identity, never with a person's password.
    `gh api` reads the repository's sign-in settings, and `--jq` keeps only
    the prefix. Copy the printed line, for example
    `repo:placerda@6265211/agentops-ship-class-20270115@1518612034`.
+
+   ![PowerShell output with the prefix highlighted](../assets/screenshots/ship/02-oidc-prefix.png)
 3. In the app registration, open **Certificates & secrets > Federated
-   credentials** and add two credentials with **Other issuer**, one for
-   each environment:
+   credentials > Add credential**. Add two credentials, one for each
+   environment:
 
    | Field | Credential 1 | Credential 2 |
    | --- | --- | --- |
+   | Federated credential scenario | **Other issuer** | the same |
    | Issuer | `https://token.actions.githubusercontent.com` | the same |
-   | Subject identifier | `<prefix>:environment:dev` | `<prefix>:environment:production` |
+   | Value | `<prefix>:environment:dev` | `<prefix>:environment:production` |
+   | Name | `github-dev` | `github-production` |
 
-   Replace `<prefix>` with the line you copied in item 2.
+   Replace `<prefix>` with the line you copied in item 2, and select **Add**.
+
+   ![Add a credential form with the scenario, issuer, value and name filled in](../assets/screenshots/ship/03-federated-credential.png)
+
+   **Expected result:** the **Federated credentials** tab lists both.
+
+   ![Federated credentials tab listing github-dev and github-production](../assets/screenshots/ship/04-credentials-created.png)
 4. Give the app registration these roles, with the same **Access control
    (IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
 
