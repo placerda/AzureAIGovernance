@@ -497,7 +497,8 @@ covered by those policies.
    **Client ID** from **Overview**.
 
    <p align="center">
-     <b>[Figure 1 pending: the managed identity Overview page, Client ID highlighted]</b>
+     <img src="../assets/screenshots/ship/01-managed-identity.png" alt="Managed identity Overview page" width="760"><br>
+     <sub><b>Figure 1.</b> The managed identity's <b>Overview</b> page. Copy the highlighted <b>Client ID</b>.</sub>
    </p>
 2. Get the repository's **prefix**, the text that identifies it to Azure.
    Replace `<owner>/<repository>` with the class repository, for example
@@ -517,20 +518,26 @@ covered by those policies.
      <sub><b>Figure 2.</b> The command and its output. The highlighted line is the prefix.</sub>
    </p>
 3. In the managed identity, open **Settings > Federated credentials > Add
-   credential**. Add two credentials, one for each environment:
+   credential**. Add two credentials, one for each environment. The prefix
+   from item 2 has the IDs: `repo:<owner>@<owner ID>/<repository>@<repository ID>`.
 
    | Field | Credential 1 | Credential 2 |
    | --- | --- | --- |
-   | Federated credential scenario | **Other** | the same |
-   | Issuer URL | `https://token.actions.githubusercontent.com` | the same |
-   | Subject identifier | `<prefix>:environment:dev` | `<prefix>:environment:production` |
+   | Federated credential scenario | **Configure a GitHub issued token to impersonate this managed identity and deploy to Azure** | the same |
+   | Organization | `<owner>` | the same |
+   | Organization ID | `<owner ID>` | the same |
+   | Repository | `<repository>` | the same |
+   | Repository ID | `<repository ID>` | the same |
+   | Entity | **Environment** | the same |
+   | Environment | `dev` | `production` |
    | Name | `github-dev` | `github-production` |
 
-   Replace `<prefix>` with the line you copied in item 2. Keep the default
-   **Audience** and select **Add**.
+   Check that **Subject identifier** shows the prefix plus `:environment:dev`
+   or `:environment:production`. Keep the other fields and select **Add**.
 
    <p align="center">
-     <b>[Figure 3 pending: the Add credential form for dev]</b>
+     <img src="../assets/screenshots/ship/03-federated-credential.png" alt="Add Federated Credential form" width="620"><br>
+     <sub><b>Figure 3.</b> Example for the <code>dev</code> credential. For <code>production</code>, change only <b>Environment</b> and <b>Name</b>.</sub>
    </p>
 
    **Expected result:** the **Federated credentials** page lists both.
