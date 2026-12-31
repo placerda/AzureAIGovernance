@@ -530,7 +530,16 @@ Everything here is in the class repository's **Settings** on GitHub.
 **a) Participants.** In **Collaborators > Add people**, add each participant.
 They get write access and must accept the email invitation before class.
 
-**b) Settings the pipeline reads.** Open the agent folder in PowerShell, as in
+<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/05-collaborators.png
+     Capture: Settings > Collaborators with one participant invited.
+     Caption: <b>Figure 5.</b> A participant invited on the <b>Collaborators</b> page. -->
+
+**b) Settings the pipeline reads.** The pipeline reads its settings from the
+repository, never from your computer. They answer four questions: where to
+publish the agent, which models to use, how to sign in to Azure, and where to
+send traces.
+
+Open the agent folder in PowerShell, as in
 [agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
 and print the values saved there:
 
@@ -538,30 +547,49 @@ and print the values saved there:
 azd env get-values
 ```
 
-In **Secrets and variables > Actions**, add each row below with its exact
-name. `APPLICATIONINSIGHTS_CONNECTION_STRING` goes on the **Secrets** tab,
-every other row on the **Variables** tab.
+In **Secrets and variables > Actions > Variables**, select **New repository
+variable** for each setting below. Use the exact names.
 
-| Setting name | Value |
-| --- | --- |
-| `AZURE_TENANT_ID` | `AZURE_TENANT_ID` from the list |
-| `AZURE_SUBSCRIPTION_ID` | `AZURE_SUBSCRIPTION_ID` from the list |
-| `AZURE_LOCATION` | `AZURE_LOCATION` from the list |
-| `AZURE_AI_PROJECT_ID` | `AZURE_AI_PROJECT_ID` from the list |
-| `AZURE_RESOURCE_GROUP` | The part of the Project ID after `/resourceGroups/` |
-| `FOUNDRY_PROJECT_ENDPOINT` | `FOUNDRY_PROJECT_ENDPOINT` from the list |
-| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT` | The same project endpoint |
-| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | `AZURE_AI_MODEL_DEPLOYMENT_NAME` from the list, normally `agentops-agent` |
-| `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
-| `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini`, the scoring model |
-| `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of the Project ID after `/accounts/` |
-| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 |
-| `APPLICATIONINSIGHTS_CONNECTION_STRING` | The **Connection String** on the Application Insights resource's **Overview** page |
+**Copy these from the list, with the same name and value:**
+`AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_LOCATION`,
+`AZURE_AI_PROJECT_ID`, `FOUNDRY_PROJECT_ENDPOINT` and
+`AZURE_AI_MODEL_DEPLOYMENT_NAME`.
+
+**Fill in these:**
+
+| Variable | Value | What it is for |
+| --- | --- | --- |
+| `AZURE_RESOURCE_GROUP` | The part of `AZURE_AI_PROJECT_ID` after `/resourceGroups/` | Where to publish |
+| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT` | The same value as `FOUNDRY_PROJECT_ENDPOINT` | Where to publish |
+| `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` | Which models |
+| `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini` | Which models |
+| `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of `AZURE_AI_PROJECT_ID` after `/accounts/` | Which models |
+| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 | How to sign in |
+
+<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/06-variables.png
+     Capture: Secrets and variables > Actions > Variables tab with all 12 variables.
+     Caption: <b>Figure 6.</b> The <b>Variables</b> tab with the 12 variables. -->
+
+Then open the **Secrets** tab and select **New repository secret**. Add
+`APPLICATIONINSIGHTS_CONNECTION_STRING` with the **Connection String** from the
+Application Insights resource's **Overview** page. It says where to send
+traces, and it is a secret because anyone with it can write to that resource.
+
+<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/07-secret.png
+     Capture: Secrets and variables > Actions > Secrets tab with the one secret.
+     Caption: <b>Figure 7.</b> The <b>Secrets</b> tab with the connection string. -->
+
+**Expected result:** 12 variables on the **Variables** tab and 1 secret on the
+**Secrets** tab.
 
 **c) Approval.** The pipeline pauses before each release until **you**
 approve it, for any class size. In **Environments**, create `dev` with no
 rules, then `production` with **Required reviewers** set to your own GitHub
 account.
+
+<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/08-environments.png
+     Capture: Settings > Environments > production with Required reviewers set.
+     Caption: <b>Figure 8.</b> The <code>production</code> environment with you as the required reviewer. -->
 
 ### Observe and Operate
 
