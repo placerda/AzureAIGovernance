@@ -18,9 +18,16 @@ about Outlook. Prepare it before class: send traffic, run one scan, share the li
   use the latest version deployed with `HELPDESK_VARIANT=baseline`.
 - Use a training project with no real traffic.
 - Check the [Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites).
-  The class group already has **Foundry Project Manager**
-  ([Foundry environment step 4](../../pre-work/foundry-environment.md#4-give-people-access)).
-  Do not add other permissions.
+  If you followed the [Foundry environment setup](../../pre-work/foundry-environment.md),
+  they are already in place:
+
+  | Check | Where |
+  | --- | --- |
+  | Supported region, for example `westus3` | Foundry resource **Overview** |
+  | A GPT-5 or newer deployment for the judge | **Models + endpoints** |
+  | Application Insights connected to the project | **Operate > Admin > Connected resources** |
+  | You have **Foundry Project Manager** on the project | [Step 4](../../pre-work/foundry-environment.md#4-give-people-access) |
+  | The project managed identity has **Foundry User**, **Reader** and **Privileged Monitoring Data Reader** | [Step 4](../../pre-work/foundry-environment.md#4-give-people-access) |
 
 ## 2. Send the traffic
 
