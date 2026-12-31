@@ -473,7 +473,8 @@ identity, never with a person's password.
    **Application (client) ID**.
 2. Get the repository's **prefix**, the text that identifies it to Azure.
    Replace `<owner>/<repository>` with the class repository, for example
-   `placerda/agentops-ship-class-20270115`:
+   `placerda/agentops-ship-class-20270115`. `<owner>` is your GitHub
+   account, or the organization if you created the repository there:
 
    ```powershell
    gh api repos/<owner>/<repository>/actions/oidc/customization/sub --jq .sub_claim_prefix
