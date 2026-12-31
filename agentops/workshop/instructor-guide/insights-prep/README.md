@@ -10,7 +10,11 @@ their own Outlook trace into a regression case. Seed and scan before class.
 
 - Use the workshop's deployed **synthetic help desk agent** in an approved
   Foundry training project with no real or unrelated traffic in the scan scope.
-  Get the exact `.../agents/<name>/versions/<number>` reference from
+  Use the **baseline** version, not the candidate. The baseline is the released
+  agent that the lab scenario describes: it reports the Outlook limitation
+  honestly and handles the VPN controls correctly. The candidate has deliberate
+  defects, so its VPN controls would not be a clean comparison. Get the exact
+  baseline `.../agents/<name>/versions/<number>` reference from
   [the help desk deployment's version record](../../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).
   Do not use a production agent.
 - Follow [Foundry Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites).
@@ -34,7 +38,7 @@ In your workshop clone, open PowerShell in
 Do a dry run of the fixed batch for the exact training version without sending requests:
 
 ```powershell
-$TrainingVersion = Read-Host 'Exact Foundry agent version URL from the workshop version record'
+$TrainingVersion = Read-Host 'Exact baseline version URL from the workshop version record'
 pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion
 ```
 
