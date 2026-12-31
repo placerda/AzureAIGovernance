@@ -53,8 +53,9 @@ requests, and the target version. It sends nothing:
 pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion
 ```
 
-Send the requests. The script asks for confirmation, then saves the Response
-IDs in `$HOME\agentops-insights-demo\responses.jsonl`:
+Send the requests. The script asks for confirmation, then sends the 16
+requests one by one. It saves each Response ID in `responses.jsonl`, in a new
+folder under `$HOME\agentops-insights-demo` named with the date and time:
 
 ```powershell
 pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion -Submit
