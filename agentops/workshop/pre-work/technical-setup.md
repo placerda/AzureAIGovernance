@@ -471,25 +471,35 @@ identity, never with a person's password.
 1. In the Azure portal, create an **App registration** with the repository
    name, for example `agentops-ship-class-20270115`. Copy its
    **Application (client) ID**.
-2. Print the identifier GitHub uses for the class repository. Replace
-   `<owner>/<repository>`, for example `placerda/agentops-ship-class-20270115`:
+2. Get the repository's **prefix**. When a pipeline signs in, GitHub sends
+   Azure a text that says which repository it comes from. Azure accepts the
+   sign-in only if that text matches what you enter in item 3. The prefix is
+   the start of that text, and you read it from GitHub with this command.
+   Replace `<owner>` with your GitHub account and `<repository>` with the
+   class repository name:
 
    ```powershell
    gh api repos/<owner>/<repository>/actions/oidc/customization/sub --jq .sub_claim_prefix
    ```
 
-   `gh api` reads the repository's sign-in setting from GitHub, and `--jq`
-   prints only the prefix, for example
-   `repo:contoso@5544123/agentops-ship-class-20270115@821093847`.
+   - `gh api repos/<owner>/<repository>/actions/oidc/customization/sub`
+     reads the repository's sign-in settings from GitHub.
+   - `--jq .sub_claim_prefix` prints only the prefix.
+
+   For example, `placerda/agentops-ship-class-20270115` prints
+   `repo:placerda@6265211/agentops-ship-class-20270115@1518612034`. The two
+   numbers are the IDs of the account and the repository. Copy the whole
+   line.
 3. In the app registration, open **Certificates & secrets > Federated
-   credentials** and add two credentials with **Other issuer**:
+   credentials** and add two credentials with **Other issuer**, one for
+   each environment:
 
    | Field | Credential 1 | Credential 2 |
    | --- | --- | --- |
    | Issuer | `https://token.actions.githubusercontent.com` | the same |
    | Subject identifier | `<prefix>:environment:dev` | `<prefix>:environment:production` |
 
-   `<prefix>` is the text printed in item 2.
+   Replace `<prefix>` with the line you copied in item 2.
 4. Give the app registration these roles, with the same **Access control
    (IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
 
