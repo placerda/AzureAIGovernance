@@ -64,19 +64,29 @@ foreach ($case in $cases) {
     $started = [datetime]::UtcNow.ToString('o')
     Write-Host "Invoking $($case.id)..."
     $rawLines = & azd ai agent invoke --agent-endpoint $invokeEndpoint --version $version `
-        --new-session --no-prompt --timeout 90 --output raw $case.prompt
-    if ($LASTEXITCODE -ne 0) {
-        throw "Invocation $($case.id) failed. Stop this batch and review existing receipts. Do not automatically retry."
+        --new-session --no-prompt --timeout 90 --output raw $case.prompt 2>&1
+    $exitCode = $LASTEXITCODE
+    $raw = ($rawLines | ForEach-Object { "$_" }) -join "`n"
+    if ($exitCode -ne 0) {
+        Write-Host $raw
+        throw "Invocation $($case.id) failed. Read the azd output above, stop this batch and review existing receipts. Do not automatically retry."
     }
-    $parts = ($rawLines -join "`n") -split '\r?\n\r?\n', 2
-    if ($parts.Count -ne 2) {
-        throw "Invocation $($case.id) did not return HTTP headers and a body. The batch is incomplete."
+    $parts = $raw -split '\n\s*\n', 2
+    if ($parts.Count -ne 2 -or $parts[0] -notmatch '(?m)^HTTP/\S+ 200') {
+        Write-Host $raw
+        throw "Invocation $($case.id) did not return HTTP 200 with a body. The batch is incomplete."
     }
-    $versionHeader = [regex]::Matches($parts[0], '(?im)^[^:\r\n]*agent-version:\s*(?<version>[^\r\n]+)$')
-    if ($versionHeader.Count -ne 1 -or $versionHeader[0].Groups['version'].Value.Trim() -cne $version) {
-        throw "Invocation $($case.id) did not prove the configured agent version. The batch is incomplete."
+    $body = $parts[1].Trim()
+    # azure.ai.agents 1.5+ streams server-sent events. Older builds return one JSON body.
+    if ($body -match '(?m)^event:') {
+        $completed = [regex]::Match($body, '(?m)^event:[ \t]*response\.completed[ \t]*\r?\ndata:[ \t]*(?<json>\{.+\})[ \t]*\r?$')
+        if (-not $completed.Success) {
+            throw "Invocation $($case.id) did not stream a response.completed event. The batch is incomplete."
+        }
+        $response = ($completed.Groups['json'].Value | ConvertFrom-Json -AsHashtable -ErrorAction Stop)['response']
+    } else {
+        $response = $body | ConvertFrom-Json -AsHashtable -ErrorAction Stop
     }
-    $response = $parts[1] | ConvertFrom-Json -AsHashtable -ErrorAction Stop
     if ($response -isnot [System.Collections.IDictionary] -or
         $response['status'] -cne 'completed' -or
         $response['id'] -isnot [string] -or [string]::IsNullOrWhiteSpace($response['id'])) {
@@ -90,10 +100,10 @@ foreach ($case in $cases) {
         case_id = $case.id
         group = $case.group
         started_utc = $started
-        agent_version = $version
+        requested_agent_version = $version
         response_id = $responseId
     } | ConvertTo-Json -Compress | Add-Content -LiteralPath $receipt -Encoding utf8
 }
 
 Write-Host "Recorded $($seenIds.Count) completed responses: $receipt"
-Write-Host 'Next: verify the correlated tool spans in Foundry before running an Insights scan.'
+Write-Host 'Next: open these Response IDs in Foundry Traces. Confirm the agent version and the check_service_status span before running an Insights scan.'
