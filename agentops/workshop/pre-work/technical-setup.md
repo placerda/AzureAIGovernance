@@ -490,8 +490,8 @@ identity, never with a person's password.
    `repo:placerda@6265211/agentops-ship-class-20270115@1518612034`.
 
    <p align="center">
-     <img src="../assets/screenshots/ship/02-oidc-prefix.png" alt="Command output with the prefix" width="760"><br>
-     <sub><b>Figure 2.</b> Example output. The highlighted line is the prefix.</sub>
+     <img src="../assets/screenshots/ship/02-oidc-prefix.png" alt="Prefix printed by the command" width="680"><br>
+     <sub><b>Figure 2.</b> Example of the prefix the command prints.</sub>
    </p>
 3. In the app registration, open **Certificates & secrets > Federated
    credentials > Add credential**. Add two credentials, one for each
