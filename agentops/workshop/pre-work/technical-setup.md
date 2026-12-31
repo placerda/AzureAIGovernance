@@ -471,25 +471,17 @@ identity, never with a person's password.
 1. In the Azure portal, create an **App registration** with the repository
    name, for example `agentops-ship-class-20270115`. Copy its
    **Application (client) ID**.
-2. Get the repository's **prefix**. When a pipeline signs in, GitHub sends
-   Azure a text that says which repository it comes from. Azure accepts the
-   sign-in only if that text matches what you enter in item 3. The prefix is
-   the start of that text, and you read it from GitHub with this command.
-   Replace `<owner>` with your GitHub account and `<repository>` with the
-   class repository name:
+2. Get the repository's **prefix**, the text that identifies it to Azure.
+   Replace `<owner>/<repository>` with the class repository, for example
+   `placerda/agentops-ship-class-20270115`:
 
    ```powershell
    gh api repos/<owner>/<repository>/actions/oidc/customization/sub --jq .sub_claim_prefix
    ```
 
-   - `gh api repos/<owner>/<repository>/actions/oidc/customization/sub`
-     reads the repository's sign-in settings from GitHub.
-   - `--jq .sub_claim_prefix` prints only the prefix.
-
-   For example, `placerda/agentops-ship-class-20270115` prints
-   `repo:placerda@6265211/agentops-ship-class-20270115@1518612034`. The two
-   numbers are the IDs of the account and the repository. Copy the whole
-   line.
+   `gh api` reads the repository's sign-in settings, and `--jq` keeps only
+   the prefix. Copy the printed line, for example
+   `repo:placerda@6265211/agentops-ship-class-20270115@1518612034`.
 3. In the app registration, open **Certificates & secrets > Federated
    credentials** and add two credentials with **Other issuer**, one for
    each environment:
