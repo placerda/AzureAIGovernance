@@ -27,11 +27,12 @@ about Outlook. Prepare it before class: send traffic, run one scan, share the li
 Open PowerShell in `agentops\workshop\instructor-guide\insights-prep`.
 
 ```powershell
-$TrainingVersion = Read-Host 'Baseline version URL'
+$TrainingVersion = '<baseline version URL>'
 pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion
 pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion -Submit
 ```
 
+- Replace `<baseline version URL>` with the URL from step 1.
 - `-AgentVersionUrl` is the baseline version that receives the requests.
 - Without `-Submit`, the script only prints the plan: 12 Outlook requests and
   4 VPN requests. Check the target.
