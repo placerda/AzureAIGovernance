@@ -530,9 +530,10 @@ Everything here is in the class repository's **Settings** on GitHub.
 **a) Participants.** In **Collaborators > Add people**, add each participant.
 They get write access and must accept the email invitation before class.
 
-<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/05-collaborators.png
-     Capture: Settings > Collaborators with one participant invited.
-     Caption: <b>Figure 5.</b> A participant invited on the <b>Collaborators</b> page. -->
+<p align="center">
+  <img src="../assets/screenshots/ship/05-collaborators.png" alt="Collaborators page" width="820"><br>
+  <sub><b>Figure 5.</b> The <b>Collaborators</b> page. Select <b>Add people</b> to invite each participant.</sub>
+</p>
 
 **b) Settings the pipeline reads.** The pipeline reads its settings from the
 repository, never from your computer. They answer four questions: where to
@@ -570,13 +571,15 @@ your Application Insights. Every other row is a variable.
 | `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | **Secret.** The **Connection String** on the Application Insights resource's **Overview** page |
 
-<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/06-variables.png
-     Capture: Secrets and variables > Actions > Variables tab with all 12 variables.
-     Caption: <b>Figure 6.</b> The <b>Variables</b> tab with the 12 variables. -->
+<p align="center">
+  <img src="../assets/screenshots/ship/06-variables.png" alt="Variables tab" width="820"><br>
+  <sub><b>Figure 6.</b> The 12 variables on the <b>Variables</b> tab. Some values are blurred.</sub>
+</p>
 
-<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/07-secret.png
-     Capture: Secrets and variables > Actions > Secrets tab with the one secret.
-     Caption: <b>Figure 7.</b> The <b>Secrets</b> tab with the connection string. -->
+<p align="center">
+  <img src="../assets/screenshots/ship/07-secret.png" alt="Secrets tab" width="820"><br>
+  <sub><b>Figure 7.</b> The secret on the <b>Secrets</b> tab.</sub>
+</p>
 
 **Expected result:** 12 variables on the **Variables** tab and 1 secret on the
 **Secrets** tab.
@@ -586,9 +589,10 @@ approve it, for any class size. In **Environments**, create `dev` with no
 rules, then `production` with **Required reviewers** set to your own GitHub
 account.
 
-<!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/08-environments.png
-     Capture: Settings > Environments > production with Required reviewers set.
-     Caption: <b>Figure 8.</b> The <code>production</code> environment with you as the required reviewer. -->
+<p align="center">
+  <img src="../assets/screenshots/ship/08-environments.png" alt="production environment" width="820"><br>
+  <sub><b>Figure 8.</b> The <code>production</code> environment, with you as the only required reviewer. Select <b>Save protection rules</b>.</sub>
+</p>
 
 ### Observe and Operate
 
