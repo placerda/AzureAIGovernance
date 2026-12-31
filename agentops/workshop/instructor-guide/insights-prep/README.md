@@ -67,9 +67,13 @@ pwsh -NoProfile -File .\Seed-InsightsDemo.ps1 -AgentVersionUrl $TrainingVersion 
 ## 3. Run the scan
 
 1. In Foundry, open **Build > Agents**, select the agent and open **Traces**.
-   Open two Outlook traces and one VPN trace. The `check_service_status` span
-   shows `service="outlook"` with `Only the simulated VPN service is supported.`
-   for Outlook, and a normal result for VPN.
+   Open one Outlook trace and one VPN trace, and check two things:
+   - **Version.** The inner spans, such as `execute_tool check_service_status`,
+     show `gen_ai.agent.version` with the baseline number. Ignore the first
+     `invoke_agent` span: it shows the version the endpoint routes to.
+   - **Tool call.** In `execute_tool check_service_status`, the Outlook trace
+     has `{"service": "Outlook"}` and `Only the simulated VPN service is supported.`
+     The VPN trace has `{"service": "VPN"}` and `"status": "operational"`.
 2. Open the **Insights** tab. In **Settings > Monitor settings > Insights**,
    add **Tool call failures** as a priority. Keep scheduling off and select
    **Run now** once.
