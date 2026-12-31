@@ -472,7 +472,10 @@ identity, never with a person's password.
    name, for example `agentops-ship-class-20270115`. Copy its
    **Application (client) ID**.
 
-   ![App registration Overview page with the Application (client) ID highlighted](../assets/screenshots/ship/01-app-registration.png)
+   <p align="center">
+     <img src="../assets/screenshots/ship/01-app-registration.png" alt="App registration Overview page" width="760"><br>
+     <sub><b>Figure 1.</b> The app registration's <b>Overview</b> page. Copy the highlighted <b>Application (client) ID</b>.</sub>
+   </p>
 2. Get the repository's **prefix**, the text that identifies it to Azure.
    Replace `<owner>/<repository>` with the class repository, for example
    `placerda/agentops-ship-class-20270115`. `<owner>` is your GitHub
@@ -486,7 +489,10 @@ identity, never with a person's password.
    the prefix. Copy the printed line, for example
    `repo:placerda@6265211/agentops-ship-class-20270115@1518612034`.
 
-   ![PowerShell output with the prefix highlighted](../assets/screenshots/ship/02-oidc-prefix.png)
+   <p align="center">
+     <img src="../assets/screenshots/ship/02-oidc-prefix.png" alt="Command output with the prefix" width="760"><br>
+     <sub><b>Figure 2.</b> Example output. The highlighted line is the prefix.</sub>
+   </p>
 3. In the app registration, open **Certificates & secrets > Federated
    credentials > Add credential**. Add two credentials, one for each
    environment:
@@ -500,11 +506,17 @@ identity, never with a person's password.
 
    Replace `<prefix>` with the line you copied in item 2, and select **Add**.
 
-   ![Add a credential form with the scenario, issuer, value and name filled in](../assets/screenshots/ship/03-federated-credential.png)
+   <p align="center">
+     <img src="../assets/screenshots/ship/03-federated-credential.png" alt="Add a credential form" width="560"><br>
+     <sub><b>Figure 3.</b> Example for the <code>dev</code> credential. For <code>production</code>, change only <b>Value</b> and <b>Name</b>.</sub>
+   </p>
 
    **Expected result:** the **Federated credentials** tab lists both.
 
-   ![Federated credentials tab listing github-dev and github-production](../assets/screenshots/ship/04-credentials-created.png)
+   <p align="center">
+     <img src="../assets/screenshots/ship/04-credentials-created.png" alt="Federated credentials tab" width="760"><br>
+     <sub><b>Figure 4.</b> Both credentials on the <b>Federated credentials</b> tab.</sub>
+   </p>
 4. Give the app registration these roles, with the same **Access control
    (IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
 
