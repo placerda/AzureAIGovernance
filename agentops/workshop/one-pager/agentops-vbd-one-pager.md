@@ -86,5 +86,5 @@ to its own projects.
 
 **Additional 3h 5m hands-on (level 400).**
 
-Turn one incident into a regression gate, prove containment, restore production,
-and retain recovery evidence and a tested runbook.
+Turn one incident into a regression gate and a tested runbook. Without Ship,
+improve the agent with Foundry Insights and Agent Optimizer (2h).

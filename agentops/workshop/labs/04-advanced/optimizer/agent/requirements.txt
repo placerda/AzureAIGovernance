@@ -1,0 +1,4 @@
+agent-framework-foundry==2.1.0
+agent-framework-foundry-hosting-responses==1.0.0rc2
+azure-ai-agentserver-optimization==1.0.0b1
+azure-identity>=1.17,<2

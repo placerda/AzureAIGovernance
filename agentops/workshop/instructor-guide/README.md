@@ -199,6 +199,13 @@ the core workshop, at level 400: allow an additional 185 minutes hands-on or
 one hour as a demo. Its preparation is in step 4 of the **Instructor technical
 setup**.
 
+Participants who did not take Ship can take **Advanced without Ship**
+instead, in 120 minutes. Each one gets a copy of the agent. They triage a
+real Foundry Insights finding, run Agent Optimizer, test the candidate on a
+holdout and decide whether to promote it. Teach the main point: an
+Optimizer winner is a proposal, and the evaluator decides what it improves.
+Its preparation is also in step 4 of the **Instructor technical setup**.
+
 ## What to open next
 
 After this page, open the materials in this order. They follow the four stages

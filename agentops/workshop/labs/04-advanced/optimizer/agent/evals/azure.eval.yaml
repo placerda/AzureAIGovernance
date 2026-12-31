@@ -1,0 +1,16 @@
+# Reviewed evaluation assets for the Advanced Optimizer exercise.
+# `azd ai eval init` adds the evaluations to this file.
+datasets:
+  - name: optimizer-tuning
+    file: ./datasets/optimizer-tuning.jsonl
+  - name: optimizer-holdout
+    file: ./datasets/optimizer-holdout.jsonl
+evaluators:
+  - name: helpdesk-policy
+    source: ./evaluators/helpdesk-policy.json
+    displayName: helpdesk-policy
+    categories:
+      - quality
+      - agents
+    supportedEvaluationLevels:
+      - turn

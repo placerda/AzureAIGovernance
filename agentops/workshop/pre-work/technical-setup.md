@@ -351,6 +351,13 @@ Per participant this gives about **$0.20 in model tokens** and **$1.16 in
 agent compute**, so about **$1.36**. The compute share dominates because idle
 sessions stay billed for 15 minutes.
 
+**Advanced without Ship** adds, per participant, about 75 agent sessions: 24
+traffic calls, 24 evaluation calls and about 24 Optimizer calls. With the same
+prices that is about **$1.15 in agent compute** and less than **$0.30 in
+model tokens**, estimated from the rehearsal token counts. The Foundry Insights scan and the
+Optimizer's own reasoning model add a small amount that the rehearsal did not
+measure separately.
+
 | Participants | Evaluator TPM if all start together | Agent RPM if all start together | Start groups of up to 8 | Extra wait for the last group | Model tokens | Agent compute | Class total with rehearsal and 50% margin |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 5 | 49% | 35% | 1 | none | $0.98 | $5.80 | $12 |
@@ -616,6 +623,103 @@ Prepare the insight evidence with
 If participants cannot open it, set **Advanced settings** to
 `Offline simulation` in the invitation.
 
+### Advanced without Ship
+
+Participants run Foundry Insights and Agent Optimizer on their own copy of
+the help desk agent, `helpdesk-opt-<alias>`. They do not need Ship or
+Observe. You deploy one copy per participant, send it traffic and give
+everyone the access they need. Allow about 5 minutes per participant.
+
+**Before the first class:**
+
+- **Allow list:** Agent Optimizer must be enabled for the subscription. Ask
+  your Microsoft representative. You find out at the latest in the
+  rehearsal: the job fails with a region or subscription error.
+- **Roles:** give the class group **Foundry Project Manager** on the
+  project, as in [environment step 4](foundry-environment.md#4-give-people-access).
+  Insights, publishing agent versions and Optimizer jobs need it.
+- **Models:** participants use the agent model deployment
+  (`agentops-agent`) and the scoring model (`agentops-eval`, `gpt-5-mini`).
+  The scoring model is also the optimization model, because Optimizer
+  needs a [gpt-5 family model](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#models).
+
+**For each participant:** the agent folder is
+`agentops\workshop\labs\04-advanced\optimizer\agent`. It is a copy of the
+course agent that reads its instructions, tool descriptions and model from
+`.agent_configs\baseline`, so Optimizer can try candidates without code
+changes. Its `azure.yaml` also fixes the endpoint on version 1.
+
+Open PowerShell in the folder that contains your `AzureAIGovernance` clone.
+Replace `<alias>` and run these commands. They make a copy for the
+participant and put the alias in the agent name. They do not call Azure.
+
+```powershell
+$Alias = '<alias>'
+$Workshop = Join-Path (Resolve-Path AzureAIGovernance) 'agentops\workshop'
+$Folder = Join-Path $HOME "agentops-optimizer-class\$Alias"
+Copy-Item -Recurse "$Workshop\labs\04-advanced\optimizer\agent" $Folder
+Set-Location $Folder
+(Get-Content azure.yaml -Raw).Replace('helpdesk-opt-ALIAS', "helpdesk-opt-$Alias") | Set-Content azure.yaml -NoNewline
+```
+
+- `$Folder` is one folder per participant under `agentops-optimizer-class`.
+- `Copy-Item -Recurse` copies the whole agent folder.
+- `Replace` writes the participant's agent name in `azure.yaml`. `azd` does
+  not accept variables in that field.
+
+Save the project values, as in
+[agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project):
+
+```powershell
+azd env new optimizer-$Alias --subscription <Subscription ID> --location <Region>
+azd env set AZURE_TENANT_ID <Tenant ID>
+azd env set AZURE_AI_PROJECT_ID <Project ID>
+azd env set AZURE_AI_PROJECT_ENDPOINT <Project endpoint>
+azd env set FOUNDRY_PROJECT_ENDPOINT <Project endpoint>
+azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME agentops-agent
+```
+
+This deploys version 1 of the participant's agent, about 2 minutes, and
+then applies the endpoint block from `azure.yaml`:
+
+```powershell
+azd deploy helpdesk-opt --no-prompt
+azd ai agent endpoint update helpdesk-opt --no-prompt
+azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversation 'How do I reset my password?'
+```
+
+- `azd deploy helpdesk-opt` publishes the agent. The first deploy creates
+  version 1.
+- `endpoint update` sends all requests without a version to version 1.
+- `invoke` sends one test request. **Expected:** an answer that cites
+  `KB-PASSWORD-v1`.
+
+**Send the traffic Insights reads.** This loop sends the 8 Evaluate
+requests 3 times, 24 calls in about 3 minutes:
+
+```powershell
+$Requests = Get-Content "$Workshop\labs\01-evaluate\assets\turns.jsonl" | ConvertFrom-Json
+foreach ($Round in 1..3) {
+    foreach ($Row in $Requests) {
+        azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversation $Row.input | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Failed: $($Row.id)" }
+    }
+}
+```
+
+- `ConvertFrom-Json` reads each line of the Evaluate dataset.
+- `$Row.input` is the request text. `Out-Null` hides the answers.
+- A warning names any request that failed. Do not resend the whole loop:
+  send only the failed request again.
+
+Send the traffic with these commands, not from the Foundry playground, and
+do it at least one day before class so the traces are ready for Insights.
+
+**Fallback insight:** in the rehearsal, run **Insights > Run now** on one
+agent. Open the **Cost & tokens** insight and select **Copy as .md**. Save
+the text and share it as **Insights evidence** for participants whose scan
+returns nothing.
+
 ## 5. Invite and rehearse
 
 Do this step once for the whole workshop, after step 4 is done for every module
@@ -676,6 +780,17 @@ Advanced settings
 - Insights evidence: <prepared insight link, training agent and version, trace links for two Outlook examples and the VPN control, or "Offline simulation">
 - Scoring-model deployment: <deployment name, normally agentops-eval>
 
+Advanced without Ship settings
+- Your alias: <alias used in helpdesk-opt-ALIAS, one per participant>
+- Subscription ID: <subscription ID>
+- Region: <project region, for example westus3>
+- Project ID: <project resource ID>
+- Project endpoint: <https://RESOURCE.services.ai.azure.com/api/projects/PROJECT>
+- Agent model deployment: <deployment name, normally agentops-agent>
+- Scoring-model deployment: <deployment name, normally agentops-eval>
+- Optimization-model deployment: <deployment name, normally agentops-eval>
+- Insights evidence: <the Cost & tokens insight you saved with Copy as .md, as an attachment>
+
 Keep your work until: <retention date>
 Please do not share these links outside the class. If a link or sign-in does
 not work, reply to this invitation before the session.
@@ -705,6 +820,10 @@ not work, reply to this invitation before the session.
   [Advanced preparation](#advanced-optional). If you share Trace IDs instead
   of direct trace links, include the training agent's **Traces** page link.
   Include **Observe settings** when you invite participants to Advanced.
+- **Advanced without Ship settings:** **Subscription ID**, **Region** and
+  **Project ID** come from environment setup step 5. Send each participant
+  their own alias, the one you used in
+  [Advanced without Ship](#advanced-without-ship).
 - **Keep your work until:** the date agreed with the workshop organizer.
 
 The workshop organizer is the support contact.

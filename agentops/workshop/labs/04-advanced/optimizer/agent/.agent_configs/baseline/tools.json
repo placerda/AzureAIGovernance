@@ -1,0 +1,55 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "lookup_article",
+      "description": "Return the knowledge article for one supported topic.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": ["password", "vpn", "software"],
+            "description": "The help desk topic."
+          }
+        },
+        "required": ["topic"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "check_service_status",
+      "description": "Return the simulated status of a named service.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "The service name, for example vpn."
+          }
+        },
+        "required": ["service"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_ticket",
+      "description": "Create a simulated ticket in the queue for one supported category.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["password", "vpn", "software"],
+            "description": "The ticket category."
+          }
+        },
+        "required": ["category"]
+      }
+    }
+  }
+]

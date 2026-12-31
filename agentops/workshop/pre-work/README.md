@@ -7,8 +7,8 @@ Complete the common preparation, then only the sections for your modules.
 
 **Watching a demo?** Just read the invitation; no other pre-work is needed.
 Instructors start with [their own guide](../instructor-guide/README.md).
-Taking only the local Optimizer exercise? Go straight to
-[Optimizer practice (optional)](#optimizer-practice-optional).
+Taking Advanced without Ship? Do the common preparation, then go to
+[Advanced without Ship](#advanced-without-ship).
 
 After preparation, return to the [numbered labs](../labs/README.md):
 Evaluate, Ship, then Observe and Operate. Complete only the modules selected
@@ -21,7 +21,7 @@ for your session; Advanced is optional.
 - [Ship](#ship)
 - [Observe and Operate](#observe-and-operate)
 - [Advanced (optional)](#advanced-optional)
-- [Optimizer practice (optional)](#optimizer-practice-optional)
+- [Advanced without Ship](#advanced-without-ship)
 - [Ready for the workshop?](#ready-for-the-workshop)
 - [Keep your files for the next activity](#keep-your-files-for-the-next-activity)
 
@@ -45,6 +45,7 @@ from the invitation:
 | [Ship](#ship) | **Ship settings** | Build a release pipeline and release your own agent |
 | [Observe and Operate](#observe-and-operate) | **Observe settings** | Investigate a complaint with traces, a query and an alert |
 | [Advanced](#advanced-optional) | **Advanced settings**, your Ship branch and your Outlook trace | Prioritize the issue, build a regression gate and recover from a bad release |
+| [Advanced without Ship](#advanced-without-ship) | **Advanced without Ship settings** | Triage a Foundry Insights finding, run Agent Optimizer and decide whether to promote |
 
 **Can't open a link?** Reply to the invitation's organizer before the session.
 They will arrange access.
@@ -64,7 +65,7 @@ output is missing or whose command is not recognized.
 | Git | Run the [Git for Windows installer](https://git-scm.com/download/win), then reopen PowerShell | `git --version` prints `git version` |
 | Python 3.11 | Install the [Python install manager for Windows](https://www.python.org/downloads/windows/), then run `pymanager install 3.11` | `py -3.11 --version` prints `Python 3.11.x` |
 | Azure CLI | Run the [official Windows installer](https://aka.ms/installazurecliwindowsx64), then reopen PowerShell | `az version` prints version details containing `azure-cli` |
-| Azure Developer CLI (`azd`), for Observe and Operate | Run `winget install microsoft.azd`, then reopen PowerShell | `azd version` prints version details |
+| Azure Developer CLI (`azd`), for Observe and Operate and Advanced without Ship | Run `winget install microsoft.azd`, then reopen PowerShell | `azd version` prints version details |
 
 VS Code is a convenient editor, **not a requirement**. Use
 [VS Code](https://code.visualstudio.com/download) or an editor you already have.
@@ -300,7 +301,8 @@ delete your copies.
 
 ## Advanced (optional)
 
-Advanced continues your Ship branch and pipeline. Finish the
+Advanced continues your Ship branch and pipeline. Did not take Ship? Use
+[Advanced without Ship](#advanced-without-ship) instead. Finish the
 [Ship](../labs/02-ship/lab.md) and [Observe and Operate](../labs/03-observe-operate/lab.md)
 labs first. Keep `response-notes.md` with the Outlook Trace ID, agent
 version and proposed regression case. In the assigned Foundry project,
@@ -321,19 +323,116 @@ deletes the dataset version. Telemetry retention does not remove it.
 Add only your synthetic Outlook trace, and apply the **Trace data decision**
 from Observe and Operate to the dataset row.
 
-## Optimizer practice (optional)
+## Advanced without Ship
 
-**PARTICIPANT:** From [Get the lab files](#get-the-lab-files), follow only the
-repository download steps. Open `agentops/workshop/labs/04-advanced/optimizer`
-and look for `lab.md`, `tuning.csv`, and `holdout.csv`. If your download does not
-include them, use the workshop revision named in your invitation or ask the
-instructor for it.
+This route of Advanced uses your own copy of the help desk agent, prepared
+by the instructor. You do not need Ship or Observe and Operate, and you do
+not need the AgentOps Accelerator CLI.
 
-**INSTRUCTOR/ADMIN:** Name the workshop revision containing the exercise in
-the invitation. No Foundry project, Azure sign-in, Accelerator installation,
-or earlier module is required for this local exercise.
+**INSTRUCTOR/ADMIN:** deploys `helpdesk-opt-<alias>` for each participant,
+sends it synthetic traffic and fills in **Advanced without Ship settings**
+in the invitation. See the
+[Instructor technical setup](technical-setup.md#advanced-without-ship).
 
-Start [Decide whether to promote an Optimizer candidate](../labs/04-advanced/optimizer/lab.md).
+**PARTICIPANT:** do the steps below before the session.
+
+### Install azd and its two Foundry extensions
+
+Install the Azure Developer CLI if `azd version` is not recognized: run
+`winget install microsoft.azd`, then reopen PowerShell. Then run:
+
+```powershell
+azd version
+azd extension install microsoft.foundry
+azd extension install azure.ai.evaluations
+```
+
+- `azd version` must print `1.37.0` or later.
+- `microsoft.foundry` adds `azd ai agent`, including `azd ai agent optimize`.
+- `azure.ai.evaluations` adds `azd ai eval`.
+
+If an extension is already installed, the command says so. Run
+`azd extension upgrade --all` to update it.
+
+### Sign in to azd
+
+`azd` keeps its own sign-in, separate from `az`. Replace `<Tenant ID>` with
+the **Tenant ID** from the invitation:
+
+```powershell
+azd auth login --tenant-id <Tenant ID>
+```
+
+`--tenant-id` picks the organization that owns the workshop project. The
+browser opens to sign in. Use the invitation's **Sign-in account**.
+
+### Prepare your agent folder
+
+**Why:** the labs run `azd` commands in a folder that describes your agent.
+You work in a copy in your home folder, so the repository stays clean.
+
+In PowerShell, replace `<alias>` with the alias from the invitation and run
+these commands. They copy the agent folder and put your alias in the agent
+name. They do not call Azure.
+
+```powershell
+$Alias = '<alias>'
+$Workshop = Join-Path (Resolve-Path AzureAIGovernance) 'agentops\workshop'
+Copy-Item -Recurse "$Workshop\labs\04-advanced\optimizer\agent" "$HOME\agentops-optimizer"
+Set-Location "$HOME\agentops-optimizer"
+(Get-Content azure.yaml -Raw).Replace('helpdesk-opt-ALIAS', "helpdesk-opt-$Alias") | Set-Content azure.yaml -NoNewline
+Select-String -Path azure.yaml -Pattern 'name: helpdesk-opt-'
+```
+
+- Run it in the folder that contains `AzureAIGovernance`, where you ran
+  `git clone`.
+- `Copy-Item -Recurse` copies the agent, its configuration and the
+  evaluation files to `$HOME\agentops-optimizer`. `$HOME` is your user
+  folder, for example `C:\Users\<you>`.
+- `Replace` changes `helpdesk-opt-ALIAS` to your agent name in `azure.yaml`.
+- `Select-String` shows the line, so you can read the result.
+
+**Expected:** `name: helpdesk-opt-<your alias>`. If `Copy-Item` says the
+folder exists, you prepared it before: run only `Set-Location` and
+`Select-String`.
+
+Now save the project values for `azd` in this folder. Copy each value from
+**Advanced without Ship settings** in the invitation:
+
+```powershell
+azd env new agentops-optimizer --subscription <Subscription ID> --location <Region>
+azd env set AZURE_TENANT_ID <Tenant ID>
+azd env set AZURE_AI_PROJECT_ID <Project ID>
+azd env set AZURE_AI_PROJECT_ENDPOINT <Project endpoint>
+azd env set FOUNDRY_PROJECT_ENDPOINT <Project endpoint>
+azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME <Agent model deployment>
+```
+
+- `azd env new agentops-optimizer` creates a set of saved values.
+  `--subscription` and `--location` say where the project is.
+- Each `azd env set NAME value` saves one value. The endpoint goes in twice
+  because different `azd` commands read different names.
+
+The values stay in the `.azure` folder inside `$HOME\agentops-optimizer`.
+
+### Check that your agent answers
+
+This command calls version 1 of your agent once:
+
+```powershell
+azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversation 'How do I reset my password?'
+```
+
+- `helpdesk-opt` is the agent service in `azure.yaml`.
+- `--version 1` calls exactly version 1.
+- `--protocol responses` uses the agent's chat protocol.
+- `--new-conversation` starts from scratch.
+
+**Expected:** an answer that cites `KB-PASSWORD-v1`. If you get an access
+error, send it to the instructor before the session.
+
+Keep this folder until the invitation's **Keep your work until** date. Start
+the [Advanced without Ship lab](../labs/04-advanced/optimizer/lab.md).
 
 <a id="readiness-gate"></a>
 

@@ -20,7 +20,9 @@ blocked and recovery runs, holdout comparison and completed incident runbook.
 **Prerequisite:** Finish [Advanced pre-work](../../pre-work/README.md#advanced-optional),
 [Ship](../02-ship/lab.md) and [Observe and Operate](../03-observe-operate/lab.md).
 Keep the Ship clone at `$HOME\agentops-ship`, its release manifest and your
-Outlook `response-notes.md`.
+Outlook `response-notes.md`. Did not take Ship? Take
+[Advanced without Ship: Foundry Insights and Agent Optimizer](optimizer/lab.md)
+instead.
 
 **On this page**
 
