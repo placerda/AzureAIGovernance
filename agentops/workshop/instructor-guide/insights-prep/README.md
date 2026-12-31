@@ -8,8 +8,14 @@ about Outlook. Prepare it before class: send traffic, run one scan, share the li
 ## 1. Check the target
 
 - Use the help desk agent's **baseline** version, not the candidate. The
-  candidate has deliberate defects. Copy its `.../agents/<name>/versions/<number>`
-  URL from the [version record](../../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).
+  candidate has deliberate defects. You need its full URL: the **Project
+  endpoint**, then `/agents/agentops-helpdesk/versions/` and the baseline
+  version number. For example:
+  `https://<resource>.services.ai.azure.com/api/projects/<project>/agents/agentops-helpdesk/versions/7`.
+  It is the **Baseline** reference you saved when you
+  [deployed the agent](../../labs/shared/helpdesk-agent/README.md#4-save-the-two-version-references).
+  If you lost it, open **Build > Agents > agentops-helpdesk** in Foundry and
+  use the latest version deployed with `HELPDESK_VARIANT=baseline`.
 - Use a training project with no real traffic.
 - Check the [Insights prerequisites](https://learn.microsoft.com/azure/foundry/observability/how-to/agent-insights#prerequisites).
   The class group already has **Foundry Project Manager**
