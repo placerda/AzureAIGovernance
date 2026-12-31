@@ -485,16 +485,19 @@ fictional data.
 
 #### 2. Let the pipelines sign in to Azure
 
-**AZURE ADMINISTRATOR.** The pipelines sign in to Azure with their own
-identity, never with a person's password.
+**AZURE ADMINISTRATOR.** The pipelines sign in with a **user-assigned managed
+identity**, never with a person's password. Do not use an App registration:
+tenants with [Conditional Access for workload identities](https://learn.microsoft.com/entra/identity/conditional-access/workload-identity),
+such as Microsoft's, block it with `AADSTS53003`. Managed identities are not
+covered by those policies.
 
-1. In the Azure portal, create an **App registration** with the repository
-   name, for example `agentops-ship-class-20270115`. Copy its
-   **Application (client) ID**.
+1. In the Azure portal, open **Managed Identities > Create**. Use the workshop
+   subscription, resource group and region. Name it after the repository, for
+   example `agentops-ship-class-20270115`. After it is created, copy its
+   **Client ID** from **Overview**.
 
    <p align="center">
-     <img src="../assets/screenshots/ship/01-app-registration.png" alt="App registration Overview page" width="760"><br>
-     <sub><b>Figure 1.</b> The app registration's <b>Overview</b> page. Copy the highlighted <b>Application (client) ID</b>.</sub>
+     <b>[Figure 1 pending: the managed identity Overview page, Client ID highlighted]</b>
    </p>
 2. Get the repository's **prefix**, the text that identifies it to Azure.
    Replace `<owner>/<repository>` with the class repository, for example
@@ -513,36 +516,30 @@ identity, never with a person's password.
      <img src="../assets/screenshots/ship/02-oidc-prefix.png" alt="The command and the prefix it prints" width="680"><br>
      <sub><b>Figure 2.</b> The command and its output. The highlighted line is the prefix.</sub>
    </p>
-3. In the app registration, open **Certificates & secrets > Federated
-   credentials > Add credential**. Add two credentials, one for each
-   environment:
+3. In the managed identity, open **Settings > Federated credentials > Add
+   credential**. Add two credentials, one for each environment:
 
    | Field | Credential 1 | Credential 2 |
    | --- | --- | --- |
-   | Federated credential scenario | **Other issuer** | the same |
-   | Issuer | `https://token.actions.githubusercontent.com` | the same |
-   | Value | `<prefix>:environment:dev` | `<prefix>:environment:production` |
+   | Federated credential scenario | **Other** | the same |
+   | Issuer URL | `https://token.actions.githubusercontent.com` | the same |
+   | Subject identifier | `<prefix>:environment:dev` | `<prefix>:environment:production` |
    | Name | `github-dev` | `github-production` |
 
-   Replace `<prefix>` with the line you copied in item 2, and select **Add**.
+   Replace `<prefix>` with the line you copied in item 2. Keep the default
+   **Audience** and select **Add**.
 
    <p align="center">
-     <img src="../assets/screenshots/ship/03-federated-credential.png" alt="Add a credential form" width="560"><br>
-     <sub><b>Figure 3.</b> Example for the <code>dev</code> credential. For <code>production</code>, change only <b>Value</b> and <b>Name</b>.</sub>
+     <b>[Figure 3 pending: the Add credential form for dev]</b>
    </p>
 
-   **Expected result:** the **Federated credentials** tab lists both.
-
-   <p align="center">
-     <img src="../assets/screenshots/ship/04-credentials-created.png" alt="Federated credentials tab" width="760"><br>
-     <sub><b>Figure 4.</b> Both credentials on the <b>Federated credentials</b> tab.</sub>
-   </p>
-4. Give the app registration these roles, with the same **Access control
-   (IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access):
+   **Expected result:** the **Federated credentials** page lists both.
+4. Give the managed identity these roles, with the same **Access control
+   (IAM)** steps as [environment setup step 4](foundry-environment.md#4-give-people-access).
+   Under **Members**, select **Managed identity**.
 
    - **Foundry User** on the parent Foundry resource, to run the evaluation.
    - **Foundry User** and **Contributor** on the workshop project, to deploy.
-
 #### 3. Configure the class repository
 
 Everything here is in the class repository's **Settings** on GitHub.
@@ -552,7 +549,7 @@ They get write access and must accept the email invitation before class.
 
 <p align="center">
   <img src="../assets/screenshots/ship/05-collaborators.png" alt="Collaborators page" width="820"><br>
-  <sub><b>Figure 5.</b> The <b>Collaborators</b> page. Select <b>Add people</b> to invite each participant.</sub>
+  <sub><b>Figure 4.</b> The <b>Collaborators</b> page. Select <b>Add people</b> to invite each participant.</sub>
 </p>
 
 **b) Sign-in and traces.** The pipeline reads every project setting from
@@ -564,7 +561,7 @@ Actions** and add each row below, with the exact name.
 
 | Name | Value |
 | --- | --- |
-| `AZURE_CLIENT_ID` | **Variable.** The **Application (client) ID** from step 2 |
+| `AZURE_CLIENT_ID` | **Variable.** The managed identity's **Client ID** from step 2 |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | **Secret.** The **Connection String** on the Application Insights resource's **Overview** page |
 
 The connection string is a secret because anyone with it can write to your
@@ -572,12 +569,12 @@ Application Insights.
 
 <p align="center">
   <img src="../assets/screenshots/ship/06-variables.png" alt="Variables tab" width="820"><br>
-  <sub><b>Figure 6.</b> The <code>AZURE_CLIENT_ID</code> variable on the <b>Variables</b> tab.</sub>
+  <sub><b>Figure 5.</b> The <code>AZURE_CLIENT_ID</code> variable on the <b>Variables</b> tab.</sub>
 </p>
 
 <p align="center">
   <img src="../assets/screenshots/ship/07-secret.png" alt="Secrets tab" width="820"><br>
-  <sub><b>Figure 7.</b> The secret on the <b>Secrets</b> tab.</sub>
+  <sub><b>Figure 6.</b> The secret on the <b>Secrets</b> tab.</sub>
 </p>
 
 **Expected result:** 1 variable on the **Variables** tab and 1 secret on the
@@ -590,7 +587,7 @@ account.
 
 <p align="center">
   <img src="../assets/screenshots/ship/08-environments.png" alt="production environment" width="820"><br>
-  <sub><b>Figure 8.</b> The <code>production</code> environment, with you as the only required reviewer. Select <b>Save protection rules</b>.</sub>
+  <sub><b>Figure 7.</b> The <code>production</code> environment, with you as the only required reviewer. Select <b>Save protection rules</b>.</sub>
 </p>
 
 ### Observe and Operate

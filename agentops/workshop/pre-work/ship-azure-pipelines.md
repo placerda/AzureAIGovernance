@@ -31,10 +31,14 @@ Allow 120 minutes for the lab, because participants also create their pipeline.
 
 **AZURE ADMINISTRATOR.** In **Project settings > Service connections**, create
 an **Azure Resource Manager** connection with
-[workload identity federation](https://learn.microsoft.com/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops),
-scoped to the workshop resource group. Name it `agentops-azure` and select
-**Grant access permission to all pipelines**. Then give it the same roles as
-the GitHub app registration.
+[workload identity federation](https://learn.microsoft.com/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops).
+For **Identity type**, choose **App registration or managed identity (manual)**
+and use a user-assigned managed identity, created as in
+[GitHub step 2](technical-setup.md#2-let-the-pipelines-sign-in-to-azure).
+Azure DevOps shows the **Issuer** and **Subject identifier** to add as its
+federated credential. Do not use an App registration: Conditional Access for
+workload identities blocks it in tenants such as Microsoft's. Name the
+connection `agentops-azure` and select **Grant access permission to all pipelines**.
 
 ## 3. Configure the project
 
