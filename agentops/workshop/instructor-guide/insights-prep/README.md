@@ -31,7 +31,9 @@ about Outlook. Prepare it before class: send traffic, run one scan, share the li
 
 ## 2. Send the traffic
 
-Open PowerShell in `agentops\workshop\instructor-guide\insights-prep`.
+In File Explorer, open `agentops\workshop\instructor-guide\insights-prep` in
+your workshop clone. Enter `powershell` in the address bar. The commands below
+only work from this folder.
 
 Save the baseline URL from step 1. Replace `<baseline version URL>` before
 you run it:
