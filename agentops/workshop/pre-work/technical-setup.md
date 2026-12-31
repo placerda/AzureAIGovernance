@@ -547,8 +547,12 @@ and print the values saved there:
 azd env get-values
 ```
 
-In **Secrets and variables > Actions > Variables**, select **New repository
-variable** for each setting below. Use the exact names.
+Open **Secrets and variables > Actions** and add each row below, with the
+exact name. The last row is a **secret**, because anyone with it can write to
+your Application Insights. Every other row is a variable.
+
+- **Variable:** on the **Variables** tab, select **New repository variable**.
+- **Secret:** on the **Secrets** tab, select **New repository secret**.
 
 | Variable | Value |
 | --- | --- |
@@ -564,15 +568,11 @@ variable** for each setting below. Use the exact names.
 | `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini` |
 | `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of `AZURE_AI_PROJECT_ID` after `/accounts/` |
 | `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | **Secret.** The **Connection String** on the Application Insights resource's **Overview** page |
 
 <!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/06-variables.png
      Capture: Secrets and variables > Actions > Variables tab with all 12 variables.
      Caption: <b>Figure 6.</b> The <b>Variables</b> tab with the 12 variables. -->
-
-Then open the **Secrets** tab and select **New repository secret**. Add
-`APPLICATIONINSIGHTS_CONNECTION_STRING` with the **Connection String** from the
-Application Insights resource's **Overview** page. It says where to send
-traces, and it is a secret because anyone with it can write to that resource.
 
 <!-- SCREENSHOT PLACEHOLDER: assets/screenshots/ship/07-secret.png
      Capture: Secrets and variables > Actions > Secrets tab with the one secret.
