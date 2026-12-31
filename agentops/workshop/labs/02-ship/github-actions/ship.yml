@@ -15,13 +15,6 @@ concurrency:
 
 env:
   AZD_AI_AGENTS_EXTENSION_VERSION: 1.0.0-beta.23
-  AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-  AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-  AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
-  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-  AZURE_AI_PROJECT_ID: ${{ vars.AZURE_AI_PROJECT_ID }}
-  FOUNDRY_PROJECT_ENDPOINT: ${{ vars.FOUNDRY_PROJECT_ENDPOINT }}
-  AZURE_AI_MODEL_DEPLOYMENT_NAME: ${{ vars.AZURE_AI_MODEL_DEPLOYMENT_NAME }}
 
 jobs:
   candidate:
@@ -32,12 +25,14 @@ jobs:
       version: ${{ steps.deploy.outputs.version }}
     steps:
       - uses: actions/checkout@v6
+      - name: Load the class azd environment from class.env
+        run: bash scripts/load-class-env.sh >> "$GITHUB_ENV"
       - uses: Azure/setup-azd@v2
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - name: Install and identify the Foundry agents extension
         run: |
           azd ext install azure.ai.agents --version "$AZD_AI_AGENTS_EXTENSION_VERSION"
@@ -67,11 +62,13 @@ jobs:
     environment: dev
     steps:
       - uses: actions/checkout@v6
+      - name: Load the class azd environment from class.env
+        run: bash scripts/load-class-env.sh >> "$GITHUB_ENV"
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -82,12 +79,8 @@ jobs:
         run: uv pip install --system "agentops-accelerator @ https://github.com/Azure/agentops/releases/download/v1.0.0/agentops_accelerator-1.0.0-py3-none-any.whl#sha256=7ef46dbd24790e34e518e1c6a9a92fd9e4eccf01e3d3887c602bc0b79bb249f7"
       - name: Evaluate the exact candidate version
         env:
-          AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_FOUNDRY_PROJECT_ENDPOINT }}
-          AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
-          AZURE_OPENAI_DEPLOYMENT: ${{ vars.AZURE_OPENAI_DEPLOYMENT }}
-          AZURE_OPENAI_MODEL_NAME: ${{ vars.AZURE_OPENAI_MODEL_NAME }}
           APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING || vars.APPLICATIONINSIGHTS_CONNECTION_STRING }}
-          AGENTOPS_AGENT: ${{ needs.candidate.outputs.version }}
+          AGENTOPS_AGENT: ${{ env.FOUNDRY_PROJECT_ENDPOINT }}/agents/helpdesk-ALIAS/versions/${{ needs.candidate.outputs.version }}
         run: agentops eval run --config agentops.yaml
       - name: Publish evaluation evidence
         if: always()
@@ -104,6 +97,8 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v6
+      - name: Load the class azd environment from class.env
+        run: bash scripts/load-class-env.sh >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           name: ship-candidate
@@ -111,8 +106,8 @@ jobs:
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - name: Install and identify the Foundry agents extension
         run: |
           azd ext install azure.ai.agents --version "$AZD_AI_AGENTS_EXTENSION_VERSION"
@@ -134,6 +129,8 @@ jobs:
     environment: dev
     steps:
       - uses: actions/checkout@v6
+      - name: Load the class azd environment from class.env
+        run: bash scripts/load-class-env.sh >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           name: ship-candidate
@@ -141,8 +138,8 @@ jobs:
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
       - name: Install and identify the Foundry agents extension
         run: |
           azd ext install azure.ai.agents --version "$AZD_AI_AGENTS_EXTENSION_VERSION"

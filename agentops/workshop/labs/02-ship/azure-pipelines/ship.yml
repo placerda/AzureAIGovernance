@@ -74,14 +74,13 @@ stages:
               scriptLocation: inlineScript
               inlineScript: |
                 set -euo pipefail
-                export AGENTOPS_AGENT
-                AGENTOPS_AGENT=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                set -a
+                source <(bash scripts/load-class-env.sh)
+                set +a
+                version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                export AGENTOPS_AGENT="$FOUNDRY_PROJECT_ENDPOINT/agents/helpdesk-ALIAS/versions/$version"
                 agentops eval run --config "$(AGENTOPS_CONFIG)"
             env:
-              AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: $(AZURE_AI_FOUNDRY_PROJECT_ENDPOINT)
-              AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
-              AZURE_OPENAI_DEPLOYMENT: $(AZURE_OPENAI_DEPLOYMENT)
-              AZURE_OPENAI_MODEL_NAME: $(AZURE_OPENAI_MODEL_NAME)
               APPLICATIONINSIGHTS_CONNECTION_STRING: $(APPLICATIONINSIGHTS_CONNECTION_STRING)
           - task: PublishPipelineArtifact@1
             condition: always()

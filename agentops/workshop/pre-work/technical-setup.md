@@ -396,8 +396,9 @@ These steps use GitHub Actions. If your class uses Azure Pipelines, follow
 #### 1. Create the class repository
 
 The starting files are in the [class repository seed](../labs/02-ship/class-repo/README.md),
-inside the course files. You copy them to a local folder, commit them, and
-the GitHub CLI creates the class repository and pushes them in one command.
+inside the course files. You copy them to a local folder, add your azd
+environment, commit them, and the GitHub CLI creates the class repository and
+pushes them in one command.
 
 **a) Copy the starting files.** The local folder `agentops-ship-class` is only
 where you build the files. Its name does not need to match the repository
@@ -418,14 +419,33 @@ Set-Location "$HOME\agentops-ship-class"
 - `robocopy` prints a summary table. That is its normal output.
 - `Set-Location` opens the folder.
 
-Replace `<Project endpoint>` with the one from **Manage > Project details**:
+**Save your azd environment in the class repository.** The pipeline runs on a
+clean GitHub machine that does not know your project. It recreates the same azd
+environment you created in
+[agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
+so you never type the project settings in GitHub.
 
 ```powershell
-(Get-Content agentops.yaml) -replace 'FOUNDRY_ENDPOINT', '<Project endpoint>' | Set-Content agentops.yaml
+azd env get-values -e agentops-workshop -C "$RepoRoot\agentops\workshop\labs\shared\helpdesk-agent" | Out-File class.env -Encoding utf8
 ```
 
-It writes your project endpoint in `agentops.yaml`, in place of the text
-`FOUNDRY_ENDPOINT`.
+- `azd env get-values` prints every value saved in an azd environment: the
+  tenant, the subscription, the region, the Project ID, the project endpoint
+  and the agent model.
+- `-e agentops-workshop` selects the environment by name.
+- `-C "..."` runs the command in the agent folder, where that environment
+  lives, without leaving the class folder.
+- `| Out-File class.env -Encoding utf8` saves the output as `class.env` in the
+  class folder.
+
+`class.env` has no secrets, but the repository is public, so anyone can read
+its IDs and endpoints.
+
+In a real project, keep the azd environment in Azure Storage instead, with
+[azd remote environments](https://learn.microsoft.com/azure/developer/azure-developer-cli/remote-environments-support).
+The workshop does not use that option: its pipelines run on GitHub-hosted
+runners, which reach Azure over the internet, and many organizations block
+public access to storage accounts.
 
 **b) Commit the files.**
 
@@ -458,8 +478,8 @@ gh repo create <repository name> --public --source . --push
 - `--source .` uses the current folder, and `--push` sends the commit.
 
 **Expected result:** the command prints the repository URL, and the repository
-shows `azure.yaml`, `agentops.yaml`, `turns.jsonl`, `scripts` and `src` on
-`main`. A public repository is visible to anyone, including the project
+shows `azure.yaml`, `agentops.yaml`, `class.env`, `turns.jsonl`, `scripts` and
+`src` on `main`. A public repository is visible to anyone, including the project
 endpoint and the pipeline logs. Use only the workshop project and its
 fictional data.
 
@@ -535,45 +555,24 @@ They get write access and must accept the email invitation before class.
   <sub><b>Figure 5.</b> The <b>Collaborators</b> page. Select <b>Add people</b> to invite each participant.</sub>
 </p>
 
-**b) Settings the pipeline reads.** The pipeline reads its settings from the
-repository, never from your computer. They answer four questions: where to
-publish the agent, which models to use, how to sign in to Azure, and where to
-send traces.
-
-Open the agent folder in PowerShell, as in
-[agent deployment step 1](../labs/shared/helpdesk-agent/README.md#1-connect-the-folder-to-your-project),
-and print the values saved there:
-
-```powershell
-azd env get-values
-```
-
-Open **Secrets and variables > Actions** and add each row below, with the
-exact name. The last row is a **secret**, because anyone with it can write to
-your Application Insights. Every other row is a variable.
+**b) Sign-in and traces.** The pipeline reads every project setting from
+`class.env`. GitHub keeps only two values. Open **Secrets and variables >
+Actions** and add each row below, with the exact name.
 
 - **Variable:** on the **Variables** tab, select **New repository variable**.
 - **Secret:** on the **Secrets** tab, select **New repository secret**.
 
-| Variable | Value |
+| Name | Value |
 | --- | --- |
-| `AZURE_TENANT_ID` | `AZURE_TENANT_ID` from the list |
-| `AZURE_SUBSCRIPTION_ID` | `AZURE_SUBSCRIPTION_ID` from the list |
-| `AZURE_LOCATION` | `AZURE_LOCATION` from the list |
-| `AZURE_AI_PROJECT_ID` | `AZURE_AI_PROJECT_ID` from the list |
-| `FOUNDRY_PROJECT_ENDPOINT` | `FOUNDRY_PROJECT_ENDPOINT` from the list |
-| `AZURE_AI_MODEL_DEPLOYMENT_NAME` | `AZURE_AI_MODEL_DEPLOYMENT_NAME` from the list |
-| `AZURE_RESOURCE_GROUP` | The part of `AZURE_AI_PROJECT_ID` after `/resourceGroups/` |
-| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT` | The same value as `FOUNDRY_PROJECT_ENDPOINT` |
-| `AZURE_OPENAI_DEPLOYMENT` | The scoring deployment, normally `agentops-eval` |
-| `AZURE_OPENAI_MODEL_NAME` | `gpt-5-mini` |
-| `AZURE_OPENAI_ENDPOINT` | `https://<parent resource>.cognitiveservices.azure.com/`. The parent resource is the part of `AZURE_AI_PROJECT_ID` after `/accounts/` |
-| `AZURE_CLIENT_ID` | The **Application (client) ID** from step 2 |
+| `AZURE_CLIENT_ID` | **Variable.** The **Application (client) ID** from step 2 |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | **Secret.** The **Connection String** on the Application Insights resource's **Overview** page |
+
+The connection string is a secret because anyone with it can write to your
+Application Insights.
 
 <p align="center">
   <img src="../assets/screenshots/ship/06-variables.png" alt="Variables tab" width="820"><br>
-  <sub><b>Figure 6.</b> The 12 variables on the <b>Variables</b> tab. Some values are blurred.</sub>
+  <sub><b>Figure 6.</b> The <code>AZURE_CLIENT_ID</code> variable on the <b>Variables</b> tab.</sub>
 </p>
 
 <p align="center">
@@ -581,7 +580,7 @@ your Application Insights. Every other row is a variable.
   <sub><b>Figure 7.</b> The secret on the <b>Secrets</b> tab.</sub>
 </p>
 
-**Expected result:** 12 variables on the **Variables** tab and 1 secret on the
+**Expected result:** 1 variable on the **Variables** tab and 1 secret on the
 **Secrets** tab.
 
 **c) Approval.** The pipeline pauses before each release until **you**

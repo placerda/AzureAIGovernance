@@ -1,17 +1,14 @@
 --- a/.github/workflows/agentops-deploy-dev.yml
 +++ b/.github/workflows/agentops-deploy-dev.yml
-@@ -81,6 +81,8 @@
+@@ -78,16 +78,59 @@ jobs:
        - name: Install AgentOps Accelerator CLI
          run: uv pip install --system "agentops-accelerator @ https://github.com/Azure/agentops/releases/download/v1.0.0/agentops_accelerator-1.0.0-py3-none-any.whl#sha256=7ef46dbd24790e34e518e1c6a9a92fd9e4eccf01e3d3887c602bc0b79bb249f7"
        - name: Evaluate the exact candidate version
 +        id: eval
 +        continue-on-error: true
          env:
-           AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: ${{ vars.AZURE_AI_FOUNDRY_PROJECT_ENDPOINT }}
-           AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
-@@ -89,12 +91,53 @@
            APPLICATIONINSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATIONINSIGHTS_CONNECTION_STRING || vars.APPLICATIONINSIGHTS_CONNECTION_STRING }}
-           AGENTOPS_AGENT: ${{ needs.candidate.outputs.version }}
+           AGENTOPS_AGENT: ${{ env.FOUNDRY_PROJECT_ENDPOINT }}/agents/helpdesk-ALIAS/versions/${{ needs.candidate.outputs.version }}
          run: agentops eval run --config agentops.yaml
 +      - name: Set up azd for release controls
 +        uses: Azure/setup-azd@v2
@@ -62,5 +59,5 @@
 +            runbooks/outlook-status-incident.md
 +          include-hidden-files: true
            if-no-files-found: warn
-
+ 
    release:

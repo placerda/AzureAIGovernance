@@ -15,11 +15,27 @@ errors=$(mktemp)
 trap 'rm -f "$errors"' EXIT
 if ! endpoint_json=$(azd ai agent endpoint show "$service" --output json --no-prompt 2>"$errors"); then
   cat "$errors" >&2
+  # With --output json, azd wraps the error text in a consoleMessage object.
+  python - "$errors" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+lines = []
+for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    try:
+        event = json.loads(line)
+        lines.append(event["data"]["message"])
+    except (ValueError, KeyError, TypeError):
+        lines.append(line)
+path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+PY
   # Match the pinned extension's agent GET error, not a generic 404.
   if [ "$mode" = "--allow-missing-agent" ] &&
     grep -Fq "failed to get agent \"$service\":" "$errors" &&
     [[ "$(grep '^RESPONSE ' "$errors" | tr -d '\r' || true)" =~ ^RESPONSE\ 404:\ (404\ )?Not\ Found$ ]] &&
-    [ "$(grep '^ERROR CODE:' "$errors" | tr -d '\r' || true)" = "ERROR CODE: AgentNotFound" ]; then
+    [[ "$(grep '^ERROR CODE:' "$errors" | tr -d '\r' || true)" =~ ^ERROR\ CODE:\ (AgentNotFound|not_found)$ ]]; then
     exit 3
   fi
   echo "Could not read the endpoint for $service." >&2

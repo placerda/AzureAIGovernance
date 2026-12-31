@@ -11,7 +11,8 @@ Allow 120 minutes for the lab, because participants also create their pipeline.
 
 1. In the class's Azure DevOps project, create an Azure Repos repository.
    Clear **Add a README**, and copy its clone URL.
-2. Copy and commit the starting files with items a) and b) of the GitHub step 1.
+2. Copy the starting files, save `class.env` and commit, with items a) and b)
+   of the GitHub step 1.
 3. Instead of `gh repo create`, push to the new repository. Replace
    `<class repository URL>` with the clone URL:
 
@@ -40,14 +41,12 @@ the GitHub app registration.
 **a) Participants.** Add them to the project's **Contributors** group, which
 can also create pipelines.
 
-**b) Settings the pipeline reads.** Collect the same values as the GitHub
-table. In **Pipelines > Library > + Variable group**, create a group named
-`agentops`:
+**b) Traces.** The pipeline reads every project setting from `class.env`
+and signs in with the service connection. In **Pipelines > Library > +
+Variable group**, create a group named `agentops`:
 
-- Add every row of the table except `AZURE_CLIENT_ID`. Add every name, because
-  Azure Pipelines turns a missing name into literal text.
-- Lock `APPLICATIONINSIGHTS_CONNECTION_STRING`.
-- Add `AZURE_SERVICE_CONNECTION` with the value `agentops-azure`.
+- Add `APPLICATIONINSIGHTS_CONNECTION_STRING` with the **Connection String** on
+  the Application Insights resource's **Overview** page, and lock it.
 - Under **Pipeline permissions**, select **Open access**.
 
 **c) Approval.** In **Pipelines > Environments**, create `dev` and

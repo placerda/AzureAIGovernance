@@ -1,22 +1,21 @@
 --- a/.azuredevops/pipelines/ship-ALIAS.yml
 +++ b/.azuredevops/pipelines/ship-ALIAS.yml
-@@ -73,19 +73,61 @@
+@@ -73,19 +73,61 @@ stages:
                scriptType: bash
                scriptLocation: inlineScript
                inlineScript: |
 -                set -euo pipefail
 +                set +e
-                 export AGENTOPS_AGENT
-                 AGENTOPS_AGENT=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                 set -a
+                 source <(bash scripts/load-class-env.sh)
+                 set +a
+                 version=$(cat "$(Pipeline.Workspace)/ship-candidate/candidate-version.txt")
+                 export AGENTOPS_AGENT="$FOUNDRY_PROJECT_ENDPOINT/agents/helpdesk-ALIAS/versions/$version"
                  agentops eval run --config "$(AGENTOPS_CONFIG)"
 +                code=$?
 +                echo "##vso[task.setvariable variable=AGENTOPS_EVAL_EXIT_CODE]$code"
 +                exit 0
              env:
-               AZURE_AI_FOUNDRY_PROJECT_ENDPOINT: $(AZURE_AI_FOUNDRY_PROJECT_ENDPOINT)
-               AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
-               AZURE_OPENAI_DEPLOYMENT: $(AZURE_OPENAI_DEPLOYMENT)
-               AZURE_OPENAI_MODEL_NAME: $(AZURE_OPENAI_MODEL_NAME)
                APPLICATIONINSIGHTS_CONNECTION_STRING: $(APPLICATIONINSIGHTS_CONNECTION_STRING)
 +          - task: AzureCLI@2
 +            displayName: Run release controls
@@ -64,3 +63,4 @@
 +              targetPath: $(Pipeline.Workspace)/advanced-evidence
                artifact: agentops-dev-results
                publishLocation: pipeline
+ 

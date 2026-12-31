@@ -67,6 +67,10 @@ elif [ "$1" = "deploy" ]; then
 elif [ "$1 $2 $3" = "ai agent show" ]; then
   printf '{"agent":{"version":"%s"}}\n' "${FAKE_VERSION:-7}"
 elif [ "$1 $2 $3" = "ai agent endpoint" ] && [ "$4" = "show" ]; then
+  if [ -n "${FAKE_ENDPOINT_ERROR_JSON:-}" ] && [ ! -f deployed ]; then
+    printf '%s\n' "$FAKE_ENDPOINT_ERROR_JSON" >&2
+    exit 1
+  fi
   if [ -n "${FAKE_ENDPOINT_ERROR:-}" ] && [ ! -f deployed ]; then
     printf 'ERROR: failed to get agent "%s": request failed\\n%s\\n' "$5" "$FAKE_ENDPOINT_ERROR" >&2
     exit 3
@@ -115,6 +119,45 @@ fi
             capture_output=True,
             check=False,
         )
+
+    def test_class_env_from_powershell_derives_pipeline_settings(self):
+        project = (
+            "/subscriptions/sub/resourceGroups/rg-class/providers/"
+            "Microsoft.CognitiveServices/accounts/class-account/projects/class-project"
+        )
+        lines = [
+            'AGENT_OTHER_VERSION="8"',
+            'AZURE_TENANT_ID="tenant"',
+            'AZURE_SUBSCRIPTION_ID="sub"',
+            'AZURE_LOCATION="westus3"',
+            f'AZURE_AI_PROJECT_ID="{project}"',
+            'FOUNDRY_PROJECT_ENDPOINT="https://class.example/api/projects/class-project"',
+            'AZURE_AI_MODEL_DEPLOYMENT_NAME="agentops-agent"',
+        ]
+        (self.work / "class.env").write_bytes(
+            b"\xef\xbb\xbf" + "\r\n".join(lines).encode("utf-8") + b"\r\n"
+        )
+        env = {k: v for k, v in self.env.items() if not k.startswith(("AZURE_", "FOUNDRY_"))}
+        result = self.run_script("load-class-env.sh", env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        settings = dict(line.split("=", 1) for line in result.stdout.splitlines())
+        self.assertEqual(settings["AZURE_TENANT_ID"], "tenant")
+        self.assertEqual(settings["AZURE_RESOURCE_GROUP"], "rg-class")
+        self.assertEqual(settings["AZURE_AI_ACCOUNT_NAME"], "class-account")
+        self.assertEqual(
+            settings["AZURE_AI_FOUNDRY_PROJECT_ENDPOINT"],
+            "https://class.example/api/projects/class-project",
+        )
+        self.assertEqual(
+            settings["AZURE_OPENAI_ENDPOINT"], "https://class-account.cognitiveservices.azure.com/"
+        )
+        self.assertEqual(settings["AZURE_OPENAI_DEPLOYMENT"], "agentops-eval")
+        self.assertNotIn("AGENT_OTHER_VERSION", settings)
+
+        (self.work / "class.env").write_text('AZURE_TENANT_ID="tenant"\n', encoding="utf-8")
+        missing = self.run_script("load-class-env.sh", env=env)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("Missing class setting: AZURE_SUBSCRIPTION_ID", missing.stderr)
 
     def test_candidate_smoke_test_pins_version_without_changing_production(self):
         self.env["AZD_ARGUMENTS_FILE"] = str(self.work / "candidate-azd-arguments.txt")
@@ -232,22 +275,33 @@ fi
         )
 
     def test_deploy_bootstraps_only_explicit_agent_absence(self):
-        calls = self.work / "azd.txt"
-        result = self.run_script(
-            "deploy-agent.sh", "helpdesk-ALIAS",
-            env=dict(
-                self.env, AZD_ARGUMENTS_FILE=str(calls),
-                FAKE_ENDPOINT_ERROR="RESPONSE 404: 404 Not Found\nERROR CODE: AgentNotFound",
-            ),
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(result.stdout.strip(), "7")
-        commands = calls.read_text(encoding="utf-8").splitlines()
-        deployments = [i for i, call in enumerate(commands) if call.startswith("deploy ")]
-        updates = [i for i, call in enumerate(commands) if call.startswith("ai agent endpoint update ")]
-        self.assertEqual(len(deployments), 2)
-        self.assertLess(deployments[0], updates[0])
-        self.assertLess(updates[0], deployments[1])
+        json_error = json.dumps({
+            "type": "consoleMessage",
+            "data": {"message": (
+                '\nERROR: failed to get agent "helpdesk-ALIAS": GET https://foundry.example\n'
+                "-----\nRESPONSE 404: 404 Not Found\nERROR CODE: not_found\n-----\n"
+            )},
+        })
+        cases = {
+            "text": {"FAKE_ENDPOINT_ERROR": "RESPONSE 404: 404 Not Found\nERROR CODE: AgentNotFound"},
+            "json console message": {"FAKE_ENDPOINT_ERROR_JSON": json_error},
+        }
+        for case, overrides in cases.items():
+            with self.subTest(case=case):
+                calls = self.work / f"azd-{case.replace(' ', '-')}.txt"
+                (self.work / "deployed").unlink(missing_ok=True)
+                result = self.run_script(
+                    "deploy-agent.sh", "helpdesk-ALIAS",
+                    env=dict(self.env, AZD_ARGUMENTS_FILE=str(calls), **overrides),
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.stdout.strip(), "7")
+                commands = calls.read_text(encoding="utf-8").splitlines()
+                deployments = [i for i, call in enumerate(commands) if call.startswith("deploy ")]
+                updates = [i for i, call in enumerate(commands) if call.startswith("ai agent endpoint update ")]
+                self.assertEqual(len(deployments), 2)
+                self.assertLess(deployments[0], updates[0])
+                self.assertLess(updates[0], deployments[1])
 
     def test_deploy_pins_the_existing_stable_version_before_creating_a_candidate(self):
         calls = self.work / "azd.txt"
