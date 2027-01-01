@@ -87,4 +87,4 @@ to its own projects.
 **Additional 3h 5m hands-on (level 400).**
 
 Turn one incident into a regression gate and a tested runbook. Without Ship,
-improve the agent with Foundry Insights and Agent Optimizer (2h).
+improve the agent with Foundry Insights and Agent Optimizer (1h).

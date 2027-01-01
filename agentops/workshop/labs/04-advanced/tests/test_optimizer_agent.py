@@ -8,7 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENT = ROOT / "optimizer" / "agent"
 SHARED = ROOT.parent / "shared" / "helpdesk-agent"
 EVALUATE_TURNS = ROOT.parent / "01-evaluate" / "assets" / "turns.jsonl"
-RELEASE_HOLDOUT = ROOT / "assets" / "release-holdout.jsonl"
 
 
 def read_jsonl(path):
@@ -29,13 +28,13 @@ class OptimizerAgentTests(unittest.TestCase):
     def test_datasets_match_their_sources(self):
         datasets = AGENT / "evals" / "datasets"
         self.assertEqual(read_jsonl(datasets / "optimizer-tuning.jsonl"), as_eval_rows(read_jsonl(EVALUATE_TURNS)))
-        self.assertEqual(read_jsonl(datasets / "optimizer-holdout.jsonl"), as_eval_rows(read_jsonl(RELEASE_HOLDOUT)))
 
-    def test_holdout_is_independent_of_tuning(self):
-        datasets = AGENT / "evals" / "datasets"
-        tuning = {row["query"] for row in read_jsonl(datasets / "optimizer-tuning.jsonl")}
-        holdout = {row["query"] for row in read_jsonl(datasets / "optimizer-holdout.jsonl")}
-        self.assertFalse(tuning & holdout)
+    def test_check_question_is_not_a_tuning_question(self):
+        lab = (ROOT / "optimizer" / "lab.md").read_text(encoding="utf-8")
+        question = "Outlook keeps asking for my password after I changed it. What should I do?"
+        self.assertIn(question, lab)
+        tuning = {row["query"] for row in read_jsonl(AGENT / "evals" / "datasets" / "optimizer-tuning.jsonl")}
+        self.assertNotIn(question, tuning)
 
     def test_tool_definitions_name_the_agent_tools(self):
         tree = ast.parse((AGENT / "tools.py").read_text(encoding="utf-8"))

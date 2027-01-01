@@ -352,11 +352,11 @@ Per participant this gives about **$0.20 in model tokens** and **$1.16 in
 agent compute**, so about **$1.36**. The compute share dominates because idle
 sessions stay billed for 15 minutes.
 
-**Advanced without Ship** adds, per participant, about 75 agent sessions: 24
-traffic calls, 24 evaluation calls and about 24 Optimizer calls. With the same
-prices that is about **$1.15 in agent compute** and less than **$0.50 in
-model tokens**, estimated from the rehearsal token counts. Version 1 runs on
-gpt-5.4 on purpose, and about 45 of those calls use it. The Foundry Insights
+**Advanced without Ship** adds, per participant, about 50 agent sessions: 24
+traffic calls, about 24 Optimizer calls and 1 check. With the same prices
+that is about **$0.80 in agent compute** and less than **$0.40 in model
+tokens**, estimated from the rehearsal token counts. Version 1 runs on
+gpt-5.4 on purpose, and about 32 of those calls use it. The Foundry Insights
 scan and the Optimizer's own reasoning model add a small amount that the
 rehearsal did not measure separately.
 

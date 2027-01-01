@@ -3,8 +3,6 @@
 datasets:
   - name: optimizer-tuning
     file: ./datasets/optimizer-tuning.jsonl
-  - name: optimizer-holdout
-    file: ./datasets/optimizer-holdout.jsonl
 evaluators:
   - name: helpdesk-policy
     source: ./evaluators/helpdesk-policy.json
