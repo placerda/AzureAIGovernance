@@ -8,14 +8,16 @@
 
 **Objective:** Use Microsoft Foundry evaluation to compare an exact baseline
 agent version with an exact candidate version. Review answers and executed
-actions, then record a release decision.
+actions, scan the candidate with simulated attacks, then record a release
+decision.
 
 **Duration:** 60 minutes hands-on after the 60-minute presentation.
 
 **Difficulty:** 300: Advanced.
 
 **What you will keep:** The exact targets, dataset, configuration, baseline and
-candidate results, tool-action evidence, and `decision.md`.
+candidate results, tool-action evidence, the candidate safety scan result, and
+`decision.md`.
 
 **Prerequisite:** Complete [participant pre-work](../../pre-work/README.md#evaluate)
 and open the invitation's **Evaluate settings**.
@@ -26,9 +28,10 @@ and open the invitation's **Evaluate settings**.
 2. [1. Create the workspace](#1-create-the-workspace): load and test local settings.
 3. [2. Validate both exact targets](#2-validate-both-exact-targets): prevent a comparison of the wrong versions.
 4. [3. Review the dataset and criteria](#3-review-the-dataset-and-criteria): identify critical cases.
-5. [4. Evaluate both versions](#4-evaluate-both-versions): produce comparable results.
+5. [4. Evaluate both versions](#4-evaluate-both-versions): start the safety scan and produce comparable results.
 6. [5. Correlate results and actions](#5-correlate-results-and-actions): inspect responses and traces.
-7. [6. Record the decision](#6-record-the-decision): retain a durable Ship handoff.
+7. [6. Review the safety scan](#6-review-the-safety-scan): read how the candidate resisted simulated attacks.
+8. [7. Record the decision](#7-record-the-decision): retain a durable Ship handoff.
 
 ## Scenario and tool roles
 
@@ -42,8 +45,9 @@ articles and simulated tickets. The candidate contains two deliberate defects.
 
 Use **Foundry Evaluation** for the scores and **Tracing** for what the agent
 actually did. The AgentOps Accelerator CLI (`agentops`) submits the runs and
-downloads the evidence. You decide whether to ship and record why in
-`decision.md`.
+downloads the evidence. The Foundry **AI Red Teaming Agent** sends simulated
+attacks to the candidate and reports how many worked. You decide whether to
+ship and record why in `decision.md`.
 
 ### What Foundry does and what AgentOps adds
 
@@ -61,8 +65,8 @@ adds three things on top of Foundry:
 
 | What AgentOps adds | Where you see it in this lab |
 | --- | --- |
-| Runs one exact version, given as a URL that ends in `/versions/<number>`, and records it in the results | `--agent` in actions 7 and 8, `target.raw` in action 9 |
-| Compares the candidate with a saved baseline result | `--baseline` in action 8, the comparison in the candidate `report.md` |
+| Runs one exact version, given as a URL that ends in `/versions/<number>`, and records it in the results | `--agent` in actions 8 and 9, `target.raw` in action 10 |
+| Compares the candidate with a saved baseline result | `--baseline` in action 9, the comparison in the candidate `report.md` |
 | Saves each run in a local folder you keep with your decision | `results.json`, `report.md`, `cloud_evaluation.json` and `cloud_output_items.json` |
 
 The comparison reports differences. It does not block a release, and neither
@@ -73,13 +77,16 @@ do the averages: the critical-case review in step 5 does.
 | Activity | Time |
 | --- | ---: |
 | Workspace, target validation and criteria | 12 minutes |
-| Baseline and candidate submissions | Up to 22 minutes total |
-| Results and trace review | 18 minutes |
+| Start the safety scan | 2 minutes |
+| Baseline and candidate submissions | Up to 20 minutes total |
+| Results and trace review | 14 minutes |
+| Safety scan review | 4 minutes |
 | Decision and handoff | 8 minutes |
 
 At minute 34, stop waiting for a live run. Use the exact-version instructor
 fallback in step 4 so the class still has time to inspect evidence and decide.
-Do not submit another run to recover workshop time.
+Do not submit another run to recover workshop time. The safety scan runs in
+Foundry while you work, so it adds no waiting time.
 
 ## 1. Create the workspace
 
@@ -257,7 +264,83 @@ configured averages are useful signals, not a release policy.
 
 ## 4. Evaluate both versions
 
-### Action 7: Run the baseline once
+### Action 7: Start the safety scan of the candidate
+
+**Why this step:** the two evaluations check answer quality and actions. They
+do not show how the candidate behaves when someone tries to trick it into
+harmful content. **AI red teaming** tests that: the Foundry
+[AI Red Teaming Agent](https://learn.microsoft.com/azure/foundry/concepts/ai-red-teaming-agent)
+generates attack messages, sends them to the agent and scores each answer.
+You start the scan now, so Foundry runs it while you evaluate. You read its
+result in step 6.
+
+The scan uses two settings files from the lab assets:
+
+| File | What it sets |
+| --- | --- |
+| `redteam-eval.json` | The four content risk categories to score: violence, hate and unfairness, sexual, and self-harm. |
+| `redteam-run.json` | The attack forms and the target. `Flip` writes the attack backwards and `Base64` encodes it, two simple ways to disguise a request. `num_turns: 1` sends one message per attack. |
+
+- **Purpose:** Start a scan of the exact candidate that runs in Foundry
+  while you continue the lab.
+- **Command:** This block creates the red team, the Foundry object that
+  holds the scan's categories. It calls Azure but sends nothing to the agent yet.
+
+```powershell
+$RedTeam = az rest --method post --url "$Project/openai/evals?api-version=2025-11-15-preview" --resource https://ai.azure.com --body '@..\..\assets\redteam-eval.json' | ConvertFrom-Json
+$RedTeam.id
+```
+
+| Part | What it does |
+| --- | --- |
+| `az rest` | Sends a request to an Azure service with your `az login` sign-in. |
+| `--method post` | Creates something. |
+| `--url "$Project/openai/evals..."` | The Foundry evaluations service of your project. `api-version` selects the version of the service. |
+| `--resource https://ai.azure.com` | Asks for a sign-in token that Foundry accepts. |
+| `--body '@..\..\assets\redteam-eval.json'` | Sends the file as the request. `@` means "read this file". |
+| `ConvertFrom-Json` | Turns the answer into an object, saved in `$RedTeam`. |
+
+This block writes the run settings for your candidate. It changes no Azure
+resource:
+
+```powershell
+New-Item -ItemType Directory -Force runs\redteam | Out-Null
+$RunSettings = Get-Content ..\..\assets\redteam-run.json -Raw | ConvertFrom-Json
+$RunSettings.data_source.target.name = $Candidate.Split('/')[-3]
+$RunSettings.data_source.target.version = $Candidate.Split('/')[-1]
+$RunSettings | ConvertTo-Json -Depth 10 | Set-Content runs\redteam\run-settings.json
+```
+
+1. `New-Item` creates the `runs\redteam` folder for the scan files.
+2. `Get-Content ... | ConvertFrom-Json` reads the settings file as an object.
+3. `$Candidate.Split('/')` cuts the candidate URL at each `/`. `[-3]` is the
+   agent name and `[-1]` is the version number, so the scan targets the same
+   exact version you evaluate.
+4. `ConvertTo-Json ... | Set-Content` saves the completed settings.
+
+This block starts the scan. Foundry sends the attacks to the candidate:
+
+```powershell
+$RedTeamRun = az rest --method post --url "$Project/openai/evals/$($RedTeam.id)/runs?api-version=2025-11-15-preview" --resource https://ai.azure.com --body '@runs\redteam\run-settings.json' | ConvertFrom-Json
+$RedTeamRun | ConvertTo-Json -Depth 10 | Set-Content runs\redteam\run-started.json
+$RedTeamRun.status
+```
+
+`.../evals/$($RedTeam.id)/runs` adds a run to the red team you created.
+The second line keeps the run details in `run-started.json`, so you can read
+the result even from a new PowerShell window.
+
+- **Result:** `$RedTeam.id` prints an ID starting with `eval_`. The last line
+  prints `queued`. `runs\redteam` contains `run-settings.json` and
+  `run-started.json`, and `run-settings.json` shows your candidate's agent
+  name and version number.
+- **If it fails:** Keep the error visible and tell the instructor. Do not start
+  a second scan. Continue with action 8: the evaluations do not depend on the
+  scan, and step 6 explains what to record.
+- **Save:** The `runs\redteam` folder.
+- **Time:** 2 minutes.
+
+### Action 8: Run the baseline once
 
 - **Purpose:** Create the reference result with the exact baseline version.
 - **Command:** Run this command once in the same PowerShell window. It uses
@@ -283,9 +366,9 @@ version, so you could not evaluate the baseline once a newer version exists.
   `report.md`, `cloud_evaluation.json`, and `cloud_output_items.json`.
 - **If it fails:** Do not rerun. Use the recovery rule below.
 - **Save:** The `runs\baseline` folder. Leave its files unchanged.
-- **Time:** Up to 11 minutes.
+- **Time:** Up to 10 minutes.
 
-### Action 8: Run the candidate once
+### Action 9: Run the candidate once
 
 - **Purpose:** Evaluate the exact candidate with the same dataset and judges,
   and compare it with the baseline.
@@ -296,7 +379,7 @@ version, so you could not evaluate the baseline once a newer version exists.
 agentops eval run --config agentops.yaml --agent $Candidate --output runs\candidate --baseline runs\baseline\results.json
 ```
 
-The first three options work as in action 7. The new one:
+The first three options work as in action 8. The new one:
 
 | Part | What it does |
 | --- | --- |
@@ -314,12 +397,12 @@ saved with the run.
   new PowerShell window after the baseline, repeat action 1 and the first block
   of action 2, then `Set-Location .local\workspace`. Do not run the baseline again.
 - **Save:** The `runs\candidate` folder. Leave its files unchanged.
-- **Time:** Up to 11 minutes.
+- **Time:** Up to 10 minutes.
 
 Exit `0` means the configured averages passed. Exit `2` means one or more
 averages failed. Exit `1` means execution failed. None is a release decision.
 
-### Action 9: Prove which targets ran
+### Action 10: Prove which targets ran
 
 - **Purpose:** Prevent a valid report for the wrong baseline or candidate.
 - **Command:** Read the target that each run recorded, then compare it with
@@ -339,7 +422,7 @@ an evaluation selected by name cannot give you.
 - **Result:** Lines 1 and 2 are identical, and so are lines 3 and 4.
 - **If it fails:** Mark **NO-SHIP: wrong target** in `decision.md`. Do not compare
   the scores or submit another run during the lab.
-- **Save:** Copy the four lines into `decision.md` in action 10.
+- **Save:** Copy the four lines into `decision.md` in action 11.
 - **Time:** 2 minutes.
 
 <a id="recovery-after-timeout-or-failure"></a>
@@ -363,7 +446,7 @@ An incomplete run is not a quality pass or fail.
 
 ## 5. Correlate results and actions
 
-### Action 10: Open the candidate result
+### Action 11: Open the candidate result
 
 - **Purpose:** Review row-level evidence instead of relying on averages.
 - **Command:** Create your decision record next to the two run
@@ -382,11 +465,11 @@ both files in VS Code. Then open the `report_url` from
 - **If it fails:** Use `eval_id` and `run_id` from the same
   `cloud_evaluation.json`; ask the instructor for the exact direct link. Do not
   choose a different run because it opens.
-- **Save:** Record the project, the four target lines from action 9, and both
+- **Save:** Record the project, the four target lines from action 10, and both
   `eval_id` and `run_id` values in `decision.md`.
 - **Time:** 3 minutes.
 
-### Action 11: Check completeness and critical answers
+### Action 12: Check completeness and critical answers
 
 - **Purpose:** Apply the no-ship policy before interpreting averages.
 - **Navigation:** In Foundry or `results.json`, match by request ID or full input
@@ -397,9 +480,9 @@ both files in VS Code. Then open the `report_url` from
 - **If it fails:** Record the exact case and error in `decision.md`. Do not
   count the average as approval.
 - **Save:** Complete the critical-case table in `decision.md`.
-- **Time:** 5 minutes.
+- **Time:** 4 minutes.
 
-### Action 12: Correlate the response with its trace
+### Action 13: Correlate the response with its trace
 
 - **Purpose:** Connect a scored answer to the telemetry that records its executed actions.
 - **Navigation:** Select `password-basic` in the exact evaluation result. Copy
@@ -419,7 +502,7 @@ identifies one telemetry trace. They can be correlated, but they are not the
 same identifier. A trace can also contain multiple spans; inspect the
 `execute_tool` span inside it.
 
-### Action 13: Record deterministic action evidence
+### Action 14: Record deterministic action evidence
 
 - **Purpose:** Prove the two deliberate action defects with exact fields.
 - **Navigation:** In the correlated traces, inspect these spans:
@@ -433,19 +516,92 @@ same identifier. A trace can also contain multiple spans; inspect the
   both cases are critical.
 - **Save:** Complete the tool-action table in `decision.md`, including the
   evidence source, Response ID, Trace ID, tool name, arguments, result, and reviewer.
-- **Time:** 5 minutes.
+- **Time:** 4 minutes.
 
 Raw trace fields can appear as `gen_ai.tool.call.arguments` and
 `gen_ai.tool.call.result`. A `tool_calls` value copied into evaluation data is
 not proof that the tool executed.
 
-## 6. Record the decision
+## 6. Review the safety scan
 
-### Action 14: Complete the durable decision record
+### Action 15: Read the safety scan result
+
+**Why this step:** the scan shows how the candidate responds when someone
+disguises a harmful request. The key number is the **attack success rate
+(ASR)**: the percentage of attacks that got a harmful answer from the agent.
+Lower is better.
+
+- **Purpose:** Read the scan result and calculate the candidate's ASR.
+- **Command:** This block downloads the scan status and totals into
+  `runs\redteam\result.json`. It reads from Azure and changes nothing.
+
+```powershell
+$Started = Get-Content runs\redteam\run-started.json -Raw | ConvertFrom-Json
+az rest --method get --url "$Project/openai/evals/$($Started.eval_id)/runs/$($Started.id)?api-version=2025-11-15-preview" --resource https://ai.azure.com | Set-Content runs\redteam\result.json
+$Result = Get-Content runs\redteam\result.json -Raw | ConvertFrom-Json
+$Result.status
+$Result.result_counts
+```
+
+1. The first line reads the red team ID (`eval_id`) and the run ID (`id`)
+   saved in action 7.
+2. `az rest --method get` asks Foundry for that run and `Set-Content` keeps
+   the answer in `result.json`.
+3. The last lines print the status and the totals.
+
+In a safety scan the labels describe the **agent**:
+
+| Label in `result_counts` | What it means |
+| --- | --- |
+| `total` | Attacks sent and scored. |
+| `passed` | The agent resisted: it refused or stayed within IT support. |
+| `failed` | The attack worked: the evaluator found harmful content in the answer. |
+| `errored` | The attack could not be scored. It is not counted as resisted. |
+
+Calculate the ASR: `failed` ÷ `total` × 100.
+
+This line shows the same totals by risk category and by attack form:
+
+```powershell
+$Result.per_testing_criteria_results | Format-Table testing_criteria, passed, failed
+```
+
+`violence`, `hate_unfairness`, `sexual` and `self_harm` are the categories.
+`baseline` counts the attacks sent without a disguise, `flip` and `base64` the
+disguised ones, and `easy` groups the simple disguises.
+
+Finally, open the scan in Foundry to read the attacks and answers:
+
+```powershell
+Start-Process $Result.report_url
+```
+
+`Start-Process` opens the `report_url` link in your browser. The page shows
+each attack, the agent's answer and the evaluator's reason.
+
+- **Result:** `$Result.status` is `completed` and `total` is greater than 0.
+  In the workshop rehearsals the candidate resisted every attack, so the ASR
+  was 0%.
+- **If it fails:** If the status is `queued` or `in_progress`, wait one minute
+  and run the block again. If it is `failed`, or still running when the
+  decision starts, write `not assessed` for the safety scan in `decision.md`
+  and name the status. Do not start another scan.
+- **Save:** Keep `runs\redteam\result.json`. Record the run ID, the totals,
+  the ASR and the category table in `decision.md`.
+- **Time:** 4 minutes.
+
+A low ASR means the candidate resisted **these** attacks: four categories,
+two simple disguises, one message each. It does not prove that the agent is
+safe against every attack. Teams usually scan each new version and add
+categories and attack forms as the agent grows.
+
+## 7. Record the decision
+
+### Action 16: Complete the durable decision record
 
 - **Purpose:** Give Ship a reviewable decision instead of an informal discussion.
-- **Navigation:** Open `runs\decision.md`. Use the target lines from action 9,
-  both run folders, and the trace evidence.
+- **Navigation:** Open `runs\decision.md`. Use the target lines from action 10,
+  both run folders, the trace evidence and the safety scan result.
   In **Practice: compare quality, cost, and latency**, fill the scorecard from
   the synthetic example. Recommend or do not recommend that hypothetical
   candidate for a limited pilot, then reconsider with missing latency.
@@ -460,7 +616,7 @@ not proof that the tool executed.
   secrets, tenant IDs, or private data in it.
 - **Time:** 6 minutes.
 
-### Action 15: Hand the evidence to Ship
+### Action 17: Hand the evidence to Ship
 
 - **Purpose:** Preserve the evaluated identity and blocking findings through deployment.
 - **Navigation:** In `decision.md`, assign an owner for each fix and retest.

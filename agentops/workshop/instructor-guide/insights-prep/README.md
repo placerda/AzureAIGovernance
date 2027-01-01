@@ -23,7 +23,7 @@ about Outlook. Prepare it before class: send traffic, run one scan, share the li
 
   | Check | Where |
   | --- | --- |
-  | Supported region, for example `westus3` | Foundry resource **Overview** |
+  | Supported region, for example `eastus2` | Foundry resource **Overview** |
   | A GPT-5 or newer deployment for the judge | **Models + endpoints** |
   | Application Insights connected to the project | **Operate > Admin > Connected resources** |
   | You have **Foundry Project Manager** on the project | [Step 4](../../pre-work/foundry-environment.md#4-give-people-access) |

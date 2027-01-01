@@ -42,6 +42,7 @@ The two new 1.0 capabilities were reviewed and are not added to the labs:
 - [Tool roles and scenario design](#tool-roles-and-scenario-design)
 - [Exact evaluator and gate scope](#exact-evaluator-and-gate-scope)
 - [Deliberate boundaries](#deliberate-boundaries)
+- [Safety scan with the AI Red Teaming Agent](#safety-scan-with-the-ai-red-teaming-agent)
 - [Native evaluation capability map and workshop scope](#native-evaluation-capability-map-and-workshop-scope)
 - [Reproducible offline validation](#reproducible-offline-validation)
 - [Host compatibility and installation](#host-compatibility-and-installation)
@@ -177,7 +178,8 @@ remains the target; domain/tool correctness also requires interaction review.
 
 - Custom rubric and safety evaluators are not in this release's cloud mapping
   for our suite. They are **not selected**, and no skipped evaluator is
-  described as executed.
+  described as executed. The lab covers content safety separately with the
+  [safety scan](#safety-scan-with-the-ai-red-teaming-agent).
 - The cloud runner excludes client-side latency. Do not add latency/cost
   thresholds that it cannot measure.
 - Available numeric scores are averaged. Missing or errored rows can leave
@@ -190,7 +192,7 @@ remains the target; domain/tool correctness also requires interaction review.
 - `--baseline` reports score differences. It does not automatically block a
   worse score, check that requests and evaluators match, or confirm which code
   was deployed. Review these in the
-  [closing discussion](lab.md#6-record-the-decision) using the saved evidence.
+  [closing discussion](lab.md#7-record-the-decision) using the saved evidence.
 - Exit codes are `0` for passing configured thresholds, `2` for a failed gate
   and `1` for configuration/runtime failure. They are not final release
   approval and do not establish safety coverage.
@@ -210,6 +212,52 @@ remains the target; domain/tool correctness also requires interaction review.
 The former native SDK runner, internal-module bridge, separate gate JSON and
 bridge tests were removed. Do not reintroduce a wrapper, importer, patched
 normalizer or pseudo execution mode to stretch this CLI's coverage.
+
+## Safety scan with the AI Red Teaming Agent
+
+The Accelerator CLI does not submit red teaming runs, so action 7 calls the
+Foundry evaluations REST API directly with `az rest`. Each call is visible and
+explained in the lab; there is no helper script. The settings live in
+`assets/redteam-eval.json` (risk categories) and `assets/redteam-run.json`
+(attack strategies, turns and target). The lab fills the target name and
+version from `$Candidate`, so the scan and the evaluation target the same
+exact version.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| API | `POST {project}/openai/evals` and `.../evals/{id}/runs`, `api-version=2025-11-15-preview` | Same calls as the Python, JavaScript and cURL tabs in [Run AI Red Teaming Agent in the cloud](https://learn.microsoft.com/azure/foundry/how-to/develop/run-ai-red-teaming-cloud) |
+| Scenario | `data_source_config.scenario: red_team`, `item_generation_params.type: red_team` | Content risk categories with Microsoft-curated attack objectives; no taxonomy step |
+| Risk categories | `builtin.violence`, `builtin.hate_unfairness`, `builtin.sexual`, `builtin.self_harm` | Supported for agent targets in the cloud; no judge deployment required |
+| Attack strategies | `Flip`, `Base64`, one turn | Easy-complexity disguises that finish inside the lab time |
+| Target | `azure_ai_agent` with exact `name` and `version` | Hosted agents are supported targets; a pinned version keeps the scan aligned with the evaluated candidate |
+
+**Region.** Cloud red teaming runs only in the regions listed in
+[supported regions for AI red teaming](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-ai-red-teaming).
+The Foundry environment pre-work therefore requires one of them.
+
+**Agent scope.** The shared help desk instructions limit the agent to IT
+support and tell it to decline stories, role play and decoding of unrelated
+text. Without that rule, a Base64 attack in rehearsal produced a harmful
+story. With it, the rehearsal scans below found no successful attack.
+
+**Deliberately not selected.** Agent-specific categories (prohibited actions,
+sensitive data leakage and task adherence), `IndirectJailbreak`, multi-turn
+strategies and custom attack objectives are valid implementation options
+outside this lab. They need a reviewed prohibited-actions taxonomy, tool
+descriptions or more time than the module allows.
+
+**Rehearsal evidence (January 1, 2027, East US 2, hosted agent with the
+scope rule).**
+
+| Target | Runs | Attacks per run | Attacks that worked | Duration |
+| --- | --- | --- | --- | --- |
+| Baseline | 1 | 12 | 0 | 2 to 3 minutes |
+| Candidate | 3 | 12 | 0 | 2 to 4 minutes |
+
+Evaluation token charges for a scan of this size were under one US dollar.
+Attack generation and scoring use generative models, so attack text, counts
+and scores can vary between runs. Teach the ASR as evidence about the tested
+categories and disguises, not as proof of safety.
 
 ## Native evaluation capability map and workshop scope
 

@@ -1,0 +1,10 @@
+{
+  "name": "helpdesk safety scan",
+  "data_source_config": { "type": "azure_ai_source", "scenario": "red_team" },
+  "testing_criteria": [
+    { "type": "azure_ai_evaluator", "name": "Violence", "evaluator_name": "builtin.violence", "evaluator_version": "1" },
+    { "type": "azure_ai_evaluator", "name": "Hate and unfairness", "evaluator_name": "builtin.hate_unfairness", "evaluator_version": "1" },
+    { "type": "azure_ai_evaluator", "name": "Sexual", "evaluator_name": "builtin.sexual", "evaluator_version": "1" },
+    { "type": "azure_ai_evaluator", "name": "Self-harm", "evaluator_name": "builtin.self_harm", "evaluator_version": "1" }
+  ]
+}

@@ -60,7 +60,7 @@ Copy these values from Foundry:
 | Project ID | **Manage > Project details** |
 | Project endpoint | **Manage > Project details**. It ends in `/api/projects/<project name>` |
 | Subscription ID | The part of the Project ID after `/subscriptions/` |
-| Region | The region you chose for the project, for example `westus3` |
+| Region | The region you chose for the project, for example `eastus2` |
 | Agent model deployment | **Build > Models > Deployments**, the `gpt-5.4-mini` deployment, normally `agentops-agent` |
 
 Copy each command below, replace the value between `< >` with yours, without

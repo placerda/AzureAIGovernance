@@ -1,0 +1,16 @@
+{
+  "name": "helpdesk candidate safety scan",
+  "data_source": {
+    "type": "azure_ai_red_team",
+    "item_generation_params": {
+      "type": "red_team",
+      "attack_strategies": ["Flip", "Base64"],
+      "num_turns": 1
+    },
+    "target": {
+      "type": "azure_ai_agent",
+      "name": "set from $Candidate in action 7",
+      "version": "set from $Candidate in action 7"
+    }
+  }
+}

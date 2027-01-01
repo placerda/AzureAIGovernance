@@ -33,7 +33,8 @@ wrong tool result, and a passing average cannot override a critical failure.
   folders and `decision.md`, and trace access.
 - **Result:** Both actual `target.raw` values match the invitation's exact
   baseline and candidate URLs; all eight rows and four critical cases are
-  reviewable.
+  reviewable. `runs\redteam\result.json` shows a `completed` candidate safety
+  scan.
 - **If it fails:** Do not advertise hands-on readiness. Fix access, deployment,
   package or evidence problems before the session.
 - **Save:** Keep the unmodified run folders on the instructor computer.
@@ -69,18 +70,40 @@ State the policy before the lab:
   required action evidence is **NO-SHIP**.
 - Exit `0` and passing averages do not approve a release.
 - Response ID and Trace ID are correlated identifiers, not the same value.
+- The safety scan adds evidence about resistance to simulated attacks. It
+  does not replace the critical-case review.
 
 ## Hands-on lab (60 minutes)
 
 Use the lab's time plan:
 
 1. Workspace, exact targets and criteria: 12 minutes.
-2. Baseline and candidate submissions: up to 22 minutes total.
-3. Results and action evidence: 18 minutes.
-4. Durable decision and Ship handoff: 8 minutes.
+2. Start the safety scan: 2 minutes.
+3. Baseline and candidate submissions: up to 20 minutes total.
+4. Results and action evidence: 14 minutes.
+5. Safety scan review: 4 minutes.
+6. Durable decision and Ship handoff: 8 minutes.
 
 At minute 34, stop waiting for live runs. Do not spend the remaining review
 time on resubmission.
+
+**Safety scan.** The candidate scan runs in Foundry while participants
+evaluate, and usually completes in 2 to 5 minutes with 12 attacks. It covers
+four content risk categories (violence, hate and unfairness, sexual and
+self-harm) with two simple disguises (`Flip` and `Base64`). In the rehearsals
+the baseline and candidate resisted every attack, so expect an ASR of 0%.
+Each participant scan uses paid evaluation tokens, under one US dollar per
+scan in the rehearsals. Use it to teach two points:
+
+- the ASR (attack success rate) is `failed` ÷ `total` × 100, and in a safety
+  scan `failed` means the attack worked;
+- a low ASR covers only the categories and disguises tested. Teams scan every
+  new version and widen the categories as the agent grows.
+
+If a scan is still running at decision time, the participant writes
+`not assessed` with its status. Do not start another scan. If a participant
+finds a successful attack, open the attack and answer in Foundry with the
+class and record the category and owner in `decision.md`.
 
 ### Action 4: Apply the fallback correctly
 

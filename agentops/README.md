@@ -83,7 +83,7 @@ Complete one, not both.
 | Evaluation tooling | Evaluate versions, rationale, capability boundaries and authoring status | [Tooling notes](workshop/labs/01-evaluate/TOOLING.md), [pinned dependencies](workshop/requirements.txt) |
 | Evaluation workflow | Evaluate | [Public Accelerator CLI config](workshop/labs/01-evaluate/assets/agentops.yaml), [offline public CLI tests](workshop/labs/01-evaluate/scripts/test_public_cli.py) |
 | Evaluation inputs | Evaluate | [Turn cases](workshop/labs/01-evaluate/assets/turns.jsonl) |
-| Evaluation assignment and evidence | Evaluate | [Receive the prepared workspace](workshop/pre-work/README.md#create-your-workspace), [technical setup](workshop/pre-work/technical-setup.md#evaluate), [closing discussion](workshop/labs/01-evaluate/lab.md#6-record-the-decision), [required instructor evidence](workshop/labs/01-evaluate/assets/evidence/README.md) |
+| Evaluation assignment and evidence | Evaluate | [Receive the prepared workspace](workshop/pre-work/README.md#create-your-workspace), [technical setup](workshop/pre-work/technical-setup.md#evaluate), [closing discussion](workshop/labs/01-evaluate/lab.md#7-record-the-decision), [required instructor evidence](workshop/labs/01-evaluate/assets/evidence/README.md) |
 | Workshop deck | Ship | [`agentops-ship-workshop.pptx`](workshop/decks/ship/agentops-ship-workshop.pptx) |
 | Workshop lab | Ship | [`lab.md`](workshop/labs/02-ship/lab.md) |
 | Ship pipeline tools | Choose one alternative | GitHub Actions: [guide](workshop/labs/02-ship/github-actions/README.md), [template](workshop/labs/02-ship/github-actions/ship.yml). Azure Pipelines: [guide](workshop/labs/02-ship/azure-pipelines/README.md), [template](workshop/labs/02-ship/azure-pipelines/ship.yml) |

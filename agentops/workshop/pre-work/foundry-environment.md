@@ -66,13 +66,15 @@ and Application Insights. The region must support all of these:
 - [hosted agents (Agent Service)](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions), to run the help desk agent;
 - [batch evaluation](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-batch-evaluations), for the Evaluate and Ship labs;
 - [trace-to-dataset generation](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-data-generation), for the Advanced lab;
+- [AI red teaming](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-ai-red-teaming), for the safety scan in the Evaluate lab;
 - `gpt-5.4-mini` and `gpt-5-mini` with the **Global Standard** deployment type ([step 2](#2-deploy-the-two-models)).
 
-**Recommended:** East US 2. Regions that also met all four conditions when
-this guide was checked (December 2026): East US, Central US, North Central US,
-South Central US, West US, West US 3 and Sweden Central.
+**Recommended:** East US 2. Regions that also met all five conditions when
+this guide was checked (January 2027): North Central US and Sweden Central.
+AI red teaming is the narrowest condition: a region such as West US 3 runs
+everything else but not the safety scan.
 
-Regions change: if you pick one not listed here, check it against the four
+Regions change: if you pick one not listed here, check it against the five
 links above first.
 
 A supported region does not guarantee model capacity. If a model deployment
