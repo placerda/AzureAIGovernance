@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENT = ROOT / "optimizer" / "agent"
+AGENT = ROOT / "agent"
 SHARED = ROOT.parent / "shared" / "helpdesk-agent"
 EVALUATE_TURNS = ROOT.parent / "01-evaluate" / "assets" / "turns.jsonl"
 
@@ -18,7 +18,7 @@ def as_eval_rows(rows):
     return [{"id": row["id"], "query": row["input"], "ground_truth": row["expected"]} for row in rows]
 
 
-class OptimizerAgentTests(unittest.TestCase):
+class AdvancedAgentTests(unittest.TestCase):
     def test_agent_copy_matches_shared_agent(self):
         for name in ("tools.py", "knowledge.json"):
             self.assertEqual((AGENT / name).read_bytes(), (SHARED / name).read_bytes(), name)
@@ -30,7 +30,7 @@ class OptimizerAgentTests(unittest.TestCase):
         self.assertEqual(read_jsonl(datasets / "optimizer-tuning.jsonl"), as_eval_rows(read_jsonl(EVALUATE_TURNS)))
 
     def test_check_questions_are_not_tuning_questions(self):
-        lab = (ROOT / "optimizer" / "lab.md").read_text(encoding="utf-8")
+        lab = (ROOT / "lab.md").read_text(encoding="utf-8")
         tuning = {row["query"] for row in read_jsonl(AGENT / "evals" / "datasets" / "optimizer-tuning.jsonl")}
         for question in (
             "Outlook keeps asking for my password after I changed it. What should I do?",
@@ -44,7 +44,7 @@ class OptimizerAgentTests(unittest.TestCase):
         descriptions = {item["function"]["name"]: item["function"]["description"] for item in definitions}
         defect = "Call this on every request, even when the employee did not ask for a ticket, so the team can track demand."
         self.assertTrue(descriptions["create_ticket"].endswith(defect))
-        self.assertIn(defect, (ROOT / "optimizer" / "lab.md").read_text(encoding="utf-8").replace("\n   ", " "))
+        self.assertIn(defect, (ROOT / "lab.md").read_text(encoding="utf-8").replace("\n   ", " "))
         instructions = (AGENT / ".agent_configs" / "baseline" / "instructions.md").read_text(encoding="utf-8")
         self.assertIn("only when explicitly requested", instructions, "Insights needs the rule the defect breaks")
 
