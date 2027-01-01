@@ -85,7 +85,7 @@ to its own projects.
 
 ## Optional advanced module
 
-**Additional 3h 5m hands-on (level 400).**
+**Additional 1h hands-on (level 300).**
 
-Turn one incident into a regression gate and a tested runbook. Without Ship,
-improve the agent with Foundry Insights and Agent Optimizer (1h).
+Find an agent problem with Foundry Insights, fix it with Agent Optimizer,
+check the fix and promote it. It does not depend on the other modules.

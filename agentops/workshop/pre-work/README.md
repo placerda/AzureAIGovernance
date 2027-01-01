@@ -7,8 +7,8 @@ Complete the common preparation, then only the sections for your modules.
 
 **Watching a demo?** Just read the invitation; no other pre-work is needed.
 Instructors start with [their own guide](../instructor-guide/README.md).
-Taking Advanced without Ship? Do the common preparation, then go to
-[Advanced without Ship](#advanced-without-ship).
+Taking only Advanced? Do the common preparation, then go to
+[Advanced](#advanced-optional).
 
 After preparation, return to the [numbered labs](../labs/README.md):
 Evaluate, Ship, then Observe and Operate. Complete only the modules selected
@@ -21,7 +21,6 @@ for your session; Advanced is optional.
 - [Ship](#ship)
 - [Observe and Operate](#observe-and-operate)
 - [Advanced (optional)](#advanced-optional)
-- [Advanced without Ship](#advanced-without-ship)
 - [Ready for the workshop?](#ready-for-the-workshop)
 - [Keep your files for the next activity](#keep-your-files-for-the-next-activity)
 
@@ -35,8 +34,8 @@ for your session; Advanced is optional.
    Follow **Network access** if a VPN connection is required.
 
 Every hands-on module starts from the course repository. Prepare the local
-AgentOps Accelerator CLI for Evaluate, Observe and Operate, or Advanced.
-Ship installs the CLI inside its pipeline. Each module adds a few values
+AgentOps Accelerator CLI for Evaluate or Observe and Operate. Ship installs
+the CLI inside its pipeline, and Advanced does not use it. Each module adds a few values
 from the invitation:
 
 | Continue with | What you need from the invitation | What you will do |
@@ -44,8 +43,7 @@ from the invitation:
 | [Evaluate](#evaluate) | **Evaluate settings** | Evaluate two agent versions in the shared project |
 | [Ship](#ship) | **Ship settings** | Build a release pipeline and release your own agent |
 | [Observe and Operate](#observe-and-operate) | **Observe settings** | Investigate a complaint with traces, a query and an alert |
-| [Advanced](#advanced-optional) | **Advanced settings**, your Ship branch and your Outlook trace | Prioritize the issue, build a regression gate and recover from a bad release |
-| [Advanced without Ship](#advanced-without-ship) | **Advanced without Ship settings** | Find an agent problem with Foundry Insights, let Agent Optimizer fix it and promote the fix |
+| [Advanced](#advanced-optional) | **Advanced settings** | Find an agent problem with Foundry Insights, let Agent Optimizer fix it and promote the fix |
 
 **Can't open a link?** Reply to the invitation's organizer before the session.
 They will arrange access.
@@ -65,7 +63,7 @@ output is missing or whose command is not recognized.
 | Git | Run the [Git for Windows installer](https://git-scm.com/download/win), then reopen PowerShell | `git --version` prints `git version` |
 | Python 3.11 | Install the [Python install manager for Windows](https://www.python.org/downloads/windows/), then run `pymanager install 3.11` | `py -3.11 --version` prints `Python 3.11.x` |
 | Azure CLI | Run the [official Windows installer](https://aka.ms/installazurecliwindowsx64), then reopen PowerShell | `az version` prints version details containing `azure-cli` |
-| Azure Developer CLI (`azd`), for Observe and Operate and Advanced without Ship | Run `winget install microsoft.azd`, then reopen PowerShell | `azd version` prints version details |
+| Azure Developer CLI (`azd`), for Observe and Operate and Advanced | Run `winget install microsoft.azd`, then reopen PowerShell | `azd version` prints version details |
 
 VS Code is a convenient editor, **not a requirement**. Use
 [VS Code](https://code.visualstudio.com/download) or an editor you already have.
@@ -132,8 +130,7 @@ instructor. Do not continue with another account.
 
 ### Install the AgentOps Accelerator CLI
 
-**What this gives you:** Evaluate, Observe and the optional Advanced holdout
-use this command-line tool. Ship installs its own copy in the pipeline. On a
+**What this gives you:** Evaluate and Observe use this command-line tool. Ship installs its own copy in the pipeline. On a
 prepared machine, skip to **Check the installation**.
 
 In File Explorer, open `AzureAIGovernance\agentops\workshop`, type `powershell`
@@ -301,38 +298,14 @@ delete your copies.
 
 ## Advanced (optional)
 
-Advanced continues your Ship branch and pipeline. Did not take Ship? Use
-[Advanced without Ship](#advanced-without-ship) instead. Finish the
-[Ship](../labs/02-ship/lab.md) and [Observe and Operate](../labs/03-observe-operate/lab.md)
-labs first. Keep `response-notes.md` with the Outlook Trace ID, agent
-version and proposed regression case. In the assigned Foundry project,
-open the agent used for that request and locate the same trace in
-**Traces**. If it is missing or inaccessible, send the project link and
-error to the instructor before the lab.
-
-Open the **Insights evidence** listed under **Advanced settings**. If it
-says `Offline simulation`, or if the links are denied, use the offline file
-linked from Action 2 of the [Advanced lab](../labs/04-advanced/lab.md#2-add-the-outlook-regression-and-runbook).
-You still need your live Outlook trace for the dataset exercise.
-
-**Before you add your trace to a dataset:** Foundry reads the trace with the
-project's own managed identity, not with your account. The new dataset row is
-a copy governed by dataset access, so it may be readable by users who cannot
-read the original protected table. It stays until the workshop organizer
-deletes the dataset version. Telemetry retention does not remove it.
-Add only your synthetic Outlook trace, and apply the **Trace data decision**
-from Observe and Operate to the dataset row.
-
-## Advanced without Ship
-
-This route of Advanced uses your own copy of the help desk agent, prepared
-by the instructor. You do not need Ship or Observe and Operate, and you do
-not need the AgentOps Accelerator CLI.
+Advanced uses your own copy of the help desk agent, prepared by the
+instructor. It does not need the other modules or the AgentOps Accelerator
+CLI.
 
 **INSTRUCTOR/ADMIN:** deploys `helpdesk-opt-<alias>` for each participant,
-sends it synthetic traffic and fills in **Advanced without Ship settings**
+sends it synthetic traffic and fills in **Advanced settings**
 in the invitation. See the
-[Instructor technical setup](technical-setup.md#advanced-without-ship).
+[Instructor technical setup](technical-setup.md#advanced-optional).
 
 **PARTICIPANT:** do the steps below before the session.
 
@@ -378,7 +351,7 @@ name. They do not call Azure.
 ```powershell
 $Alias = '<alias>'
 $Workshop = Join-Path (Resolve-Path AzureAIGovernance) 'agentops\workshop'
-Copy-Item -Recurse "$Workshop\labs\04-advanced\optimizer\agent" "$HOME\agentops-optimizer"
+Copy-Item -Recurse "$Workshop\labs\04-advanced\agent" "$HOME\agentops-optimizer"
 Set-Location "$HOME\agentops-optimizer"
 (Get-Content azure.yaml -Raw).Replace('helpdesk-opt-ALIAS', "helpdesk-opt-$Alias") | Set-Content azure.yaml -NoNewline
 Select-String -Path azure.yaml -Pattern 'name: helpdesk-opt-'
@@ -397,7 +370,7 @@ folder exists, you prepared it before: run only `Set-Location` and
 `Select-String`.
 
 Now save the project values for `azd` in this folder. Copy each value from
-**Advanced without Ship settings** in the invitation:
+**Advanced settings** in the invitation:
 
 ```powershell
 azd env new agentops-optimizer --subscription <Subscription ID> --location <Region>
@@ -432,14 +405,14 @@ azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversa
 error, send it to the instructor before the session.
 
 Keep this folder until the invitation's **Keep your work until** date. Start
-the [Advanced without Ship lab](../labs/04-advanced/optimizer/lab.md).
+the [Advanced lab](../labs/04-advanced/lab.md).
 
 <a id="readiness-gate"></a>
 
 ## Ready for the workshop?
 
 You are ready when the links in the invitation open with your sign-in account,
-the AgentOps Accelerator CLI prints its version and each module you run has its pre-work done. For
+the AgentOps Accelerator CLI prints its version if your modules use it, and each module you run has its pre-work done. For
 Evaluate, your workspace shows the values from the invitation.
 
 <a id="retention-and-cleanup"></a>

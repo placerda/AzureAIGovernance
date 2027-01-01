@@ -93,7 +93,7 @@ BANNERS = (
     Banner(
         "advanced",
         ("Find the fault.", "Help it stay fixed."),
-        "Review how an incident becomes a test that catches the same bug.",
+        "See how Insights finds the fault and Optimizer proposes the fix.",
         "The robot carries a wrench beside a bug, a repair loop and a regression-test card.",
     ),
     Banner(

@@ -14120,8 +14120,8 @@
       "updated": 1,
       "link": null,
       "locked": false,
-      "text": "Review how an incident becomes a test that catches the same bug.",
-      "originalText": "Review how an incident becomes a test that catches the same bug.",
+      "text": "See how Insights finds the fault and Optimizer proposes the fix.",
+      "originalText": "See how Insights finds the fault and Optimizer proposes the fix.",
       "fontSize": 21.0,
       "fontFamily": 1,
       "textAlign": "left",
@@ -14148,7 +14148,7 @@
       300
     ],
     "generator": "generate_banners.py",
-    "scene_sha256": "e4becbff84668684f9e02a7ec20832c0e790475aa1e575be871f2a31038fb0c9",
+    "scene_sha256": "8d97519e82d8b5d7fe920b24b94ce3c60a55d89511c6b8b7329381a9ef857562",
     "description": "The robot carries a wrench beside a bug, a repair loop and a regression-test card."
   }
 }

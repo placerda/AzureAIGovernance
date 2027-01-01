@@ -44,14 +44,10 @@ request succeeds, but the user still does not learn whether Outlook is down,
 and a request-error chart stays healthy. Participants record a proposed test
 for this gap, and the core modules end there.
 
-In the optional **Advanced AgentOps workshop lab**, participants turn that
-gap into a release control. Prepared Foundry Insights evidence shows several
-Outlook requests ending in the same fallback, which tells them the gap is
-worth a test. They add their
-own Outlook trace to a Foundry dataset, add the reviewed case to the
-versioned Git dataset, and prove that the release gate blocks a version that
-falsely reports Outlook as operational. Then they verify recovery on the
-released agent.
+The optional **Advanced AgentOps workshop lab** works on a different,
+planted problem in each participant's own copy of the agent. Participants
+find it with Foundry Insights, let Agent Optimizer fix it and promote the
+fix after a human check.
 
 The **AgentOps workshop labs** page is the starting point for
 participants. It brings together links to pre-work and each module's lab.
@@ -193,20 +189,15 @@ evaluation. When you teach a module on its own, each lab's scenario explains
 what came before, and Observe and Operate uses the baseline agent for anyone
 who skipped Ship. Participants do not need to have attended earlier modules.
 
-The optional **Advanced AgentOps workshop lab** extends this cycle from
-incident to recovery and a test that catches the same defect. It sits outside
-the core workshop, at level 400: allow an additional 185 minutes hands-on or
-one hour as a demo. Its preparation is in step 4 of the **Instructor technical
-setup**.
-
-Participants who did not take Ship can take **Advanced without Ship**
-instead, in 60 minutes. Each one gets a copy of the agent with one planted
-defect: its `create_ticket` description tells it to open a ticket on every
-request. They find the problem with Foundry Insights, let Agent Optimizer
-rewrite the description, check two answers and promote the fix. Teach the
-main point: Insights finds the pattern, Optimizer proposes the fix in
-minutes, and a person checks before users get it.
-Its preparation is also in step 4 of the **Instructor technical setup**.
+The optional **Advanced AgentOps workshop lab** sits outside the core
+workshop and does not depend on the other modules: allow 60 minutes. Each
+participant gets a copy of the agent with one planted defect: its
+`create_ticket` description tells it to open a ticket on every request.
+They find the problem with Foundry Insights, let Agent Optimizer rewrite the
+description, check two answers and promote the fix. Teach the main point:
+Insights finds the pattern, Optimizer proposes the fix in minutes, and a
+person checks before users get it. Its preparation is in step 4 of the
+**Instructor technical setup**.
 
 ## What to open next
 

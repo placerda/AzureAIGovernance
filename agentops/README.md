@@ -73,7 +73,6 @@ Complete one, not both.
 | --- | --- | --- |
 | Workshop one-pager | Overview for participants, outcomes, scope and formats | [One-page PDF](workshop/one-pager/agentops-vbd-one-pager.pdf), [Markdown source](workshop/one-pager/agentops-vbd-one-pager.md) |
 | Workshop instructor guide | Start here, prepare and facilitate each module | [General guide](workshop/instructor-guide/README.md), [Evaluate](workshop/instructor-guide/evaluate.md), [Ship](workshop/instructor-guide/ship.md), [Observe and Operate](workshop/instructor-guide/observe-operate.md) |
-| Advanced instructor preparation | Seed and review synthetic evidence for the Foundry Insights exercise | [Prepare Foundry Insights evidence for Advanced](workshop/instructor-guide/insights-prep/README.md) |
 | Workshop lab sequence | Participant starting page with links to pre-work, numbered labs and the alternative Ship pipeline tools | [Workshop labs](workshop/labs/README.md) |
 | Workshop deck | Evaluate | [`agentops-evaluate-workshop.pptx`](workshop/decks/evaluate/agentops-evaluate-workshop.pptx) |
 | Workshop lab | Evaluate participant actions and decision | [`lab.md`](workshop/labs/01-evaluate/lab.md) |
@@ -89,8 +88,8 @@ Complete one, not both.
 | Ship pipeline tools | Choose one alternative | GitHub Actions: [guide](workshop/labs/02-ship/github-actions/README.md), [template](workshop/labs/02-ship/github-actions/ship.yml). Azure Pipelines: [guide](workshop/labs/02-ship/azure-pipelines/README.md), [template](workshop/labs/02-ship/azure-pipelines/ship.yml) |
 | Workshop deck | Observe and Operate | [`agentops-observe-operate-workshop.pptx`](workshop/decks/observe-operate/agentops-observe-operate-workshop.pptx) |
 | Workshop lab | Observe and Operate | [`lab.md`](workshop/labs/03-observe-operate/lab.md), [ready-to-run queries](workshop/labs/03-observe-operate/queries/) |
-| Optional advanced lab | Cross-module | [Advanced](workshop/labs/04-advanced/lab.md), [Advanced without Ship: Foundry Insights and Agent Optimizer](workshop/labs/04-advanced/optimizer/lab.md) |
-| Optimizer-ready agent | Advanced without Ship: one copy per participant, with one planted defect, a reviewed dataset and a rubric | [Agent folder](workshop/labs/04-advanced/optimizer/agent/), [instructor deployment](workshop/pre-work/technical-setup.md#advanced-without-ship) |
+| Optional advanced lab | Foundry Insights and Agent Optimizer | [Advanced](workshop/labs/04-advanced/lab.md) |
+| Optimizer-ready agent | Advanced: one copy per participant, with one planted defect, a reviewed dataset and a rubric | [Agent folder](workshop/labs/04-advanced/agent/), [instructor deployment](workshop/pre-work/technical-setup.md#advanced-optional) |
 | Workshop illustrations | Guide openings and key steps | [Banner artwork, editable sources and generator](workshop/assets/banners/README.md) |
 | Implementation guidance | Evaluate | [`implementation-guidance/evaluate.md`](implementation-guidance/evaluate.md) |
 | Implementation guidance | Ship | [`implementation-guidance/ship.md`](implementation-guidance/ship.md) |
@@ -103,7 +102,9 @@ Evaluate participants clone this repository and run both evaluations
 themselves in a shared Foundry project, using the **Evaluate settings** from the
 **AgentOps workshop** invitation. In Ship, the instructor prepares one class
 repository and each participant builds their own pipeline in it. Observe and
-Operate and Advanced continue with the participant's own agent and pipeline.
+Operate continues with the participant's own agent and pipeline. Advanced
+uses a separate copy of the agent for each participant, prepared by the
+instructor.
 
 In Evaluate, participants test an agent running in Microsoft Foundry and read
 its answers, tool results and scores. The Accelerator CLI submits the requests
@@ -120,10 +121,9 @@ that deploys with azd, evaluates with the CLI, waits for approval and runs a
 smoke test. Creating Azure resources stays outside workshop time.
 In Observe and Operate, participants investigate an exact response and trace,
 run a version-scoped query, fire an alert and retain an operational decision.
-Advanced turns that same incident into a critical regression test, proves that
-the release controls stop it, then retains the recovery evidence and runbook.
-It closes by comparing synthetic recurring-evaluation windows to decide when a
-quality change justifies investigation.
+In the optional Advanced lab, participants find a planted defect with Foundry
+Insights, let Agent Optimizer fix it without code changes, check two answers
+and promote the fix.
 
 ## Delivery sequence
 

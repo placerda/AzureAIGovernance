@@ -65,17 +65,16 @@ and Application Insights. The region must support all of these:
 
 - [hosted agents (Agent Service)](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions#supported-regions), to run the help desk agent;
 - [batch evaluation](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-batch-evaluations), for the Evaluate and Ship labs;
-- [trace-to-dataset generation](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-data-generation), for the Advanced lab;
 - [AI red teaming](https://learn.microsoft.com/azure/foundry/concepts/evaluation-regions-limits-virtual-network#supported-regions-for-ai-red-teaming), for the safety scan in the Evaluate lab;
-- [Agent Optimizer for hosted agents](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#limitations-and-availability), for Advanced without Ship (every hosted-agent region except Norway East);
+- [Agent Optimizer for hosted agents](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#limitations-and-availability), for the Advanced lab (every hosted-agent region except Norway East);
 - `gpt-5.4-mini` and `gpt-5-mini` with the **Global Standard** deployment type ([step 2](#2-deploy-the-two-models)).
 
-**Recommended:** East US 2. Regions that also met all six conditions when
+**Recommended:** East US 2. Regions that also met all five conditions when
 this guide was checked (January 2027): North Central US and Sweden Central.
 AI red teaming is the narrowest condition: a region such as West US 3 runs
 everything else but not the safety scan.
 
-Regions change: if you pick one not listed here, check it against the six
+Regions change: if you pick one not listed here, check it against the five
 links above first.
 
 A supported region does not guarantee model capacity. If a model deployment
@@ -301,7 +300,7 @@ group, so the instructor and the attendees get the same roles.
 | Assign to | Role | Where | Why |
 | --- | --- | --- | --- |
 | Class group: instructor and attendees | Foundry User | Parent Foundry resource, in Foundry | Use the agent, run evaluations with the scoring model and open traces in Foundry. The models belong to the parent resource, and a role there also applies to the project. |
-| Class group, only when the class includes **Advanced** | Foundry Project Manager | Project, in the Azure portal | Foundry Insights on a hosted agent requires it; see [Advanced preparation](../instructor-guide/insights-prep/README.md). Everyone gets it, so the instructor and participants keep the same access. |
+| Class group, only when the class includes **Advanced** | Foundry Project Manager | Project, in the Azure portal | Foundry Insights on a hosted agent requires it; see [Advanced preparation](technical-setup.md#advanced-optional). Everyone gets it, so the instructor and participants keep the same access. |
 
 **1. Foundry User on the parent resource (in Foundry)**
 

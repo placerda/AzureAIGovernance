@@ -133,9 +133,9 @@ function azd {{
         ):
             self.assertIn(text, LAB)
 
-    def test_future_evaluation_is_handoff_until_advanced_gate(self):
+    def test_future_evaluation_is_a_handoff(self):
         self.assertIn("not yet a dataset row, evaluation result or gate", LAB)
-        self.assertIn("[Advanced lab, actions 2-3]", LAB)
+        self.assertNotIn("04-advanced", LAB)
         deck_path = (
             ROOT.parent.parent
             / "decks"
@@ -154,7 +154,7 @@ function azd {{
         )
         self.assertIn("In this core lab", notes)
         self.assertIn("We do not add it to the shared dataset", notes)
-        self.assertIn("optional Advanced lab shows the later steps", notes)
+        self.assertIn("The later steps belong to the team that owns the release", notes)
         self.assertNotIn("The gate prevents recurrence", notes)
 
     def test_trace_data_decision_precedes_any_copy(self):

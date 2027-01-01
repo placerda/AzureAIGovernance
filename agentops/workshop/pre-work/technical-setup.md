@@ -333,10 +333,9 @@ between groups. A run takes about 2 to 3 minutes, so the last group waits at
 most the time shown in the table.
 
 **What one participant consumes in the whole workshop.** The estimate counts
-7 evaluations of 8 cases (2 in Evaluate, 2 pipeline runs in Ship, 3 in
-Advanced), 2 holdout evaluations of 4 cases and 9 direct agent calls (smoke
-tests and Observe). That is about 66,000 agent tokens and 194,000 evaluator
-tokens, 73 agent sessions.
+4 evaluations of 8 cases (2 in Evaluate, 2 pipeline runs in Ship) and 9
+direct agent calls (smoke tests and Observe). That is about 37,000 agent
+tokens and 97,000 evaluator tokens, 41 agent sessions.
 
 **Prices used (Azure retail, USD, December 2026):**
 
@@ -347,27 +346,30 @@ tokens, 73 agent sessions.
   15-minute idle timeout, and the estimate assumes one session per call,
   which is the upper bound.
 
-Per participant this gives about **$0.20 in model tokens** and **$1.16 in
-agent compute**, so about **$1.36**. The compute share dominates because idle
-sessions stay billed for 15 minutes.
+Per participant this gives about **$0.10 in model tokens** and **$0.65 in
+agent compute**, so about **$0.75** for the three core modules. The compute
+share dominates because idle sessions stay billed for 15 minutes.
 
-**Advanced without Ship** adds, per participant, about 50 agent sessions: 24
+**Advanced** adds, per participant, about 50 agent sessions: 24
 traffic calls, about 24 Optimizer calls and 2 checks. With the same prices
 that is about **$0.80 in agent compute** and less than **$0.20 in model
 tokens**, estimated from the rehearsal token counts. The Foundry Insights
 scan and the Optimizer's own reasoning model add a small amount that the
 rehearsal did not measure separately.
 
+The table counts every participant in all four modules: about **$0.30 in
+model tokens** and **$1.45 in agent compute** per participant.
+
 | Participants | Evaluator TPM if all start together | Agent RPM if all start together | Start groups of up to 8 | Extra wait for the last group | Model tokens | Agent compute | Class total with rehearsal and 50% margin |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 5 | 49% | 35% | 1 | none | $0.98 | $5.80 | $12 |
-| 10 | 98% | 70% | 2 | 2 min | $1.97 | $11.60 | $22 |
-| 15 | 148% | 104% | 2 | 2 min | $2.95 | $17.40 | $33 |
-| 20 | 197% | 139% | 3 | 4 min | $3.94 | $23.20 | $43 |
-| 30 | 295% | 209% | 4 | 6 min | $5.91 | $34.79 | $63 |
-| 40 | 393% | 278% | 5 | 8 min | $7.88 | $46.39 | $83 |
-| 50 | 492% | 348% | 7 | 12 min | $9.85 | $57.99 | $104 |
-| 100 | 984% | 696% | 13 | 24 min | $19.70 | $115.98 | $206 |
+| 5 | 49% | 35% | 1 | none | $1.50 | $7.25 | $16 |
+| 10 | 98% | 70% | 2 | 2 min | $3.00 | $14.50 | $29 |
+| 15 | 148% | 104% | 2 | 2 min | $4.50 | $21.75 | $42 |
+| 20 | 197% | 139% | 3 | 4 min | $6.00 | $29.00 | $55 |
+| 30 | 295% | 209% | 4 | 6 min | $9.00 | $43.50 | $81 |
+| 40 | 393% | 278% | 5 | 8 min | $12.00 | $58.00 | $108 |
+| 50 | 492% | 348% | 7 | 12 min | $15.00 | $72.50 | $134 |
+| 100 | 984% | 696% | 13 | 24 min | $30.00 | $145.00 | $265 |
 
 The two percentage columns show the load if everyone started in the same
 minute, against each deployment's 230,000 TPM and 230 RPM limit. Above 100%,
@@ -614,20 +616,9 @@ Nothing to prepare here: the access was given in
 
 ### Advanced (optional)
 
-Participants review a prepared insight, then add their own Outlook trace to a
-dataset. They must have done Ship and Observe first, because Advanced keeps
-working in the branch and pipeline they created in Ship.
-
-Prepare the insight evidence with
-[Prepare Foundry Insights evidence](../instructor-guide/insights-prep/README.md).
-If participants cannot open it, set **Advanced settings** to
-`Offline simulation` in the invitation.
-
-### Advanced without Ship
-
 Participants run Foundry Insights and Agent Optimizer on their own copy of
-the help desk agent, `helpdesk-opt-<alias>`. They do not need Ship or
-Observe. You deploy one copy per participant, send it traffic and give
+the help desk agent, `helpdesk-opt-<alias>`. It does not depend on the
+other modules. You deploy one copy per participant, send it traffic and give
 everyone the access they need. Allow about 5 minutes per participant.
 
 **Before the first class:**
@@ -648,7 +639,7 @@ everyone the access they need. Allow about 5 minutes per participant.
   [gpt-5 family model](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#models).
 
 **For each participant:** the agent folder is
-`agentops\workshop\labs\04-advanced\optimizer\agent`. It is a copy of the
+`agentops\workshop\labs\04-advanced\agent`. It is a copy of the
 course agent that reads its instructions, tool descriptions and model from
 `.agent_configs\baseline`, so Optimizer can try candidates without code
 changes. Its `azure.yaml` fixes the endpoint on version 1.
@@ -670,7 +661,7 @@ participant and put the alias in the agent name. They do not call Azure.
 $Alias = '<alias>'
 $Workshop = Join-Path (Resolve-Path AzureAIGovernance) 'agentops\workshop'
 $Folder = Join-Path $HOME "agentops-optimizer-class\$Alias"
-Copy-Item -Recurse "$Workshop\labs\04-advanced\optimizer\agent" $Folder
+Copy-Item -Recurse "$Workshop\labs\04-advanced\agent" $Folder
 Set-Location $Folder
 (Get-Content azure.yaml -Raw).Replace('helpdesk-opt-ALIAS', "helpdesk-opt-$Alias") | Set-Content azure.yaml -NoNewline
 ```
@@ -802,10 +793,6 @@ Observe settings
 - Application Insights resource: <resource name>
 
 Advanced settings
-- Insights evidence: <prepared insight link, training agent and version, trace links for two Outlook examples and the VPN control, or "Offline simulation">
-- Scoring-model deployment: <deployment name, normally agentops-eval>
-
-Advanced without Ship settings
 - Your alias: <alias used in helpdesk-opt-ALIAS, one per participant>
 - Subscription ID: <subscription ID>
 - Region: <project region, for example eastus2>
@@ -841,14 +828,10 @@ not work, reply to this invitation before the session.
   [the Ship lab](../labs/02-ship/lab.md) on GitHub.
 - **Application Insights resource:** the resource connected in
   [environment setup step 3](foundry-environment.md#3-connect-monitoring).
-- **Insights evidence:** the rehearsal output from
-  [Advanced preparation](#advanced-optional). If you share Trace IDs instead
-  of direct trace links, include the training agent's **Traces** page link.
-  Include **Observe settings** when you invite participants to Advanced.
-- **Advanced without Ship settings:** **Subscription ID**, **Region** and
-  **Project ID** come from environment setup step 5. Send each participant
-  their own alias, the one you used in
-  [Advanced without Ship](#advanced-without-ship).
+- **Advanced settings:** **Subscription ID**, **Region** and **Project ID**
+  come from environment setup step 5. Send each participant their own alias,
+  the one you used in [Advanced preparation](#advanced-optional). **Insights
+  evidence** is the fallback insight you saved there.
 - **Keep your work until:** the date agreed with the workshop organizer.
 
 The workshop organizer is the support contact.
@@ -894,10 +877,10 @@ supports the whole class at once comes from the
    `rehearsal` agent from Ship. Traces can take a few minutes to appear. Do
    not add an action group to the alert unless the recipients agreed. Keep the
    fired alert: it is your fallback if the class's telemetry arrives late.
-6. **Advanced, if you teach it:** follow [the Advanced lab](../labs/04-advanced/lab.md)
-   on your `rehearsal` branch. Allow 185 minutes. Write down the dataset
-   names, to delete them after the **Keep your work until** date. Telemetry
-   retention does not delete datasets.
+6. **Advanced, if you teach it:** prepare an agent with the alias
+   `rehearsal` as in [Advanced preparation](#advanced-optional), then follow
+   [the Advanced lab](../labs/04-advanced/lab.md). Allow 60 minutes. Save
+   the `create_ticket` insight as the fallback **Insights evidence**.
 
 If a run times out, use the Evaluate lab's recovery procedure instead of
 resubmitting. For access denied, give the administrator the failing action,

@@ -134,11 +134,6 @@ support Outlook directly or integrate an approved status provider, add a clear
 escalation path, and define a production-quality signal. The team then evaluates
 the exact regression case before the next release.
 
-For the full sequence, hand off `response-notes.md` to the optional
-[Advanced AgentOps workshop lab](../labs/04-advanced/lab.md#2-add-the-outlook-regression-and-runbook).
-Participants use Foundry Insights evidence to prioritize the issue before
-turning their own Outlook trace into a test.
-
 Participants keep local evidence until the invitation's retention date and then
 delete it. The workshop organizer removes workshop alert rules and cloud
 resources under the cleanup plan.

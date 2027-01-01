@@ -247,9 +247,8 @@ See [how Application Insights protects generative AI content](https://learn.micr
 3. **Delete by:** What is the invitation's **Keep your work until** date?
 
 Table protection does not protect copies. A screenshot, export, note or
-Foundry dataset row has its own access and lifetime. If you plan to do
-Advanced, record whether its entire synthetic row may be copied into
-Foundry. Permission to copy selected fields does not authorize the full row.
+Foundry dataset row has its own access and lifetime. Permission to copy
+selected fields does not authorize the full row.
 
 ## 6. Measure one agent version
 
@@ -399,10 +398,10 @@ Accelerator adds a repeatable configuration check, not another trace or alert.
 - **Time:** 3 minutes.
 
 **What this block does:** records the proposed `turns.jsonl` case for a later
-run. It does not modify the shared dataset or run an evaluation. The optional
-[Advanced lab, actions 2-3](../04-advanced/lab.md#2-add-the-outlook-regression-and-runbook),
-shows how to add the reviewed case to a versioned dataset and enforce a release
-gate. This core action is a future handoff, not a completed feedback loop.
+run. It does not modify the shared dataset or run an evaluation. Adding the
+reviewed case to a versioned dataset and enforcing a release gate are later
+steps for the team that owns the release. This core action is a future
+handoff, not a completed feedback loop.
 Adding a trace to a Foundry dataset creates another copy of its content that
 people with access to the project can open. It stays until someone deletes
 the dataset version. Apply your **Trace data decision** to that copy too.
