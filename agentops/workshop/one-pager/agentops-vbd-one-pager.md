@@ -26,6 +26,7 @@ AI agents. Familiarity with Azure and agent development is recommended.
 - Apply AgentOps practices to your own project.
 - Choose evaluation metrics and acceptance criteria.
 - Evaluate agent responses and actions.
+- Test agent resistance to attacks with red teaming.
 - Use traces to investigate agent behavior.
 - Automate evaluation and deployment.
 - Monitor agent quality and performance.
@@ -41,7 +42,7 @@ AI agents. Familiarity with Azure and agent development is recommended.
 
 | Module | Topics |
 | --- | --- |
-| **Evaluate** | Evaluators, datasets, acceptance criteria, traces. |
+| **Evaluate** | Evaluators, datasets, acceptance criteria, traces, red teaming. |
 | **Ship** | Versioning, CI/CD, release gates and approvals, rollback. |
 | **Observe<br/>and Operate** | Agent Monitoring Dashboard, traces, log queries, Azure Monitor alerts. |
 
