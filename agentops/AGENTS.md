@@ -94,10 +94,17 @@ Within Ship, make `github-actions` and `azure-pipelines` alternative entry
 points to the same lab and output, not consecutive labs. Do not turn outlines
 into runnable instructions merely to populate the folders.
 
-The optional advanced lab may combine content from multiple modules. Keep it
-outside the six-hour core workshop and use it for closed-loop scenarios that
-require additional time, such as alerts, runbook execution, trace-to-dataset,
-and release-gate updates.
+The optional advanced lab stays outside the six-hour core workshop and does
+not require Ship or Observe and Operate. It gives each participant their own
+copy of the help desk agent, so they can find a recurring problem with
+Foundry Insights, let Agent Optimizer propose a fix, check the new version
+and promote it. Keep one instructor setup for it.
+
+Keep `04-advanced/agent` a ready, optimizer-ready azd project. Its
+`tools.py`, `knowledge.json` and baseline `instructions.md` are copies of the
+shared agent. Update them together, and keep the lab test that compares them
+passing. Its baseline `tools.json` holds the one planted defect the lab is
+built on. Do not fix it.
 
 Workshop content must:
 
