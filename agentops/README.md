@@ -90,7 +90,7 @@ Complete one, not both.
 | Workshop deck | Observe and Operate | [`agentops-observe-operate-workshop.pptx`](workshop/decks/observe-operate/agentops-observe-operate-workshop.pptx) |
 | Workshop lab | Observe and Operate | [`lab.md`](workshop/labs/03-observe-operate/lab.md), [ready-to-run queries](workshop/labs/03-observe-operate/queries/) |
 | Optional advanced lab | Cross-module | [Advanced](workshop/labs/04-advanced/lab.md), [Advanced without Ship: Foundry Insights and Agent Optimizer](workshop/labs/04-advanced/optimizer/lab.md) |
-| Optimizer-ready agent | Advanced without Ship: one copy per participant, with a reviewed dataset and rubric | [Agent folder](workshop/labs/04-advanced/optimizer/agent/), [instructor deployment](workshop/pre-work/technical-setup.md#advanced-without-ship) |
+| Optimizer-ready agent | Advanced without Ship: one copy per participant, with one planted defect, a reviewed dataset and a rubric | [Agent folder](workshop/labs/04-advanced/optimizer/agent/), [instructor deployment](workshop/pre-work/technical-setup.md#advanced-without-ship) |
 | Workshop illustrations | Guide openings and key steps | [Banner artwork, editable sources and generator](workshop/assets/banners/README.md) |
 | Implementation guidance | Evaluate | [`implementation-guidance/evaluate.md`](implementation-guidance/evaluate.md) |
 | Implementation guidance | Ship | [`implementation-guidance/ship.md`](implementation-guidance/ship.md) |

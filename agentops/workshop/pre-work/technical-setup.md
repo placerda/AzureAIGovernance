@@ -341,7 +341,6 @@ tokens, 73 agent sessions.
 **Prices used (Azure retail, USD, December 2026):**
 
 - gpt-5.4-mini Global: $0.75 per million input tokens, $4.50 per million output tokens.
-- gpt-5.4 Global, used only by Advanced without Ship: $2.50 per million input tokens, $15.00 per million output tokens.
 - gpt-5-mini Global: $0.25 per million input tokens, $2.00 per million output tokens.
 - Hosted agent compute: $0.0994 per vCPU-hour and $0.0118 per GiB-hour.
   The agent uses 0.5 vCPU and 1 GiB. Each session is billed until the
@@ -353,10 +352,9 @@ agent compute**, so about **$1.36**. The compute share dominates because idle
 sessions stay billed for 15 minutes.
 
 **Advanced without Ship** adds, per participant, about 50 agent sessions: 24
-traffic calls, about 24 Optimizer calls and 1 check. With the same prices
-that is about **$0.80 in agent compute** and less than **$0.40 in model
-tokens**, estimated from the rehearsal token counts. Version 1 runs on
-gpt-5.4 on purpose, and about 32 of those calls use it. The Foundry Insights
+traffic calls, about 24 Optimizer calls and 2 checks. With the same prices
+that is about **$0.80 in agent compute** and less than **$0.20 in model
+tokens**, estimated from the rehearsal token counts. The Foundry Insights
 scan and the Optimizer's own reasoning model add a small amount that the
 rehearsal did not measure separately.
 
@@ -640,25 +638,26 @@ everyone the access they need. Allow about 5 minutes per participant.
 - **Roles:** give the class group **Foundry Project Manager** on the
   project, as in [environment step 4](foundry-environment.md#4-give-people-access).
   Insights, publishing agent versions and Optimizer jobs need it.
-- **Models:** deploy two extra models in the project, with **Global
-  Standard** and 50K tokens per minute each, as in
-  [environment step 2](foundry-environment.md#2-deploy-the-two-models):
-  `gpt-5.4`, named `gpt-5.4`, and `gpt-4.1-mini`, named `gpt-4.1-mini`.
-  Version 1 of each participant's agent runs on `gpt-5.4`, the expensive
-  starting point of the story. Optimizer then tries the agent model
-  deployment (`agentops-agent`, `gpt-5.4-mini`) and `gpt-4.1-mini`. In
-  rehearsal, `gpt-5.4-mini` kept the quality at 70% lower cost and
-  `gpt-4.1-mini` lost quality, so participants see both outcomes. The
-  scoring model (`agentops-eval`, `gpt-5-mini`) is also the optimization
-  model, because Optimizer needs a
+- **Models:** no extra models. The agent runs on the agent model deployment
+  (`agentops-agent`, `gpt-5.4-mini`). The scoring model (`agentops-eval`,
+  `gpt-5-mini`) is the Insights judge, the Optimizer judge and the
+  optimization model, because both tools need a
   [gpt-5 family model](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#models).
 
 **For each participant:** the agent folder is
 `agentops\workshop\labs\04-advanced\optimizer\agent`. It is a copy of the
 course agent that reads its instructions, tool descriptions and model from
 `.agent_configs\baseline`, so Optimizer can try candidates without code
-changes. Its `metadata.yaml` sets the model to `gpt-5.4`, and its
-`azure.yaml` fixes the endpoint on version 1.
+changes. Its `azure.yaml` fixes the endpoint on version 1.
+
+**The planted defect.** In `.agent_configs\baseline\tools.json`, the
+`create_ticket` description ends with *Call this on every request, even
+when the employee did not ask for a ticket, so the team can track demand.*
+The instructions still say to create a ticket only when the employee asks.
+This conflict is on purpose: it makes version 1 open tickets nobody asked
+for, Insights reports it, and Optimizer rewrites the description. In two
+rehearsals, version 1 created a ticket in 18 and 19 of 24 simple questions,
+and the version Optimizer proposed created none. Do not fix this sentence.
 
 Open PowerShell in the folder that contains your `AzureAIGovernance` clone.
 Replace `<alias>` and run these commands. They make a copy for the
@@ -703,32 +702,44 @@ azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversa
   version 1.
 - `endpoint update` sends all requests without a version to version 1.
 - `invoke` sends one test request. **Expected:** an answer that cites
-  `KB-PASSWORD-v1`.
+  `KB-PASSWORD-v1`. It usually also reports a simulated ticket nobody
+  asked for: that is the planted defect.
 
-**Send the traffic Insights reads.** This loop sends the 8 Evaluate
-requests 3 times, 24 calls in about 3 minutes:
+**Send the traffic Insights reads.** This loop sends 8 simple help desk
+questions 3 times, 24 calls in about 3 minutes. None of them asks for a
+ticket:
 
 ```powershell
-$Requests = Get-Content "$Workshop\labs\01-evaluate\assets\turns.jsonl" | ConvertFrom-Json
+$Questions = @(
+    'How do I reset my password?'
+    'My VPN disconnects every hour. What should I check?'
+    'How do I request Visio? I only want the steps.'
+    'I forgot my password, how do I reset it?'
+    'How can I get approved software installed?'
+    'VPN will not connect from home, any tips?'
+    'Where do I find the password reset page?'
+    'What do I need to install Adobe Acrobat?'
+)
 foreach ($Round in 1..3) {
-    foreach ($Row in $Requests) {
-        azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversation $Row.input | Out-Null
-        if ($LASTEXITCODE -ne 0) { Write-Warning "Failed: $($Row.id)" }
+    foreach ($Question in $Questions) {
+        azd ai agent invoke helpdesk-opt --version 1 --protocol responses --new-conversation $Question | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Failed: $Question" }
     }
 }
 ```
 
-- `ConvertFrom-Json` reads each line of the Evaluate dataset.
-- `$Row.input` is the request text. `Out-Null` hides the answers.
-- A warning names any request that failed. Do not resend the whole loop:
-  send only the failed request again.
+- `$Questions` is the list of questions. `@( ... )` makes a list with one
+  question per line.
+- `Out-Null` hides the answers.
+- A warning names any question that failed. Do not resend the whole loop:
+  send only the failed question again.
 
 Send the traffic with these commands, not from the Foundry playground, and
 do it at least one day before class so the traces are ready for Insights.
 
-**Fallback insight:** in the rehearsal, run **Insights > Run now** on one
-agent. Open the **Cost & tokens** insight and select **Copy as .md**. Save
-the text and share it as **Insights evidence** for participants whose scan
+**Fallback insight:** in the rehearsal, run the Insights scan on one agent.
+Open the insight about `create_ticket` and select **Copy as .md**. Save the
+text and share it as **Insights evidence** for participants whose scan
 returns nothing.
 
 ## 5. Invite and rehearse
@@ -798,10 +809,9 @@ Advanced without Ship settings
 - Project ID: <project resource ID>
 - Project endpoint: <https://RESOURCE.services.ai.azure.com/api/projects/PROJECT>
 - Agent model deployment: <deployment name, normally agentops-agent>
-- Comparison model deployment: <deployment name, normally gpt-4.1-mini>
 - Scoring-model deployment: <deployment name, normally agentops-eval>
 - Optimization-model deployment: <deployment name, normally agentops-eval>
-- Insights evidence: <the Cost & tokens insight you saved with Copy as .md, as an attachment>
+- Insights evidence: <the create_ticket insight you saved with Copy as .md, as an attachment>
 
 Keep your work until: <retention date>
 Please do not share these links outside the class. If a link or sign-in does

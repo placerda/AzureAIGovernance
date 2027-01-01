@@ -200,11 +200,12 @@ one hour as a demo. Its preparation is in step 4 of the **Instructor technical
 setup**.
 
 Participants who did not take Ship can take **Advanced without Ship**
-instead, in 60 minutes. Each one gets a copy of the agent that runs on a
-large model. They see a real Foundry Insights cost problem, let Agent
-Optimizer try two cheaper models, choose one, check one answer and promote
-it. Teach the main point: Optimizer finds the saving in minutes, and a
-person checks before users get it.
+instead, in 60 minutes. Each one gets a copy of the agent with one planted
+defect: its `create_ticket` description tells it to open a ticket on every
+request. They find the problem with Foundry Insights, let Agent Optimizer
+rewrite the description, check two answers and promote the fix. Teach the
+main point: Insights finds the pattern, Optimizer proposes the fix in
+minutes, and a person checks before users get it.
 Its preparation is also in step 4 of the **Instructor technical setup**.
 
 ## What to open next

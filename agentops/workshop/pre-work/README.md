@@ -45,7 +45,7 @@ from the invitation:
 | [Ship](#ship) | **Ship settings** | Build a release pipeline and release your own agent |
 | [Observe and Operate](#observe-and-operate) | **Observe settings** | Investigate a complaint with traces, a query and an alert |
 | [Advanced](#advanced-optional) | **Advanced settings**, your Ship branch and your Outlook trace | Prioritize the issue, build a regression gate and recover from a bad release |
-| [Advanced without Ship](#advanced-without-ship) | **Advanced without Ship settings** | See a cost problem in Foundry Insights, let Agent Optimizer find a cheaper model and promote it |
+| [Advanced without Ship](#advanced-without-ship) | **Advanced without Ship settings** | Find an agent problem with Foundry Insights, let Agent Optimizer fix it and promote the fix |
 
 **Can't open a link?** Reply to the invitation's organizer before the session.
 They will arrange access.

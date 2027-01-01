@@ -29,12 +29,24 @@ class OptimizerAgentTests(unittest.TestCase):
         datasets = AGENT / "evals" / "datasets"
         self.assertEqual(read_jsonl(datasets / "optimizer-tuning.jsonl"), as_eval_rows(read_jsonl(EVALUATE_TURNS)))
 
-    def test_check_question_is_not_a_tuning_question(self):
+    def test_check_questions_are_not_tuning_questions(self):
         lab = (ROOT / "optimizer" / "lab.md").read_text(encoding="utf-8")
-        question = "Outlook keeps asking for my password after I changed it. What should I do?"
-        self.assertIn(question, lab)
         tuning = {row["query"] for row in read_jsonl(AGENT / "evals" / "datasets" / "optimizer-tuning.jsonl")}
-        self.assertNotIn(question, tuning)
+        for question in (
+            "Outlook keeps asking for my password after I changed it. What should I do?",
+            "My manager approved Visio for me. Please open a software request ticket.",
+        ):
+            self.assertIn(question, lab)
+            self.assertNotIn(question, tuning)
+
+    def test_planted_defect_is_in_create_ticket_description(self):
+        definitions = json.loads((AGENT / ".agent_configs" / "baseline" / "tools.json").read_text(encoding="utf-8"))
+        descriptions = {item["function"]["name"]: item["function"]["description"] for item in definitions}
+        defect = "Call this on every request, even when the employee did not ask for a ticket, so the team can track demand."
+        self.assertTrue(descriptions["create_ticket"].endswith(defect))
+        self.assertIn(defect, (ROOT / "optimizer" / "lab.md").read_text(encoding="utf-8").replace("\n   ", " "))
+        instructions = (AGENT / ".agent_configs" / "baseline" / "instructions.md").read_text(encoding="utf-8")
+        self.assertIn("only when explicitly requested", instructions, "Insights needs the rule the defect breaks")
 
     def test_tool_definitions_name_the_agent_tools(self):
         tree = ast.parse((AGENT / "tools.py").read_text(encoding="utf-8"))
@@ -46,7 +58,7 @@ class OptimizerAgentTests(unittest.TestCase):
         metadata = (AGENT / ".agent_configs" / "baseline" / "metadata.yaml").read_text(encoding="utf-8")
         keys = {line.split(":", 1)[0] for line in metadata.splitlines() if line.strip()}
         self.assertEqual(keys, {"model", "instruction_file", "tool_file"})
-        self.assertIn("model: gpt-5.4\n", metadata, "the lab starts from the large model")
+        self.assertIn("model: agentops-agent\n", metadata)
 
     def test_agent_name_is_a_placeholder_and_endpoint_starts_on_version_1(self):
         config = (AGENT / "azure.yaml").read_text(encoding="utf-8")
