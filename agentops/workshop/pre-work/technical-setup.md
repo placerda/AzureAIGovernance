@@ -632,9 +632,12 @@ everyone the access they need. Allow about 5 minutes per participant.
 
 **Before the first class:**
 
-- **Allow list:** Agent Optimizer must be enabled for the subscription. Ask
-  your Microsoft representative. You find out at the latest in the
-  rehearsal: the job fails with a region or subscription error.
+- **Region:** Agent Optimizer for hosted agents runs in
+  [every hosted-agent region except Norway East](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#limitations-and-availability).
+  The regions in [environment step 1a](foundry-environment.md#choose-the-region)
+  already qualify. The rehearsal is the final check: if the job fails with a
+  region or subscription availability error, contact your Microsoft
+  representative.
 - **Roles:** give the class group **Foundry Project Manager** on the
   project, as in [environment step 4](foundry-environment.md#4-give-people-access).
   Insights, publishing agent versions and Optimizer jobs need it.
@@ -805,7 +808,7 @@ Advanced settings
 Advanced without Ship settings
 - Your alias: <alias used in helpdesk-opt-ALIAS, one per participant>
 - Subscription ID: <subscription ID>
-- Region: <project region, for example westus3>
+- Region: <project region, for example eastus2>
 - Project ID: <project resource ID>
 - Project endpoint: <https://RESOURCE.services.ai.azure.com/api/projects/PROJECT>
 - Agent model deployment: <deployment name, normally agentops-agent>
