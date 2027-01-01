@@ -341,6 +341,7 @@ tokens, 73 agent sessions.
 **Prices used (Azure retail, USD, December 2026):**
 
 - gpt-5.4-mini Global: $0.75 per million input tokens, $4.50 per million output tokens.
+- gpt-5.4 Global, used only by Advanced without Ship: $2.50 per million input tokens, $15.00 per million output tokens.
 - gpt-5-mini Global: $0.25 per million input tokens, $2.00 per million output tokens.
 - Hosted agent compute: $0.0994 per vCPU-hour and $0.0118 per GiB-hour.
   The agent uses 0.5 vCPU and 1 GiB. Each session is billed until the
@@ -353,10 +354,11 @@ sessions stay billed for 15 minutes.
 
 **Advanced without Ship** adds, per participant, about 75 agent sessions: 24
 traffic calls, 24 evaluation calls and about 24 Optimizer calls. With the same
-prices that is about **$1.15 in agent compute** and less than **$0.30 in
-model tokens**, estimated from the rehearsal token counts. The Foundry Insights scan and the
-Optimizer's own reasoning model add a small amount that the rehearsal did not
-measure separately.
+prices that is about **$1.15 in agent compute** and less than **$0.50 in
+model tokens**, estimated from the rehearsal token counts. Version 1 runs on
+gpt-5.4 on purpose, and about 45 of those calls use it. The Foundry Insights
+scan and the Optimizer's own reasoning model add a small amount that the
+rehearsal did not measure separately.
 
 | Participants | Evaluator TPM if all start together | Agent RPM if all start together | Start groups of up to 8 | Extra wait for the last group | Model tokens | Agent compute | Class total with rehearsal and 50% margin |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -638,16 +640,25 @@ everyone the access they need. Allow about 5 minutes per participant.
 - **Roles:** give the class group **Foundry Project Manager** on the
   project, as in [environment step 4](foundry-environment.md#4-give-people-access).
   Insights, publishing agent versions and Optimizer jobs need it.
-- **Models:** participants use the agent model deployment
-  (`agentops-agent`) and the scoring model (`agentops-eval`, `gpt-5-mini`).
-  The scoring model is also the optimization model, because Optimizer
-  needs a [gpt-5 family model](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#models).
+- **Models:** deploy two extra models in the project, with **Global
+  Standard** and 50K tokens per minute each, as in
+  [environment step 2](foundry-environment.md#2-deploy-the-two-models):
+  `gpt-5.4`, named `gpt-5.4`, and `gpt-4.1-mini`, named `gpt-4.1-mini`.
+  Version 1 of each participant's agent runs on `gpt-5.4`, the expensive
+  starting point of the story. Optimizer then tries the agent model
+  deployment (`agentops-agent`, `gpt-5.4-mini`) and `gpt-4.1-mini`. In
+  rehearsal, `gpt-5.4-mini` kept the quality at 70% lower cost and
+  `gpt-4.1-mini` lost quality, so participants see both outcomes. The
+  scoring model (`agentops-eval`, `gpt-5-mini`) is also the optimization
+  model, because Optimizer needs a
+  [gpt-5 family model](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#models).
 
 **For each participant:** the agent folder is
 `agentops\workshop\labs\04-advanced\optimizer\agent`. It is a copy of the
 course agent that reads its instructions, tool descriptions and model from
 `.agent_configs\baseline`, so Optimizer can try candidates without code
-changes. Its `azure.yaml` also fixes the endpoint on version 1.
+changes. Its `metadata.yaml` sets the model to `gpt-5.4`, and its
+`azure.yaml` fixes the endpoint on version 1.
 
 Open PowerShell in the folder that contains your `AzureAIGovernance` clone.
 Replace `<alias>` and run these commands. They make a copy for the
@@ -787,6 +798,7 @@ Advanced without Ship settings
 - Project ID: <project resource ID>
 - Project endpoint: <https://RESOURCE.services.ai.azure.com/api/projects/PROJECT>
 - Agent model deployment: <deployment name, normally agentops-agent>
+- Comparison model deployment: <deployment name, normally gpt-4.1-mini>
 - Scoring-model deployment: <deployment name, normally agentops-eval>
 - Optimization-model deployment: <deployment name, normally agentops-eval>
 - Insights evidence: <the Cost & tokens insight you saved with Copy as .md, as an attachment>

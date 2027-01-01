@@ -6,18 +6,18 @@
 
 ## Lab definition
 
-**Objective:** Start from a real Foundry Insights finding on your own agent,
-let Agent Optimizer propose a better configuration, and decide with
-independent evidence whether to promote it.
+**Objective:** Start from a real Foundry Insights cost finding on your own
+agent, let Agent Optimizer find a cheaper model that keeps the quality, and
+decide with independent evidence whether to promote it.
 
-**Duration:** 120 minutes. Agent Optimizer runs for about 15 to 20 minutes,
-and each evaluation for about 3 minutes.
+**Duration:** 120 minutes. Agent Optimizer runs for about 10 minutes, and
+each evaluation for about 3 minutes.
 
 **Difficulty:** 400: Expert.
 
 **What you keep:** `optimizer-decision.md` with your insight triage,
-evaluation results for both versions, the Optimizer candidate you chose
-and your promote or keep decision.
+evaluation results for both versions, the model Optimizer proposed and
+your promote or keep decision.
 
 **Prerequisite:** Finish [Advanced without Ship pre-work](../../../pre-work/README.md#advanced-without-ship).
 You do not need Ship or Observe and Operate. Keep the PowerShell window
@@ -29,8 +29,8 @@ from pre-work open in `$HOME\agentops-optimizer`.
 2. [Tool roles](#tool-roles): what each tool does in this lab.
 3. [1. Triage the Insights finding](#1-triage-the-insights-finding): decide what Optimizer can and cannot fix.
 4. [2. Measure the baseline](#2-measure-the-baseline): score version 1 on both datasets.
-5. [3. Run Agent Optimizer](#3-run-agent-optimizer): generate and rank candidates.
-6. [4. Review the candidates](#4-review-the-candidates): compare score, cost and the instruction diff.
+5. [3. Run Agent Optimizer](#3-run-agent-optimizer): try cheaper models and rank them.
+6. [4. Review the candidates](#4-review-the-candidates): choose by score and cost, and read the diff.
 7. [5. Publish the candidate without traffic](#5-publish-the-candidate-without-traffic): create a new version that users do not reach.
 8. [6. Test version 2 on both datasets](#6-test-version-2-on-both-datasets): get independent evidence.
 9. [7. Decide and record](#7-decide-and-record): promote or keep the baseline.
@@ -40,15 +40,16 @@ from pre-work open in `$HOME\agentops-optimizer`.
 The instructor gave you your own copy of the course help desk agent,
 `helpdesk-opt-<alias>`, and sent it a set of synthetic help desk requests.
 Version 1 is the released version: its endpoint sends all requests there.
+The team built it on `gpt-5.4`, a large model, to be safe.
 
 Foundry Insights reads the agent's traces and groups recurring problems.
 In rehearsal it found a **Cost & tokens** problem: on every request, the full
-system instructions are sent again to each nested model call. That adds
-input tokens without making answers better.
+system instructions are sent again to each nested model call. Every one of
+those tokens is paid at the large model's price.
 
-Your question is practical: can Agent Optimizer reduce cost or raise quality
-without breaking the agent's rules, and is the evidence good enough to
-promote the result?
+Your question is practical: does this agent need the large model? Agent
+Optimizer can run the same agent on cheaper models and score each one. You
+then check the result yourself before you promote it.
 
 ## Tool roles
 
@@ -56,14 +57,13 @@ promote the result?
 | --- | --- |
 | **Foundry Insights** | Finds recurring problems in your agent's traces and links the evidence. |
 | **Foundry Evaluation** (`azd ai eval`) | Scores a version on a reviewed dataset with the course rubric. |
-| **Agent Optimizer** (`azd ai agent optimize`) | Runs your agent on the tuning dataset with candidate instructions, tool descriptions or models, and ranks them. |
+| **Agent Optimizer** (`azd ai agent optimize`) | Runs your agent on the tuning dataset with each candidate model, scores it and estimates its cost. |
 | **Azure Developer CLI** (`azd deploy`, `azd ai agent endpoint`) | Publishes a new version and chooses which version receives requests. |
 
 The agent folder has three files that Optimizer can change, in
 `.agent_configs\baseline`: `instructions.md`, `tools.json` (tool
-descriptions) and `metadata.yaml` (model). The tools themselves, in
-`tools.py`, do not change. Optimizer cannot give a tool a capability it
-does not have.
+descriptions) and `metadata.yaml` (model). In this lab you ask it to change
+only the model. The tools themselves, in `tools.py`, never change.
 
 ## 1. Triage the Insights finding
 
@@ -117,6 +117,7 @@ does not have.
    - What Optimizer can try:
 
    ## Baseline (version 1)
+   - Model:
    - Run IDs (baseline, baseline-holdout):
    - Tuning pass rate:
    - Agent input tokens per request:
@@ -128,11 +129,12 @@ does not have.
    - What changed in the diff:
 
    ## Candidate (version 2)
+   - Model seen in traces:
    - Run IDs (tuning, holdout):
    - Tuning pass rate:
    - Agent input tokens per request:
    - Holdout pass rate:
-   - Cases that got worse:
+   - Cases that got worse, and why:
 
    ## Decision
    - Promote or keep baseline:
@@ -150,9 +152,9 @@ does not have.
 
 **Illustrative answer for Cost & tokens (not a run result):** the repeated
 instructions come from the orchestration code, so the root fix belongs to
-the code owner. Optimizer can still reduce the cost: shorter instructions
-send fewer tokens each time, and a cheaper model costs less per token. Try
-it, and measure input tokens as well as quality.
+the code owner. You can still cut the cost now: each token costs less on a
+smaller model. Model choice is something Optimizer can try. Measure quality
+as well as cost, because a cheaper model that answers worse is not a saving.
 
 ## 2. Measure the baseline
 
@@ -253,9 +255,10 @@ agent's endpoint points to. Now that is version 1. You use a different way
 to score version 2 in Action 6.
 
 **Expected:** each run shows `Status completed`, `Errored 0` and a pass
-rate. In rehearsal, version 1 passed 5 of 8 on tuning and 1 of 4 on the
+rate. In rehearsal, version 1 passed 3 of 8 on tuning and 3 of 4 on the
 holdout. Copy the two **Run** IDs, the `evalrun_...` values, into
-`optimizer-decision.md`.
+`optimizer-decision.md`. The rubric is strict, so a low pass rate is normal
+here: you compare versions, you do not need a high number.
 
 Now read how many input tokens the agent used per request in the tuning
 run. Replace `<baseline run ID>`:
@@ -274,65 +277,74 @@ $Agent = $Usage | Where-Object model_name -eq 'azure_ai_agent_target'
 - The last line divides the agent's input tokens by the number of requests.
 
 **Expected:** about 900 input tokens per request in rehearsal. Record the
-pass rates and this number under **Baseline** in `optimizer-decision.md`.
+pass rates, this number and the model, `gpt-5.4`, under **Baseline** in
+`optimizer-decision.md`. The model is in `.agent_configs\baseline\metadata.yaml`.
 
 ## 3. Run Agent Optimizer
 
-### Action 3: Generate and rank candidates
+### Action 3: Try cheaper models and rank them
 
-- **Purpose:** Let Optimizer try changes to the instructions, tool
-  descriptions and model, and score each one with your evaluation.
+- **Purpose:** Let Optimizer run your agent on two cheaper models, with the
+  same instructions and tools, and score each one with your evaluation.
 - **Navigation:** The same PowerShell window.
-- **Result:** A finished Optimizer job with a baseline row and candidate
-  rows, each with a score and a cost per task.
+- **Result:** A finished Optimizer job with a baseline row and one row per
+  model, each with a score and a cost per task.
 - **If it fails:** Keep the job ID and the error. If the error says the
   region or subscription is not supported, stop and tell the instructor.
   Do not start another job: `apply` uses the last job you started.
-- **Time:** 20 minutes, mostly waiting.
+- **Time:** 15 minutes, mostly waiting.
 
 **Before you start:** Optimizer calls your agent for real, many times, and
 its tools run. Here every tool is simulated, so nothing outside the workshop
 changes. With a production agent, use read-only or test resources.
 
 This command starts the Optimizer job and follows its progress until it
-finishes, about 15 to 20 minutes:
+finishes, about 10 minutes. Use the model names from the invitation:
 
 ```powershell
-azd ai agent optimize --eval "optimize-check-$Alias" --eval-config ./evals/azure.eval.yaml --max-candidates 2 --eval-model $Judge --optimize-model <Optimization-model deployment> --no-prompt
+azd ai agent optimize --eval "optimize-check-$Alias" --eval-config ./evals/azure.eval.yaml --goal reduce_cost --target-model <Agent model deployment> --target-model <Comparison model deployment> --max-candidates 2 --eval-model $Judge --optimize-model <Optimization-model deployment> --no-prompt
 ```
 
 - `--eval`: reuse the tuning evaluation from Action 2, with its dataset
   and rubric. Optimizer does not see the holdout.
 - `--eval-config`: the file where that evaluation is declared.
-- `--max-candidates 2`: generate at most 2 candidates, to limit time and
-  cost.
+- `--goal reduce_cost`: look for a cheaper model. Optimizer keeps your
+  instructions and tool descriptions and changes only the model.
+- `--target-model`: one cheaper model to try. You give two. The **Agent
+  model deployment** is `gpt-5.4-mini`. The **Comparison model deployment**
+  is another small model, `gpt-4.1-mini` in rehearsal.
+- `--max-candidates 2`: one candidate per model. The service rejects a
+  number smaller than the number of models.
 - `--eval-model`: the model that scores each answer during the job.
-- `--optimize-model`: the model that writes the candidates. Use the
+- `--optimize-model`: the model that runs the search. Use the
   **Optimization-model deployment** from the invitation. It must be from the
   [supported list](https://learn.microsoft.com/azure/foundry/agents/concepts/agent-optimizer-overview#models).
 - `--no-prompt`: do not ask questions.
 
-**Expected:** the command prints a **Job ID** and a **Portal** link, then
-progress. Record the Job ID in `optimizer-decision.md`. Open the Portal link
-to watch the job in Foundry.
+**Expected:** the command prints a **Job ID** and a **Portal** link, then a
+row for the baseline and for each candidate as they finish. Record the Job
+ID in `optimizer-decision.md`. Open the Portal link to watch the job in
+Foundry.
 
 While it runs, go back to **Insights** in Foundry and finish Action 1 if
 the scan was still running.
 
-**Other goal:** this lab improves quality. Optimizer can also search for a
-cheaper serving model with `--goal reduce_cost --target-model <deployment>`.
-See [Optimize agent targets](https://learn.microsoft.com/azure/foundry/agents/how-to/optimize-agent-targets).
+**Other goal:** without `--goal reduce_cost`, Optimizer tries to raise the
+score. It rewrites instructions and tool descriptions, which needs a careful
+review of a long diff. See
+[Optimize agent targets](https://learn.microsoft.com/azure/foundry/agents/how-to/optimize-agent-targets).
 
 ## 4. Review the candidates
 
-### Action 4: Compare score, cost and the diff
+### Action 4: Choose by score and cost, and read the diff
 
-- **Purpose:** Choose a candidate with reasons, not just the star.
+- **Purpose:** Choose the cheapest model that keeps the quality, with a
+  written reason.
 - **Navigation:** The same PowerShell window, after the job finishes.
 - **Result:** One chosen candidate, applied locally, with its diff read and
   recorded.
-- **If it fails:** If no candidate beats the baseline, record `Keep
-  baseline: no better candidate` and go to Action 7.
+- **If it fails:** If no candidate passes the rule in step 2, record `Keep
+  baseline: no cheaper model keeps the quality` and go to Action 7.
 - **Time:** 15 minutes.
 
 1. When the job finishes, the window shows the **Results** table. To show
@@ -344,18 +356,43 @@ See [Optimize agent targets](https://learn.microsoft.com/azure/foundry/agents/ho
 
    `status` prints each candidate's **Score**, the average rubric score,
    **Cost/task**, Optimizer's estimate of the cost of one request, and
-   **Strategy**, what it changed. The star (★) marks the best score.
+   **Strategy**, what it changed. Here the strategy is `model`.
 
    **Rehearsal result (yours will differ):**
 
-   | Candidate | Score | Cost/task | Strategy |
+   | Candidate | Model deployment | Score | Cost/task |
    | --- | --- | --- | --- |
-   | baseline | 0.772 | $0.00103 | - |
-   | candidate_1 | 0.845 | $0.00126 | instructions |
-   | candidate_2 ★ | 0.851 | $0.00087 | instructions, tools |
+   | baseline ★ | `gpt-5.4` | 0.762 | $0.00349 |
+   | candidate_1 | `gpt-4.1-mini` | 0.654 | $0.00039 |
+   | candidate_2 | `agentops-agent` (gpt-5.4-mini) | 0.731 | $0.00103 |
 
-2. Choose a candidate. Prefer a higher score. If two scores are close,
-   prefer the lower cost. Write why.
+   The table shows the strategy, not the model name. This command prints
+   the model of each candidate. Replace the Job ID and the two candidate
+   IDs from the **Candidate IDs** list:
+
+   ```powershell
+   foreach ($Id in '<candidate_1 ID>', '<candidate_2 ID>') {
+       $Candidate = azd ai agent optimize status <Job ID> --candidate $Id --output json --no-prompt | ConvertFrom-Json
+       "$($Candidate.name) $($Candidate.output.mutations.value) $($Candidate.evaluation.score)"
+   }
+   ```
+
+   - `--candidate` shows the details of one candidate.
+   - `--output json` prints them as JSON, and `ConvertFrom-Json` reads it.
+   - `output.mutations.value` is what Optimizer changed, here the model
+     deployment name. `evaluation.score` is the score.
+
+   **Expected:** one line per candidate, for example
+   `candidate_2 agentops-agent 0.731`.
+
+2. Choose with this rule: **the cheapest candidate whose score is at most
+   0.05 below the baseline.** The star (★) only marks the highest score,
+   even with `reduce_cost`. With 8 requests, the score of the same model
+   moves by a few hundredths from one run to the next. In another rehearsal
+   run, `gpt-5.4-mini` scored 0.04 above the baseline and got the star.
+   In the rehearsal above:
+   - `gpt-4.1-mini` costs 89% less but lost 0.11. Too much: reject it.
+   - `gpt-5.4-mini` costs 70% less and lost 0.03. Within the rule: choose it.
 3. This command downloads the chosen candidate into
    `.agent_configs\<candidate ID>` and prints a short instruction diff:
 
@@ -367,29 +404,43 @@ See [Optimize agent targets](https://learn.microsoft.com/azure/foundry/agents/ho
    example `cand_opt_..._0002`. `apply` also adds `OPTIMIZATION_LOCAL_DIR`
    and `OPTIMIZATION_CANDIDATE_ID` to `azure.yaml`, so the next deploy uses
    this candidate. It does not deploy.
-4. This command shows the full difference between the baseline and the
-   candidate files:
+4. Check that only the model changed. This command compares the model files:
 
    ```powershell
-   git --no-pager diff --no-index --word-diff .agent_configs\baseline .agent_configs\<candidate ID>
+   git --no-pager diff --no-index --word-diff .agent_configs\baseline\metadata.yaml .agent_configs\<candidate ID>\metadata.yaml
    ```
 
-   - `--no-index` compares two folders that are not in a Git repository.
+   - `--no-index` compares two files that are not in a Git repository.
    - `--word-diff` marks removed words as `[-...-]` and added words as
-     `{+...+}`, which is easier to read in long lines.
-   - `--no-pager` prints everything at once. Scroll up to read it.
+     `{+...+}`.
+   - `--no-pager` prints everything at once.
 
-5. Look for:
-   - Rules that disappeared, such as citing the article source or labelling
-     tickets as simulated.
-   - Tool descriptions that promise something the tool does not do. In
-     rehearsal, the new `check_service_status` description said the tool
-     returns `degraded` or `outage`. `tools.py` only supports VPN and
-     returns an error for every other service.
-   - Instructions that got much longer. In rehearsal they went from 1,373 to
-     6,411 characters. Longer instructions are sent again on every nested
-     call, which is the problem Insights found.
-6. Record the candidate, why you chose it and what changed in
+   **Expected:** `model: [-gpt-5.4-]{+<Agent model deployment>+}`. A
+   `name:` line may also be added. It only records the agent name.
+
+   This command checks that the instructions did not change. No output
+   means they are the same:
+
+   ```powershell
+   git --no-pager diff --no-index --ignore-all-space --ignore-cr-at-eol .agent_configs\baseline\instructions.md .agent_configs\<candidate ID>\instructions.md
+   ```
+
+   `--ignore-all-space` and `--ignore-cr-at-eol` skip spaces and line
+   endings, which Optimizer can rewrite without changing the text.
+
+   This command lists the tool descriptions of both versions side by side:
+
+   ```powershell
+   foreach ($Folder in 'baseline', '<candidate ID>') {
+       (Get-Content ".agent_configs\$Folder\tools.json" -Raw | ConvertFrom-Json).function | Select-Object name, description
+   }
+   ```
+
+   `ConvertFrom-Json` reads the file, and `Select-Object` shows only the
+   name and description of each tool. **Expected:** the same three
+   descriptions twice. Optimizer may reorder the JSON keys, which changes
+   nothing.
+5. Record the candidate, its model and why you chose it in
    `optimizer-decision.md`.
 
 ## 5. Publish the candidate without traffic
@@ -483,6 +534,11 @@ azd ai eval run list --eval "holdout-check-$Alias" --no-prompt
 Wait until both new runs show `completed`. To prove they scored version 2,
 open **Traces** for your agent in Foundry: the newest traces show version 2.
 
+Check that version 2 really runs on the cheaper model. In Foundry, open
+**Traces** for your agent, open the newest trace of version 2 and select a
+`chat` span. **Expected:** `gen_ai.request.model` shows your **Agent model
+deployment**. Version 1 traces show `gpt-5.4`. Record it.
+
 Read the tokens of the new tuning run, the same way as in Action 2:
 
 ```powershell
@@ -491,6 +547,12 @@ $Usage = (Get-Content .\version-2.json -Raw | ConvertFrom-Json).run.per_model_us
 $Agent = $Usage | Where-Object model_name -eq 'azure_ai_agent_target'
 [math]::Round($Agent.prompt_tokens / $Agent.invocation_count)
 ```
+
+**Why tokens matter here:** the instructions did not change, so the number
+of tokens should stay about the same. The saving comes from the price of
+each token on the smaller model. If the tokens jumped, something else
+changed: find out why before you go on. To compare prices, see
+[Azure OpenAI pricing](https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/).
 
 Then compare the holdout case by case. Run this once with the
 `baseline-holdout` run ID and once with the version 2 holdout run ID:
@@ -504,20 +566,42 @@ case that passed in version 1 and failed in version 2, read the answer and
 the judge's reason with `azd ai eval run output show <case number> --eval
 "holdout-check-$Alias" --run <version 2 holdout run ID> --no-prompt`.
 
+A judge can be wrong. This command lists the tools each version called in
+every holdout case, so you can check a reason such as "did not call the
+status tool". It uses the files you exported:
+
+```powershell
+azd ai eval run output export --eval "holdout-check-$Alias" --run <version 2 holdout run ID> --output-file ".\holdout-check-$Alias-version-2.json" --no-prompt
+foreach ($Version in 1, 2) {
+    "Version $Version"
+    foreach ($Item in (Get-Content ".\holdout-check-$Alias-version-$Version.json" -Raw | ConvertFrom-Json).items) {
+        $Calls = $Item.datasource_item.'sample.tool_calls'.content | Where-Object type -eq 'function_call'
+        "  $($Item.datasource_item.id): $(($Calls | ForEach-Object name) -join ', ')"
+    }
+}
+```
+
+- The first line exports the version 2 holdout run. Version 1 was
+  exported at the start of this action.
+- `items` holds one entry per case. `sample.tool_calls` holds the tool
+  calls of the agent's answer.
+- The loop prints each case ID with the tools that version called.
+
 **Rehearsal result (yours will differ):**
 
-| Measure | Version 1 | Version 2 |
+| Measure | Version 1 (`gpt-5.4`) | Version 2 (`gpt-5.4-mini`) |
 | --- | --- | --- |
-| Tuning pass rate | 5 of 8 | 5 of 8 |
-| Holdout pass rate | 1 of 4, then 3 of 4 when run again | 2 of 4, then 3 of 4 when run again |
-| Agent input tokens per request | 902 | 3,487 |
+| Tuning pass rate | 3 of 8 | 4 of 8 |
+| Holdout pass rate | 3 of 4 | 2 of 4 |
+| Agent input tokens per request | 894 | 829 |
+| Optimizer cost per task | $0.00349 | $0.00103 |
 
-Two lessons. First, with 4 cases one answer moves the pass rate by 25
-points, and the same version gave different results on two runs. A single
-small run cannot prove an improvement. Second, Optimizer estimated version
-2 as cheaper per task, but your own measure shows almost four times more
-input tokens, because its instructions are longer and are sent again on
-every nested call.
+The holdout case `holdout-sharepoint-status` passed in version 1 and failed
+in version 2. The judge said version 2 did not call the status tool. The
+tool list shows that both versions called `check_service_status` in every
+case, and both answers said SharePoint status cannot be checked. The
+judge's reason contradicts the answer, so this is noise, not a real
+regression. With 4 cases, one answer moves the pass rate by 25 points.
 
 Record the numbers under **Candidate** in `optimizer-decision.md`.
 
@@ -529,28 +613,28 @@ Record the numbers under **Candidate** in `optimizer-decision.md`.
 - **Navigation:** `optimizer-decision.md` and the same PowerShell window.
 - **Result:** A recorded decision. If you promote, the endpoint sends all
   requests to version 2.
+- **If it fails:** If `endpoint update` prints a credential error, run
+  `azd auth login --check-status`, then run `endpoint update` again.
 - **Time:** 10 minutes.
 
 **Promote only if all of these are true:**
 
-1. The tuning pass rate of version 2 is not lower than version 1.
-2. No holdout case that passed in version 1 fails in version 2 for a real
-   reason, such as a broken rule. A judge reason that contradicts the
-   answer is noise: write why you think so.
-3. The holdout pass rate of version 2 is not lower than version 1.
-4. Input tokens per request did not rise. The insight you started from is
-   about cost.
-5. The diff keeps every rule and invents no tool capability: no passwords
-   or codes requested, private tickets refused, tickets labelled as
-   simulated, errors reported honestly.
+1. Traces show version 2 on the cheaper model.
+2. The tuning pass rate of version 2 is not lower than version 1.
+3. No holdout case that passed in version 1 fails in version 2 for a real
+   reason, such as a broken rule or a missing tool call. A judge reason
+   that contradicts the answer or the tool list is noise: write why.
+4. Input tokens per request did not rise.
+5. The diff changed only the model: same instructions, same tool
+   descriptions.
 
-Otherwise, keep version 1. Missing evidence means keep version 1. The star
-in the Optimizer table is a proposal, not an approval.
+Otherwise, keep version 1. Missing evidence means keep version 1.
 
-**Illustrative decision for the rehearsal result (not your run):** keep
-version 1. Quality did not change on tuning, the holdout is too small to
-show a difference, input tokens rose almost four times, and the new tool
-description invents statuses.
+**Illustrative decision for the rehearsal result (not your run):** promote
+version 2. It runs on `gpt-5.4-mini`, the tuning pass rate went from 3 to 4
+of 8, the only holdout change is judge noise, tokens stayed about the same,
+and Optimizer estimates the cost per request 70% lower. The instructions
+and tools did not change.
 
 **If you promote:** open `azure.yaml` in Notepad, find `agentVersion: "1"`
 under `agentEndpoint` and change it to `"2"`. Save it. This applies the
@@ -567,8 +651,8 @@ azd ai agent endpoint show helpdesk-opt --output json --no-prompt
 **Either way:** fill in **Decision** in `optimizer-decision.md` with the
 choice, the reason and your name and date. Add the follow-up for the code
 owner from Action 1: the orchestration repeats the instructions on every
-nested call, and only a code change removes that. A next Optimizer run
-could target shorter instructions or a cheaper model.
+nested call, and only a code change removes that. The model change cut the
+price of each token, and the code change would cut the number of tokens.
 
 **What you keep:** `optimizer-decision.md`, the Job ID, the four run IDs and
 the `.agent_configs` folder with the applied candidate. Keep them until the

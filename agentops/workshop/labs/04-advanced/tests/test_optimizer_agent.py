@@ -47,6 +47,7 @@ class OptimizerAgentTests(unittest.TestCase):
         metadata = (AGENT / ".agent_configs" / "baseline" / "metadata.yaml").read_text(encoding="utf-8")
         keys = {line.split(":", 1)[0] for line in metadata.splitlines() if line.strip()}
         self.assertEqual(keys, {"model", "instruction_file", "tool_file"})
+        self.assertIn("model: gpt-5.4\n", metadata, "the lab starts from the large model")
 
     def test_agent_name_is_a_placeholder_and_endpoint_starts_on_version_1(self):
         config = (AGENT / "azure.yaml").read_text(encoding="utf-8")

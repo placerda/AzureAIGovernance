@@ -35,8 +35,9 @@ work. Without Ship, take Advanced without Ship instead.
 
 **Optional Advanced without Ship:** [Advanced without Ship: Foundry Insights
 and Agent Optimizer](04-advanced/optimizer/lab.md). In 120 minutes, triage a
-real Foundry Insights finding on your own copy of the agent, run Agent
-Optimizer, test the candidate on a holdout and decide whether to promote it.
+real Foundry Insights cost finding on your own copy of the agent, let Agent
+Optimizer find a cheaper model, test it on a holdout and decide whether to
+promote it.
 It does not require Ship or the Outlook scenario.
 
 **Choose one Ship pipeline tool:** [GitHub Actions](02-ship/github-actions/README.md)

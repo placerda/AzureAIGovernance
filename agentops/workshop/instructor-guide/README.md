@@ -200,10 +200,12 @@ one hour as a demo. Its preparation is in step 4 of the **Instructor technical
 setup**.
 
 Participants who did not take Ship can take **Advanced without Ship**
-instead, in 120 minutes. Each one gets a copy of the agent. They triage a
-real Foundry Insights finding, run Agent Optimizer, test the candidate on a
-holdout and decide whether to promote it. Teach the main point: an
-Optimizer winner is a proposal, and the evaluator decides what it improves.
+instead, in 120 minutes. Each one gets a copy of the agent that runs on a
+large model. They triage a real Foundry Insights cost finding, let Agent
+Optimizer try cheaper models, test the chosen one on a holdout and decide
+whether to promote it. Teach the main point: Optimizer finds the saving in
+minutes, and independent evidence confirms that quality held. The star
+marks the highest score, not the best choice.
 Its preparation is also in step 4 of the **Instructor technical setup**.
 
 ## What to open next
