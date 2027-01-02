@@ -47,30 +47,9 @@ Use **Foundry Evaluation** for the scores and **Tracing** for what the agent
 actually did. The AgentOps Accelerator CLI (`agentops`) submits the runs and
 downloads the evidence. The Foundry **AI Red Teaming Agent** sends simulated
 attacks to the candidate and reports how many worked. You decide whether to
-ship and record why in `decision.md`.
-
-### What Foundry does and what AgentOps adds
-
-Foundry does the evaluation work in both cases: it sends each request to the
-agent, runs the evaluators and keeps the results and traces in the project.
-Microsoft's own command, `azd ai eval` (preview), can submit the same kind of
-evaluation, and it is the simpler choice when you only need to check the agent
-as it is currently deployed. Its configuration selects the agent **by name**
-only, so it evaluates the latest version of that agent when the run starts.
-The Foundry evaluation service itself accepts a version, but `azd ai eval`
-(extension `1.0.0-beta.2`) has no setting for it and sends none.
-
-This lab compares two **exact versions**, so it uses the Accelerator, which
-adds three things on top of Foundry:
-
-| What AgentOps adds | Where you see it in this lab |
-| --- | --- |
-| Runs one exact version, given as a URL that ends in `/versions/<number>`, and records it in the results | `--agent` in actions 8 and 9, `target.raw` in action 10 |
-| Compares the candidate with a saved baseline result | `--baseline` in action 9, the comparison in the candidate `report.md` |
-| Saves each run in a local folder you keep with your decision | `results.json`, `report.md`, `cloud_evaluation.json` and `cloud_output_items.json` |
-
-The comparison reports differences. It does not block a release, and neither
-do the averages: the critical-case review in step 5 does.
+ship and record why in `decision.md`. To learn why this lab uses the
+Accelerator and not `azd ai eval`, read
+[the note at the end of this page](#note-what-foundry-does-and-what-agentops-adds).
 
 ### Time plan
 
@@ -634,3 +613,28 @@ categories and attack forms as the agent grows.
 Do not deploy during Evaluate. Any source, configuration, model, or target
 version change requires reevaluation. A new deployment version is not the
 version proven by this decision record.
+
+## Note: What Foundry does and what AgentOps adds
+
+This note gives background only. You do not need it to complete the lab.
+
+Foundry does the evaluation work in both cases: it sends each request to the
+agent, runs the evaluators and keeps the results and traces in the project.
+Microsoft's own command, `azd ai eval` (preview), can submit the same kind of
+evaluation, and it is the simpler choice when you only need to check the agent
+as it is currently deployed. Its configuration selects the agent **by name**
+only, so it evaluates the latest version of that agent when the run starts.
+The Foundry evaluation service itself accepts a version, but `azd ai eval`
+(extension `1.0.0-beta.2`) has no setting for it and sends none.
+
+This lab compares two **exact versions**, so it uses the Accelerator, which
+adds three things on top of Foundry:
+
+| What AgentOps adds | Where you see it in this lab |
+| --- | --- |
+| Runs one exact version, given as a URL that ends in `/versions/<number>`, and records it in the results | `--agent` in actions 8 and 9, `target.raw` in action 10 |
+| Compares the candidate with a saved baseline result | `--baseline` in action 9, the comparison in the candidate `report.md` |
+| Saves each run in a local folder you keep with your decision | `results.json`, `report.md`, `cloud_evaluation.json` and `cloud_output_items.json` |
+
+The comparison reports differences. It does not block a release, and neither
+do the averages: the critical-case review in step 5 does.
