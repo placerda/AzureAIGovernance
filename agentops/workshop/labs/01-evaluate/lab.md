@@ -256,7 +256,9 @@ generates attack messages, sends them to the agent and scores each answer.
 You start the scan now, so Foundry runs it while you evaluate. You read its
 result in step 6.
 
-The scan uses two settings files from the lab assets:
+The scan uses two settings files from the lab's `assets` folder. They are not
+in your workspace: from `.local\workspace`, the commands below read them at
+`..\..\assets`. You do not need to copy them.
 
 | File | What it sets |
 | --- | --- |
