@@ -78,8 +78,8 @@ The course files are in the [placerda/AzureAIGovernance](https://github.com/plac
 repository on GitHub: lab instructions, the sample agent's code, test requests
 and evaluation settings.
 
-In File Explorer, open the folder where you want to keep them, for example
-**Documents**. Type `powershell` in the address bar and press Enter. Then run:
+Open **PowerShell** from the Start menu. It opens in your user folder, for
+example `C:\Users\<you>`, which is a good place to keep the files. Then run:
 
 ```powershell
 git clone https://github.com/placerda/AzureAIGovernance.git
@@ -133,8 +133,14 @@ instructor. Do not continue with another account.
 **What this gives you:** Evaluate and Observe use this command-line tool. Ship installs its own copy in the pipeline. On a
 prepared machine, skip to **Check the installation**.
 
-In File Explorer, open `AzureAIGovernance\agentops\workshop`, type `powershell`
-in the address bar and press Enter. Run one line at a time:
+In PowerShell, go to the workshop folder. Replace `<repository root>` with the
+path of your `AzureAIGovernance` folder, for example `$HOME\AzureAIGovernance`:
+
+```powershell
+cd <repository root>\agentops\workshop
+```
+
+`cd` changes the current folder. Then run one line at a time:
 
 ```powershell
 py -3.11 -m venv .venv

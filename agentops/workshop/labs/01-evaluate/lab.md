@@ -72,7 +72,7 @@ Foundry while you work, so it adds no waiting time.
 ### Action 1: Open the lab folder
 
 - **Purpose:** Start from the folder that contains the reviewed configuration and dataset.
-- **Navigation:** In File Explorer, open `agentops\workshop\labs\01-evaluate`, type `powershell` in the address bar, and press Enter.
+- **Navigation:** Open **PowerShell** from the Start menu and run `cd <repository root>\agentops\workshop\labs\01-evaluate`. Replace `<repository root>` with the path of your `AzureAIGovernance` folder, for example `$HOME\AzureAIGovernance`. `cd` changes the current folder.
 - **Result:** PowerShell opens with `01-evaluate` as the current folder.
 - **If it fails:** Ask the instructor for the repository folder. Do not create substitute files.
 - **Save:** Keep this PowerShell window open.

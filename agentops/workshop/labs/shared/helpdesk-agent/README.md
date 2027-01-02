@@ -42,8 +42,15 @@ simulations; do not use employee data.
 
 ## 1. Connect the folder to your project
 
-In File Explorer, open `agentops\workshop\labs\shared\helpdesk-agent` in your
-course folder, type `powershell` in the address bar and press Enter. You signed
+Open **PowerShell** from the Start menu and go to the agent folder. Replace
+`<repository root>` with the path of your `AzureAIGovernance` folder, for
+example `$HOME\AzureAIGovernance`:
+
+```powershell
+cd <repository root>\agentops\workshop\labs\shared\helpdesk-agent
+```
+
+`cd` changes the current folder. You signed
 in to Azure in
 [Foundry environment step 5](../../../pre-work/foundry-environment.md#5-copy-the-project-values-and-sign-in),
 and that sign-in also works in this new window.

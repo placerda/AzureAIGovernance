@@ -63,7 +63,7 @@ instructor's Evaluate version.
 ### Action 2: Create your isolated Ship branch
 
 - **Purpose:** Work without changing another participant's pipeline or agents.
-- **Navigation:** Open `agentops\workshop\labs\02-ship` in File Explorer, type `powershell` in the address bar, and run the block below.
+- **Navigation:** In PowerShell, run `cd <repository root>\agentops\workshop\labs\02-ship`, then run the block below. Replace `<repository root>` with the path of your `AzureAIGovernance` folder, for example `$HOME\AzureAIGovernance`.
 - **Result:** Your clone is on `ship/<alias>`, its origin matches the invitation, and `azure.yaml` names one agent.
 - **If it fails:** Read the first Git error. Ask the instructor to check repository access before you retry.
 - **Save:** Keep `$HOME\agentops-ship` and the branch name.

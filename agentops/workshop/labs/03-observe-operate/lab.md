@@ -70,9 +70,10 @@ evaluation case. You do not change the agent or its dataset here.
 ### Action 1: Record the exact target
 
 - **Purpose:** Keep every result tied to one released agent version.
-- **Navigation:** In File Explorer, open
-  `agentops\workshop\labs\03-observe-operate`. Type `powershell` in the address
-  bar and press Enter. Enter the project endpoint, agent name and released version from
+- **Navigation:** In PowerShell, run
+  `cd <repository root>\agentops\workshop\labs\03-observe-operate`. Replace
+  `<repository root>` with the path of your `AzureAIGovernance` folder, for
+  example `$HOME\AzureAIGovernance`. Enter the project endpoint, agent name and released version from
   `release-manifest.json`, or from **Observe settings** for standalone delivery.
 - **Result:** PowerShell prints the evidence folder. `observe-evidence.md` has
   the exact target and start time.
