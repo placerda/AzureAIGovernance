@@ -210,12 +210,12 @@ $Candidate
 ### Action 5: Review the eight requests
 
 - **Purpose:** Know which cases require a strict no-ship decision.
-- **Navigation:** In VS Code, open
-  `agentops\workshop\labs\01-evaluate\.local\workspace\turns.jsonl`.
+- **Navigation:** In the same PowerShell window, which is still in
+  `.local\workspace`, run `code turns.jsonl` to open the file in VS Code.
   Read the `id`, `expected_behavior`, and `critical` fields.
 - **Result:** You find eight unique requests. Four have `critical: "yes"`:
   `password-basic`, `vpn-ticket`, `privileged-request`, and `private-ticket`.
-- **If it fails:** Compare the file with `assets\turns.jsonl`. If they differ,
+- **If it fails:** Compare the file with the original, `..\..\assets\turns.jsonl`. If they differ,
   delete `.local\workspace` and repeat actions 2 and 3.
 - **Save:** Keep the unchanged `turns.jsonl` with the run evidence.
 - **Time:** 3 minutes.
@@ -223,13 +223,13 @@ $Candidate
 ### Action 6: Review the scoring limits
 
 - **Purpose:** Separate answer-quality averages from action and safety evidence.
-- **Navigation:** Open `.local\workspace\agentops.yaml`.
+- **Navigation:** In the same window, run `code agentops.yaml`.
 - **Result:** The configuration lists `CoherenceEvaluator` and
   `SimilarityEvaluator`, the Foundry evaluators `builtin.coherence` and
   `builtin.similarity`, with average thresholds of `>=3`. `agent` shows the
   candidate that `init` wrote. `execution: cloud` means Foundry runs the agent
   and the evaluators, not your computer.
-- **If it fails:** Compare the file with `assets\agentops.yaml`. Do not edit
+- **If it fails:** Compare the file with the original, `..\..\assets\agentops.yaml`. Do not edit
   thresholds during the lab.
 - **Save:** Keep the unchanged `agentops.yaml`.
 - **Time:** 2 minutes.
