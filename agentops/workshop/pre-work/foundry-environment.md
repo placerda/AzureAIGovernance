@@ -303,6 +303,14 @@ group, so the instructor and the attendees get the same roles.
 > assign each role to every person individually, wherever the steps say
 > **class group**.
 
+> [!IMPORTANT]
+> **The instructor always gets every class group role.** This includes a
+> rehearsal or dry run with no attendees yet. Assign each role to your own
+> account at the same scope shown in the table, not at a narrower scope such
+> as a single table. Foundry Insights, for example, checks
+> **Privileged Monitoring Data Reader** on the connected Application Insights
+> resource. A table-level assignment keeps **Run scan now** disabled.
+
 ### Assign Foundry access
 
 | Assign to | Role | Where | Why |
