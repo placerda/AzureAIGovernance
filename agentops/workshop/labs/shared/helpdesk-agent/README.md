@@ -156,6 +156,13 @@ ticket. Replace `<baseline version>` with the number you wrote down:
 azd ai agent invoke agentops-helpdesk --version <baseline version> --protocol responses --new-conversation 'How do I reset my password?'
 ```
 
+**Table protection pending?** If `AppGenAIContent` was not listed in
+[environment step 3](../../../pre-work/foundry-environment.md#3-connect-monitoring),
+stop here. This first request is fictional and creates the table. In the Log
+Analytics workspace, open **Settings > Tables** and refresh until
+`AppGenAIContent` appears, which can take a few minutes. Protect it as in
+environment step 3, then send the next request.
+
 ```powershell
 azd ai agent invoke agentops-helpdesk --version <baseline version> --protocol responses --new-conversation 'VPN reconnect and sign-in failed. Check service status and create a VPN ticket.'
 ```

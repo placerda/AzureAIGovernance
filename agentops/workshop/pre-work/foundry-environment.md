@@ -216,7 +216,8 @@ navigation, and open the **Connections** tab:
 - **A row with Category `AppInsights` is listed:** monitoring is connected.
   Its **Target** shows the resource it points to. Confirm it is in your
   workshop resource group and that its workspace meets the requirement
-  below, then go to the expected result.
+  below. Skip only **Create Application Insights** and continue with
+  **Protect the generative AI content**.
 - **No connection, but the resource group has an Application Insights
   resource:** select **Add connection**, choose Application Insights, select that
   resource and connect it.
@@ -254,9 +255,16 @@ before the workshop.
 1. In the workspace, open **Settings > Properties**. Keep **Access control
    mode** at **Use resource or workspace permissions**, and keep **Data
    authorization mode** at its default, not **Data actions only**.
-2. Open **Settings > Tables**, select the ellipsis (**...**) next to
-   `AppGenAIContent`, then **Manage table**. Set **Protection level** to
-   **Protected** and select **Save**.
+2. Open **Settings > Tables** and search for `AppGenAIContent`.
+   - **The table is listed:** select the ellipsis (**...**) next to it, then
+     **Manage table**. Set **Protection level** to **Protected** and select
+     **Save**.
+   - **The table is not listed:** this is normal in a new workspace. The table
+     appears only after the agent sends its first content. Write **table
+     protection pending** in your notes and continue. You protect it in
+     [agent deployment step 2](../labs/shared/helpdesk-agent/README.md#2-deploy-and-test-the-baseline),
+     right after the first fictional request and before any other request or
+     participant access.
 3. After [step 4](#4-give-people-access), in
    Application Insights, open **Logs**, switch to **KQL mode** and run
    `genAIContent | take 5`. Rows appear once the help desk agent has been
