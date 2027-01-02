@@ -181,6 +181,11 @@ For each row in the table:
 6. Set **Tokens per Minute Rate Limit** within the available quota. Use the
    [capacity and cost plan](technical-setup.md#plan-model-capacity-and-cost)
    to check how many participants can start together and what the class costs.
+   **Minimum: 100,000 TPM on each deployment, even for a rehearsal with one
+   person.** One Evaluate run fits in less, but a Foundry Insights scan and
+   an Agent Optimizer job use the scoring model much harder. At 30,000 TPM the
+   Insights scan fails with *The analysis model remained rate-limited*. The
+   plan assumes 230,000 TPM.
 7. Keep the default **Guardrails** unless the owner requires another policy.
    Have the owner approve the model version and capacity, then select **Deploy**.
 8. Open **Build > Models** and wait for the deployment to show **Succeeded**.
