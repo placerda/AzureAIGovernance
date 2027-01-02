@@ -731,10 +731,23 @@ foreach ($Round in 1..3) {
 Send the traffic with these commands, not from the Foundry playground, and
 do it at least one day before class so the traces are ready for Insights.
 
-**Fallback insight:** in the rehearsal, run the Insights scan on one agent.
-Open the insight about `create_ticket` and select **Copy as .md**. Save the
-text and share it as **Insights evidence** for participants whose scan
-returns nothing.
+**Run one Insights scan (rehearsal).** Do this once, on one participant's
+agent, after the traffic has had time to arrive. It proves that Insights
+finds the planted defect, and it gives you a fallback for participants whose
+scan returns nothing.
+
+1. In Foundry, open **Build > Agents**, select that participant's
+   `helpdesk-opt-<alias>` agent and open the **Insights** tab.
+2. In **Judge model**, select `agentops-eval`. The portal may show
+   `agentops-agent` first: that is the agent's own model, not the judge.
+3. Select **Run scan now**. The scan usually takes 2 to 5 minutes.
+   **Run scan now** disabled, with a message about the protected
+   `genAIContent` table? Your account is missing **Privileged Monitoring Data
+   Reader** on the connected Application Insights; see
+   [environment step 4](foundry-environment.md#4-give-people-access).
+4. Open the insight about `create_ticket`: tickets created when nobody asked
+   for one. Select **Copy as .md** and save the text. Send it as
+   **Insights evidence** in the invitation.
 
 ## 5. Invite and rehearse
 
