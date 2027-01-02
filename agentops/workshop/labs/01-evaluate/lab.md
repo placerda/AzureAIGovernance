@@ -93,10 +93,12 @@ $Candidate = 'PASTE the Candidate agent'
 $ScoringModel = 'PASTE the Scoring-model deployment'
 ```
 
-The first line activates the workshop's Python environment, installed in
-pre-work. `..\..\` goes two folders up, from `01-evaluate` to the workshop
-folder. The prompt then starts with `(.venv)`, and `agentops` runs the CLI
-from any folder in this window. If PowerShell says that running scripts is
+The first line activates the workshop's Python environment, created in
+[pre-work](../../pre-work/README.md#1-participant-install-the-public-cli).
+`..\..\` goes two folders up, from `01-evaluate` to the workshop folder. The
+line prints nothing. Its only visible effect is that the prompt starts with
+`(.venv)`, and `agentops` then runs the CLI from any folder in this window. If
+the prompt already showed `(.venv)`, the environment was already active. If PowerShell says that running scripts is
 disabled, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
 and repeat the line.
 
@@ -143,8 +145,9 @@ Add-Content .agentops\.env "AZURE_OPENAI_DEPLOYMENT=$ScoringModel"
   `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`. It also creates starter files, such as
   `.agentops\data\smoke.jsonl`, that this lab does not use.
 - **If it fails:** If `Activate.ps1` or `agentops` is not recognized, the
-  pre-work environment is missing: ask the instructor to repair the prepared
-  environment. For any other error, keep it
+  `.venv` folder from pre-work is missing. Run
+  [Install the AgentOps Accelerator CLI](../../pre-work/README.md#1-participant-install-the-public-cli),
+  or on a prepared machine ask the instructor. For any other error, keep it
   visible, delete `.local\workspace`, and repeat this action.
 - **Save:** Keep `.local\workspace`; it contains `turns.jsonl`,
   `agentops.yaml`, and `.agentops\.env`.
